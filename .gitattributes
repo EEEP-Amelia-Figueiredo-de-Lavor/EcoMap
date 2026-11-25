@@ -1,0 +1,5 @@
+# Scripts e hooks precisam de fim de linha LF para rodar no Linux (CI/servidor)
+# e no Git Bash do Windows.
+*.sh        text eol=lf
+.githooks/* text eol=lf
+*.yml       text eol=lf

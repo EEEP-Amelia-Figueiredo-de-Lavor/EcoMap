@@ -1,0 +1,19 @@
+# Segredos e configurações locais — NUNCA versionar
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.idea/
+.vscode/
+*.swp
+
+# Ferramentas locais
+graphify-out/

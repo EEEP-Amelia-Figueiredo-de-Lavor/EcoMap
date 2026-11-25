@@ -1,0 +1,13 @@
+#!/bin/sh
+# Impede push direto para a main (a branch protection do GitHub também bloqueia;
+# este hook só avisa antes, localmente).
+# Ativação (uma vez por clone): git config core.hooksPath .githooks
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "ERRO: push direto para a main não é permitido." >&2
+    echo "  Crie uma branch (ex.: git switch -c feat/minha-tarefa) e abra um Pull Request." >&2
+    exit 1
+  fi
+done
+exit 0

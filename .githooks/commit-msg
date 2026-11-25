@@ -1,0 +1,28 @@
+#!/bin/sh
+# Valida a mensagem de commit no padrão Conventional Commits.
+# Ativação (uma vez por clone): git config core.hooksPath .githooks
+
+msg_file="$1"
+header=$(head -n1 "$msg_file")
+
+# Mensagens geradas pelo próprio Git.
+case "$header" in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *) exit 0 ;;
+esac
+
+types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'
+pattern="^($types)(\([a-z0-9-]+\))?!?: [^ ].*$"
+
+if ! printf '%s\n' "$header" | grep -qE "$pattern"; then
+  echo "ERRO: mensagem de commit fora do padrão Conventional Commits." >&2
+  echo "  Recebido:  $header" >&2
+  echo "  Esperado:  <tipo>(<escopo>): <descrição>" >&2
+  echo "  Exemplo:   feat(auth): implementa login com OAuth" >&2
+  echo "  Tipos:     $types" | tr '|' ' ' >&2
+  exit 1
+fi
+
+if [ "${#header}" -gt 90 ]; then
+  echo "ERRO: primeira linha com ${#header} caracteres (máximo 90)." >&2
+  exit 1
+fi

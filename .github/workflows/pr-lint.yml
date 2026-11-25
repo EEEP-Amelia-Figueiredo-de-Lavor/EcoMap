@@ -1,0 +1,63 @@
+# Valida o padrão do PR: nome da branch, título (Conventional Commits)
+# e vínculo com uma issue/tarefa.
+#
+# O título é validado porque, com Squash and Merge, ele vira a mensagem
+# do commit na main.
+
+name: PR Lint
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-lint:
+    name: pr-lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar branch, título e descrição
+        # Título, corpo e branch vêm do usuário: passados por variável de
+        # ambiente, nunca interpolados no script (evita script injection).
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          BRANCH: ${{ github.head_ref }}
+        shell: python
+        run: |
+          import os, re, sys
+
+          types = "feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert"
+          title = os.environ.get("TITLE", "")
+          body = os.environ.get("BODY", "") or ""
+          branch = os.environ.get("BRANCH", "")
+          errors = []
+
+          if not re.fullmatch(rf"({types})/[a-z0-9][a-z0-9._/-]*", branch):
+              errors.append(
+                  f"Branch '{branch}' fora do padrão <tipo>/<descricao> "
+                  "(ex.: feat/login, fix/api-timeout)."
+              )
+
+          if not re.fullmatch(rf"({types})(\([a-z0-9-]+\))?!?: \S.*", title):
+              errors.append(
+                  f"Título '{title}' fora do padrão Conventional Commits "
+                  "<tipo>(<escopo>): <descrição> (ex.: feat(auth): implementa login com OAuth)."
+              )
+          elif len(title) > 90:
+              errors.append("Título com mais de 90 caracteres.")
+
+          # Ignora os comentários do template antes de procurar o vínculo.
+          visible = re.sub(r"<!--.*?-->", "", body, flags=re.S)
+          if not re.search(r"#\d+|https?://\S+", visible):
+              errors.append(
+                  "Descrição sem vínculo com issue/tarefa. Preencha 'Tarefa relacionada' "
+                  "(ex.: Closes #12 ou o link da tarefa)."
+              )
+
+          for e in errors:
+              print(f"::error::{e}")
+          sys.exit(1 if errors else 0)
