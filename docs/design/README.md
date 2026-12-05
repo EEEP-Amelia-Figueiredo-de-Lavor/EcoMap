@@ -121,6 +121,8 @@ Use os valores como referência e ajuste com bom senso para telas menores; títu
 | **Cabeçalho** | Logo (`assets/logo.png`) à esquerda e título da tela ao lado, sobre `background`. |
 | **Avatar do perfil** | Círculo de ~56 dp no canto inferior esquerdo da tela Início, com a inicial do nome enquanto não houver foto. |
 
+**Windows (janelas largas):** o app também é gerado para Windows (EXE). A interface é a mesma do celular; a janela abre com cerca de 480 × 900 e pode ser redimensionada. Em larguras acima de 600 dp, o conteúdo das telas de formulário e de lista fica centralizado com largura máxima de 560 dp, e as telas de mapa ocupam a janela toda. Na área administrativa, a partir de 1000 dp, a revisão de aprovação mostra mapa e dados lado a lado, com a barra de ações no rodapé.
+
 ---
 
 ## 5. Pendências do design

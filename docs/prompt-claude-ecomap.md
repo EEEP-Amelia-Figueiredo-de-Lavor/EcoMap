@@ -18,7 +18,7 @@ O EcoMap **não** tem módulo de denúncias ambientais nem painel web. Não crie
 
 | Componente | Pasta | Tecnologia | Público |
 |---|---|---|---|
-| Aplicativo mobile | `mobile/` | Flutter + Dart | Cidadãos e administradores |
+| Aplicativo | `mobile/` | Flutter + Dart, gerado para **Android (APK)** e **Windows (EXE)** | Cidadãos e administradores |
 | API REST | `backend/` | PHP 8.3 + Laravel (versão estável atual), **somente API**, sem telas web | App |
 | Banco de dados | — | MySQL 8.0.16 ou superior | — |
 
@@ -65,14 +65,29 @@ Fluxo do mapa no app:
 4. O app desenha os marcadores; ao tocar num marcador, exibe os detalhes.
 
 APIs usadas:
-- **Maps SDK for Android e for iOS** (via `google_maps_flutter`): mapas no app.
-- **Places API** (autocomplete de endereço): chamada pelo app.
-- **Geocoding API** (endereço ↔ coordenadas, inclusive a geocodificação reversa da sugestão de ponto): **chamada só pelo backend**, que expõe o resultado ao app com limite de requisições.
+- **Android:** Maps SDK for Android, via `google_maps_flutter`.
+- **Windows:** o `google_maps_flutter` **não suporta Windows**. No Windows, o mapa usa a **Maps JavaScript API** dentro de um WebView2 (pacote `webview_windows`), carregando uma página de mapa mínima servida pelo backend num endereço fixo (ex.: `/map-embed`), que não é uma tela do sistema, só o mapa. O app e essa página trocam mensagens (posição, marcadores, toques) por JavaScript. Os dois mapas ficam atrás de uma mesma interface no app (ex.: `EcoMapView`), para as telas não dependerem da plataforma.
+- **Places API** (autocomplete de endereço) e **Geocoding API** (endereço ↔ coordenadas, inclusive a geocodificação reversa da sugestão de ponto): **chamadas só pelo backend**, que expõe o resultado ao app com limite de requisições. Assim o comportamento é igual nas duas plataformas e a chave fica no servidor.
 
 Chaves de API:
-- Uma chave por uso, cada uma com restrição própria: Android (nome do pacote + SHA-1), iOS (bundle ID) e servidor (restrição por IP, só Geocoding).
+- Uma chave por uso, cada uma com restrição própria: Android (nome do pacote + SHA-1), Windows/Maps JavaScript API (restrição por HTTP referrer ao domínio do backend) e servidor (restrição por IP, só Places e Geocoding).
 - Cada chave habilitada somente para as APIs que usa, com cota máxima e alerta de uso no Google Cloud.
-- Nunca versionadas: ficam no `.env` do backend e, no app, em `--dart-define`/arquivos locais ignorados pelo Git (`local.properties`, `.xcconfig` local).
+- Nunca versionadas: ficam no `.env` do backend e, no app, em `--dart-define`/arquivos locais ignorados pelo Git (`local.properties`).
+
+### 1.5 Entregáveis finais
+
+Todo projeto final gera dois instaladores, com a mesma versão (ex.: `1.0.0`):
+
+| Arquivo | Plataforma | Como é gerado |
+|---|---|---|
+| `EcoMap-<versão>.apk` | Android | `flutter build apk --release --obfuscate --split-debug-info=build/symbols`, APK universal, **assinado** com a chave de release do projeto |
+| `EcoMap-Setup-<versão>.exe` | Windows 10/11 (64 bits) | `flutter build windows --release`, empacotado num instalador único com **Inno Setup** (atalho no menu Iniciar e na área de trabalho, desinstalador, ícone da logo) |
+
+Regras:
+- **Chave de assinatura do Android** (keystore) nunca no repositório: fica nos Secrets do GitHub (em base64) e numa cópia segura com o responsável. Perder a chave impede atualizar o app.
+- **Assinatura do EXE:** sem certificado de assinatura de código, o Windows mostra o aviso do SmartScreen ao instalar. Documentar isso para os usuários; assinar quando houver certificado.
+- **Geração automática:** um workflow `.github/workflows/release.yml`, disparado ao criar uma tag `v*` (ex.: `v1.0.0`), gera o APK (runner Ubuntu) e o EXE (runner Windows) e os publica numa Release do GitHub, com as notas da versão.
+- O APK e o EXE de produção apontam para a API de produção (`API_BASE_URL` definido no build), nunca para ambiente local.
 
 ---
 
@@ -131,6 +146,8 @@ Todo código precisa passar nestes comandos, que o GitHub Actions executa em cad
 |---|---|
 | Backend | `composer install`, `composer audit`, `vendor/bin/pint --test`, `php artisan test` (em MySQL 8, não SQLite) |
 | Mobile | `flutter pub get`, `dart format --output=none --set-exit-if-changed .`, `flutter analyze`, `flutter test`, `flutter build apk --debug` |
+
+Ao criar o app (Plano 4), acrescente ao `ci.yml` um job em `windows-latest` que roda `flutter build windows --release`, para garantir em todo PR que o EXE continua compilando; inclua-o nos resultados consolidados pelo job `ci-ok`.
 
 O deploy do backend roda automaticamente após o merge na `main`, via SSH (`scripts/deploy-backend.sh`), e fica desligado até a variável `DEPLOY_ENABLED` ser ativada no GitHub.
 
@@ -201,7 +218,7 @@ O projeto está em fase de testes; use dados de exemplo **sempre identificados c
 
 ### 4.1 Backend (Laravel, somente API)
 
-- **Sem telas web:** sem Blade, sem sessões web, sem rotas `web` além do necessário ao framework. Toda interação passa pela API.
+- **Sem telas web:** sem sessões web e sem rotas `web`, com uma única exceção: a página estática `/map-embed`, que só exibe o mapa para o WebView do app no Windows (seção 1.4) e não acessa dados do sistema (os marcadores chegam do app por mensagem). Toda interação passa pela API.
 - **Organização:** controllers finos; validação em Form Requests; regras de negócio em Services (`app/Services`); autorização em Policies e Gates por permissão; respostas via API Resources; status como Enums (`app/Enums`). Não concentre funcionalidades em poucos arquivos.
 - **Autenticação:** Laravel Sanctum com tokens, um por aparelho, para todos os usuários. Rotas administrativas em `/api/v1/admin/*`, protegidas por middleware que exige perfil, 2FA confirmado, sessão administrativa válida (seção 5.3) e a permissão da ação.
 - **API:** prefixo `/api/v1`, JSON, recursos identificados por `uuid` (conteúdos por `slug`), paginação, filtros por query string, erros num formato único (`message`, `errors` por campo, código HTTP correto), rate limiting por rota.
@@ -212,7 +229,8 @@ O projeto está em fase de testes; use dados de exemplo **sempre identificados c
 ### 4.2 Aplicativo (Flutter)
 
 - **Estrutura por funcionalidade:** `lib/core/` (cliente HTTP, configuração, tratamento de erros, tema) e `lib/features/<feature>/{data,domain,presentation}`. A área administrativa fica em `lib/features/admin/`, com rotas protegidas por perfil e permissão (a proteção real é a da API).
-- **Bibliotecas:** `dio` (HTTP), `flutter_riverpod` (estado), `flutter_secure_storage` (token), `google_maps_flutter`, `geolocator`, `go_router`, `phosphor_flutter` (ícones) e `flutter_launcher_icons` (ícone do app gerado a partir de `docs/design/assets/logo.png`).
+- **Bibliotecas:** `dio` (HTTP), `flutter_riverpod` (estado), `flutter_secure_storage` (token), `google_maps_flutter`, `geolocator`, `go_router`, `phosphor_flutter` (ícones), `webview_windows` (mapa no Windows) e `flutter_launcher_icons` (ícone do app gerado a partir de `docs/design/assets/logo.png`, para Android e Windows). Antes de adotar qualquer outro pacote, confirme que ele suporta **Android e Windows**.
+- **Duas plataformas, um código:** as telas não usam `Platform.isWindows` espalhado; o que muda por plataforma (mapa, armazenamento seguro, permissões de localização) fica atrás de interfaces em `lib/core/`. No Windows, a janela abre com tamanho de celular grande e pode ser redimensionada; o layout se adapta conforme a seção 4 do README do design.
 - **Configuração:** `API_BASE_URL` e chaves via `--dart-define`; nada sensível no código.
 - **Interface:** siga o design oficial em `docs/design/`. O `docs/design/README.md` define o fluxo, as cores (tokens), as fontes (Lilita One e Roboto, incluídas em `mobile/assets/fonts/`), os tamanhos e os componentes; as imagens em `docs/design/telas/` mostram cada tela. Centralize cores, fontes e tamanhos no tema do app (`lib/core/theme/`), sem valores fixos espalhados pelas telas. As telas que não existem no design estão descritas nas seções 7 (app) e 8 (área administrativa) do README do design. Elas são criadas junto com a equipe, a partir das telas existentes, seguindo as regras da seção 6 ("Telas novas"): use as skills de design disponíveis na sua sessão para que o resultado tenha identidade própria e não aparência genérica de interface gerada por IA.
 - **Ícones, nunca emojis:** em nenhuma tela se usam emojis. Todos os ícones vêm de uma única família, Phosphor Icons, no estilo de traço, sem misturar com os ícones padrão do Material.
@@ -287,9 +305,10 @@ A segurança é requisito, não etapa final. Toda funcionalidade nasce já cumpr
 - Imagens reprocessadas no servidor (o que remove EXIF, inclusive GPS); SVG não aceito.
 - Nome de arquivo aleatório; armazenamento fora da pasta pública; acesso por URL assinada com expiração quando o arquivo não for público.
 
-### 5.7 Aplicativo mobile
+### 5.7 Aplicativo (Android e Windows)
 
-- **Token** guardado só no `flutter_secure_storage` (Keychain/Keystore), nunca em `SharedPreferences` ou arquivo.
+- **Token** guardado só no `flutter_secure_storage` (Keystore no Android, armazenamento protegido do Windows), nunca em `SharedPreferences` ou arquivo.
+- **Página do mapa no Windows** (`/map-embed`): só HTTPS, sem dados do usuário na URL, Content-Security-Policy liberando apenas os domínios do Google Maps, e o WebView aceita mensagens só dessa origem.
 - **Só HTTPS:** Android com `usesCleartextTraffic=false` e Network Security Config; iOS com ATS ativo. Em desenvolvimento, exceção apenas para o endereço local.
 - **Build de release** ofuscado (`--obfuscate --split-debug-info`); logs de depuração desligados em release.
 - **Nenhum segredo no app.** A chave do Google Maps embutida no app é pública por natureza: a proteção é a restrição por pacote/bundle e por API no Google Cloud.
@@ -366,7 +385,7 @@ Endpoints mínimos (`/api/v1`):
 | Autenticação | `POST auth/register`, `POST auth/login`, `POST auth/two-factor-challenge`, `POST auth/logout`, `POST auth/email/verify`, `POST auth/email/resend`, `POST auth/password/forgot`, `POST auth/password/reset` |
 | Perfil e segurança | `GET me`, `PATCH me`, `PUT me/password`, `DELETE me`, `POST me/confirm-password`, `GET me/consents`, `PATCH me/consents/{type}`, `GET me/devices`, `DELETE me/devices/{id}`, `DELETE me/devices` (todos os outros), `POST me/two-factor`, `POST me/two-factor/confirm`, `DELETE me/two-factor` (só cidadãos), `POST me/two-factor/recovery-codes` |
 | Público | `GET waste-categories`, `GET waste-categories/{uuid}`, `GET collection-points` (filtros: `category`, `lat`+`lng`+`radius`, `bbox`, `search`), `GET collection-points/{uuid}`, `GET content-categories`, `GET educational-contents` (filtros: `category`, `search`), `GET educational-contents/{slug}`, `GET legal/{document}` |
-| Geocodificação | `GET geocoding/reverse?lat=&lng=` (autenticado, com limite) |
+| Endereços e geocodificação | `GET geocoding/reverse?lat=&lng=`, `GET places/autocomplete?q=`, `GET places/{placeId}` (autenticados, com limite; o backend chama o Google com a chave de servidor); `GET map-embed` (página do mapa para o WebView do Windows, sem dados do sistema) |
 | Sugestões | `POST me/collection-point-suggestions`, `GET me/collection-point-suggestions`, `GET me/collection-point-suggestions/{uuid}` |
 | Administração (`admin/`) | `GET admin/dashboard`; `GET admin/collection-points?status=pending` e `GET admin/collection-points/{uuid}/nearby`; `POST admin/collection-points/{uuid}/approve` (com correções), `.../reject` (com `reason_code`, `comment` e `duplicate_of`), `.../activate`, `.../deactivate`; CRUD de pontos de coleta (com horários e categorias), categorias de resíduos, categorias de conteúdo e conteúdos; `GET admin/users`, `GET admin/users/{uuid}`, `POST admin/users/{uuid}/suspend`, `.../reactivate`; `PUT admin/users/{uuid}/role`, `DELETE admin/users/{uuid}/role`, `DELETE admin/users/{uuid}/devices`; CRUD de perfis e suas permissões; `GET admin/activity-logs`; `GET admin/statistics`; `GET/PUT admin/settings` |
 
@@ -378,13 +397,14 @@ Para cada módulo: Service com as regras (máquina de estados dos pontos, valida
 
 **Branch sugerida:** `feat/mobile-foundation`, depois uma por funcionalidade
 
-1. Criar o projeto em `mobile/` com a estrutura da seção 4.2, o tema a partir dos tokens do design, as fontes, os ícones Phosphor e o ícone do app gerado da logo.
+1. Criar o projeto em `mobile/` para **Android e Windows**, com a estrutura da seção 4.2, o tema a partir dos tokens do design, as fontes, os ícones Phosphor e o ícone do app gerado da logo.
+   - **Logo no início, validar o mapa no Windows** (Maps JavaScript API no WebView2, seção 1.4): mapa centrado, marcadores coloridos, toque no marcador e arraste para escolher posição. Se houver bloqueio, pare e relate antes de construir as telas.
 2. Cliente HTTP com token, tratamento de erros e `API_BASE_URL` via `--dart-define`.
 3. As 6 telas do design (login, início, escolha do lixo, pontos de coleta, detalhes, tipos aceitos) e as telas novas da seção 7 do README do design: cadastro, verificação de e-mail, redefinir senha, perfil, segurança (com 2FA), privacidade, excluir conta, guia da categoria, conteúdos educativos, sugerir ponto, minhas sugestões e todos os estados.
 4. Integração com Google Maps (chave por plataforma, fora do repositório) e com a localização do aparelho.
 5. Testes de widget e de unidade para a camada de dados.
 
-**Concluído quando:** o app roda num emulador Android contra o backend local com dados de exemplo, os fluxos funcionam de ponta a ponta, as telas novas parecem do mesmo app que as do design e o CI fica verde.
+**Concluído quando:** o app roda num emulador Android **e no Windows** contra o backend local com dados de exemplo, os fluxos funcionam de ponta a ponta nas duas plataformas, as telas novas parecem do mesmo app que as do design e o CI fica verde.
 
 ### Plano 5 — Área administrativa no app
 
@@ -408,6 +428,18 @@ Para cada módulo: Service com as regras (máquina de estados dos pontos, valida
 4. Relatório final: o que foi testado, resultados, pendências e o que não pôde ser verificado.
 
 **Concluído quando:** relatório entregue, todos os testes passando e CI verde.
+
+### Plano 7 — Geração do APK e do EXE
+
+**Branch sugerida:** `ci/release-builds`
+
+1. Configurar a assinatura do Android: gerar a keystore de release com o responsável, guardá-la nos Secrets do GitHub e configurar o `build.gradle` para lê-la de variáveis de ambiente.
+2. Criar o script do Inno Setup (`mobile/windows/installer/ecomap.iss`) com nome, versão, ícone, atalhos e desinstalador.
+3. Criar `.github/workflows/release.yml` (seção 1.5): tag `v*` → APK assinado e instalador EXE → Release do GitHub com notas da versão.
+4. Gerar uma versão de teste (ex.: `v0.1.0`), instalar o APK num celular Android real e o EXE num Windows limpo, e repetir os fluxos principais nas duas instalações.
+5. Documentar em `docs/release.md`: como gerar uma versão, onde fica a keystore, como instalar e o aviso do SmartScreen.
+
+**Concluído quando:** a Release do GitHub contém `EcoMap-<versão>.apk` e `EcoMap-Setup-<versão>.exe`, os dois instalados e testados em aparelhos reais, apontando para a API de produção.
 
 ---
 
