@@ -134,7 +134,7 @@ Antes de começar, leia `docs/etapa-1-modelagem-banco.md`, `docs/fluxo-de-desenv
 3. **Commits em Conventional Commits:** `<tipo>(<escopo>): <descrição>`, descrição em português, no imperativo, minúsculas, até 90 caracteres. Ex.: `feat(points): implementa busca por proximidade`. Escopos sugeridos: `db`, `auth`, `admin`, `points`, `categories`, `content`, `map`, `api`, `app`, `ci`.
 4. **Commits pequenos e coerentes**, cada um com uma mudança lógica. Adicione arquivos explicitamente; nunca versione `.env`, chaves, `vendor/`, `build/` ou arquivos gerados.
 5. **Pull Request** para a `main` ao concluir cada entrega, preenchendo o template: descrição, tipo de mudança, como foi testado e **vínculo com a issue** (`Closes #N`). O título do PR segue Conventional Commits, pois vira o commit na `main` (Squash and Merge).
-6. **O merge exige** 1 aprovação de revisor humano, CI verde e conversas resolvidas. Você não faz merge: abre o PR e aguarda a revisão.
+6. **O merge exige** CI verde e conversas resolvidas, e é feito pelo **responsável pelo projeto**, que revisa e aceita o PR. Você não faz merge: abre o PR e aguarda o aceite.
 7. **Proibido:** `--no-verify`, `push --force` em branches compartilhadas, desativar checks, alterar a proteção da branch.
 8. Antes de abrir o PR, rode localmente os mesmos comandos do CI (seção 2.3) e só abra o PR se passarem.
 
