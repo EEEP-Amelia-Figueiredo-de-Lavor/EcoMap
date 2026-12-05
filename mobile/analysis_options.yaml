@@ -1,0 +1,23 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - windows/**
+  errors:
+    # O Flutter 3.47+ marca `package:flutter/material.dart` como depreciado em
+    # favor do pacote `material_ui`, mas go_router, flutter_markdown_plus e
+    # flutter_localizations ainda usam a biblioteca do SDK. Misturar as duas
+    # cópias do Material quebra tema e localizações, então o app usa a do SDK
+    # até o ecossistema migrar.
+    deprecated_member_use: ignore
+    deprecated_export_use: ignore
+
+linter:
+  rules:
+    - prefer_single_quotes
+    - always_declare_return_types
+    - avoid_print
+    - prefer_const_constructors
+    - prefer_final_locals
