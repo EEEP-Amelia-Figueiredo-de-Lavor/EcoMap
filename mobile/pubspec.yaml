@@ -1,0 +1,71 @@
+name: ecomap
+description: "EcoMap - descarte correto de resíduos"
+publish_to: 'none'
+
+# Versão do app (Android: versionName+versionCode; Windows: versão do produto).
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.2
+
+# Antes de adotar um pacote novo, confirme que ele suporta Android e Windows.
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  dio: ^5.11.1
+  flutter_riverpod: ^3.5.0
+  flutter_secure_storage: ^11.2.0
+  google_maps_flutter: ^2.20.1
+  geolocator: ^14.1.2
+  go_router: ^18.1.5
+  webview_windows: ^0.4.0
+  qr_flutter: ^4.1.0
+  url_launcher: ^6.3.3
+  flutter_markdown_plus: ^1.0.12
+  image_picker: ^1.2.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+  fonts:
+    - family: LilitaOne
+      fonts:
+        - asset: assets/fonts/LilitaOne-Regular.ttf
+    # Ícones Phosphor (MIT), usados por lib/core/theme/eco_icons.dart.
+    - family: PhosphorRegular
+      fonts:
+        - asset: assets/fonts/Phosphor-Regular.ttf
+    - family: PhosphorBold
+      fonts:
+        - asset: assets/fonts/Phosphor-Bold.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/Phosphor-Fill.ttf
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
+
+# Ícone do app gerado da logo oficial: `dart run flutter_launcher_icons`.
+flutter_launcher_icons:
+  image_path: "assets/images/logo.png"
+  android: "ic_launcher"
+  adaptive_icon_background: "#FBF8EF"
+  adaptive_icon_foreground: "assets/images/logo_foreground.png"
+  min_sdk_android: 21
+  windows:
+    generate: true
+    image_path: "assets/images/logo.png"
+    icon_size: 256

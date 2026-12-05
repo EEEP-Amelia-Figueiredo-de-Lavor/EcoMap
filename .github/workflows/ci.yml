@@ -165,10 +165,33 @@ jobs:
       - name: Build Android (debug)
         run: flutter build apk --debug
 
+  # O app também roda no Windows (mapa via WebView2); garante que compila.
+  mobile-windows:
+    name: mobile-windows
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Build Windows (release)
+        run: flutter build windows --release
+
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [changes, backend, mobile]
+    needs: [changes, backend, mobile, mobile-windows]
     runs-on: ubuntu-latest
     steps:
       - name: Consolidar resultado
