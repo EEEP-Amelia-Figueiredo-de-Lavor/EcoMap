@@ -1,4 +1,4 @@
-# Deploy automático do backend (API + painel administrativo).
+# Deploy automático do backend (API REST).
 #
 # Disparado quando o workflow "CI" termina com SUCESSO para um push na main
 # (ou seja, após o merge de um PR). Também pode ser disparado manualmente

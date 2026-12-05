@@ -8,8 +8,8 @@ Aplicativo de impacto social voltado à sustentabilidade, à educação ambienta
 
 | Pasta | Componente | Tecnologia |
 |---|---|---|
-| `backend/` | API REST e painel administrativo | PHP + Laravel, MySQL 8 |
-| `mobile/` | Aplicativo | Flutter + Dart, Google Maps SDK |
+| `backend/` | API REST | PHP + Laravel, MySQL 8 |
+| `mobile/` | Aplicativo (cidadãos e área administrativa) | Flutter + Dart, Google Maps SDK |
 | `docs/` | Documentação | — |
 
 ## Documentação

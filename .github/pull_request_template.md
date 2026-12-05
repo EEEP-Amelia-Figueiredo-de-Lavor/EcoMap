@@ -40,4 +40,4 @@
 
 ## Capturas de tela
 
-<!-- Se houver mudança visual (painel ou app). Remova a seção se não se aplicar. -->
+<!-- Se houver mudança visual no app (inclusive na área administrativa). Remova a seção se não se aplicar. -->
