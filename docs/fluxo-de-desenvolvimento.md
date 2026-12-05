@@ -2,10 +2,10 @@
 
 Como uma alteração de código sai da sua máquina e chega à produção.
 
-**Regra central:** ninguém faz commit direto na `main`. Toda mudança passa por branch → Pull Request → revisão → CI verde → Squash and Merge → deploy automático.
+**Regra central:** ninguém faz commit direto na `main`. Toda mudança passa por branch → Pull Request → CI verde → revisão e aceite do responsável → Squash and Merge → deploy automático.
 
 ```
-branch feat/xyz ──push──> Pull Request ──> CI + PR Lint ──> revisão (1 aprovação)
+branch feat/xyz ──push──> Pull Request ──> CI + PR Lint ──> revisão do responsável
                                                                │
                          produção <── Deploy <── CI na main <── Squash and Merge
 ```
@@ -129,11 +129,15 @@ flutter test
 
 ## 6. Code Review
 
+Quem revisa e aceita os PRs é o **responsável pelo projeto**. Não é exigida a aprovação de uma segunda pessoa: o responsável pode aceitar inclusive os PRs que ele mesmo abriu.
+
 Regras (aplicadas pelo GitHub, não dá para pular):
-- **Pelo menos 1 aprovação.** O autor não pode aprovar o próprio PR.
-- **Novo push depois da aprovação invalida a aprovação.** É preciso revisar de novo.
+- **Toda mudança entra por PR**, nunca por push direto na `main`.
+- **CI verde** (`ci-ok` e `pr-lint`) e branch atualizada com a `main`.
 - **Todas as conversas precisam estar resolvidas** antes do merge.
 - Valem também para administradores do repositório.
+
+Mesmo sem aprovação obrigatória, o responsável revisa o PR com o checklist abaixo antes de aceitar.
 
 ### Para o revisor
 
@@ -160,7 +164,7 @@ Prazo de referência: primeira revisão em até 1 dia útil.
 
 ## 7. Merge
 
-Com aprovação + CI verde + conversas resolvidas, o botão **Squash and merge** fica disponível (é a única opção habilitada).
+Com CI verde e conversas resolvidas, o botão **Squash and merge** fica disponível para o responsável (é a única opção habilitada).
 
 1. Confira se o título do commit (= título do PR) está correto.
 2. Clique em **Squash and merge**.
