@@ -39,7 +39,7 @@ return [
     ],
 
     /*
-    | Proxies reversos confiáveis (Nginx, balanceador, túnel), separados por
+    | Proxies reversos confiáveis (Nginx, balanceador de carga), separados por
     | vírgula: IPs ou faixas CIDR. Só deles a API aceita X-Forwarded-For/Proto.
     | Vazio = nenhum (API exposta direto). Nunca use * com a API exposta direto.
     */
