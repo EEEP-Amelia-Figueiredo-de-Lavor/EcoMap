@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/eco_icons.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
+import '../theme/palette.dart';
 
 /// Regras de senha do backend: mínimo de 8 (cidadão) ou 12 (administrador)
 /// caracteres, com letras e números. Senhas vazadas são recusadas pelo servidor.
@@ -72,13 +72,13 @@ class _Item extends StatelessWidget {
             Icon(
               ok ? PhosphorIconsBold.checkCircle : PhosphorIconsRegular.circle,
               size: 18,
-              color: ok ? AppColors.link : AppColors.iconMuted,
+              color: ok ? context.eco.primary : context.eco.muted,
             ),
             const SizedBox(width: 8),
             Text(
               label,
               style: AppText.small.copyWith(
-                color: ok ? AppColors.link : AppColors.iconMuted,
+                color: ok ? context.eco.primary : context.eco.muted,
               ),
             ),
           ],

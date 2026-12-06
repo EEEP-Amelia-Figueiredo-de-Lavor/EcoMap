@@ -94,6 +94,28 @@ abstract final class PhosphorIconsRegular {
   static const wifiSlash = IconData(0xe4f2, fontFamily: 'PhosphorRegular');
   static const wine = IconData(0xe6b2, fontFamily: 'PhosphorRegular');
   static const xCircle = IconData(0xe4f8, fontFamily: 'PhosphorRegular');
+  static const x = IconData(0xe4f6, fontFamily: 'PhosphorRegular');
+  static const arrowRight = IconData(0xe06c, fontFamily: 'PhosphorRegular');
+  static const house = IconData(0xe2c2, fontFamily: 'PhosphorRegular');
+  static const user = IconData(0xe4c2, fontFamily: 'PhosphorRegular');
+  static const lightbulb = IconData(0xe2dc, fontFamily: 'PhosphorRegular');
+  static const list = IconData(0xe2f0, fontFamily: 'PhosphorRegular');
+  static const mapTrifold = IconData(0xe31a, fontFamily: 'PhosphorRegular');
+  static const sliders = IconData(0xe432, fontFamily: 'PhosphorRegular');
+  static const leaf = IconData(0xe2da, fontFamily: 'PhosphorRegular');
+  static const clipboardText = IconData(0xe198, fontFamily: 'PhosphorRegular');
+  static const personSimpleWalk = IconData(
+    0xe73a,
+    fontFamily: 'PhosphorRegular',
+  );
+  static const bicycle = IconData(0xe0d6, fontFamily: 'PhosphorRegular');
+  static const car = IconData(0xe112, fontFamily: 'PhosphorRegular');
+  static const navigationArrow = IconData(
+    0xeade,
+    fontFamily: 'PhosphorRegular',
+  );
+  static const arrowSquareOut = IconData(0xe5de, fontFamily: 'PhosphorRegular');
+  static const path = IconData(0xe39c, fontFamily: 'PhosphorRegular');
 }
 
 abstract final class PhosphorIconsBold {
@@ -101,10 +123,17 @@ abstract final class PhosphorIconsBold {
   static const check = IconData(0xe182, fontFamily: 'PhosphorBold');
   static const checkCircle = IconData(0xe184, fontFamily: 'PhosphorBold');
   static const xCircle = IconData(0xe4f8, fontFamily: 'PhosphorBold');
+  static const x = IconData(0xe4f6, fontFamily: 'PhosphorBold');
+  static const arrowRight = IconData(0xe06c, fontFamily: 'PhosphorBold');
 }
 
 abstract final class PhosphorIconsFill {
   static const checkCircle = IconData(0xe184, fontFamily: 'PhosphorFill');
   static const funnel = IconData(0xe266, fontFamily: 'PhosphorFill');
   static const mapPin = IconData(0xe316, fontFamily: 'PhosphorFill');
+  static const mapTrifold = IconData(0xe31a, fontFamily: 'PhosphorFill');
+  static const house = IconData(0xe2c2, fontFamily: 'PhosphorFill');
+  static const lightbulb = IconData(0xe2dc, fontFamily: 'PhosphorFill');
+  static const user = IconData(0xe4c2, fontFamily: 'PhosphorFill');
+  static const clipboardText = IconData(0xe198, fontFamily: 'PhosphorFill');
 }

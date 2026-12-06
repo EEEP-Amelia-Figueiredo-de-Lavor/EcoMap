@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/eco_icons.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
+import '../theme/palette.dart';
 
-/// Campo em pílula com o rótulo acima ("Digite sua senha:").
+/// Campo com o rótulo acima ("Digite sua senha:").
 /// Campos de senha têm o botão de mostrar/ocultar.
 class PillField extends StatefulWidget {
   const PillField({
@@ -63,10 +63,10 @@ class _PillFieldState extends State<PillField> {
 
   @override
   Widget build(BuildContext context) {
-    final multiline = widget.maxLines > 1 || (widget.minLines ?? 1) > 1;
-    final radius = multiline ? 24.0 : 40.0;
-    OutlineInputBorder border(Color c, [double w = 2]) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(radius),
+    final p = context.eco;
+    // Versão B: campo retangular (raio 12) com borda fina, como as placas.
+    OutlineInputBorder border(Color c, [double w = 1.5]) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
       borderSide: BorderSide(color: c, width: w),
     );
     return Column(
@@ -75,7 +75,13 @@ class _PillFieldState extends State<PillField> {
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 6, left: 2),
-          child: Text(widget.label, style: AppText.label),
+          child: Text(
+            widget.label,
+            style: AppText.label.copyWith(
+              color: p.ink,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
         TextField(
           key: widget.fieldKey,
@@ -95,26 +101,24 @@ class _PillFieldState extends State<PillField> {
           enabled: widget.enabled,
           autofocus: widget.autofocus,
           textCapitalization: widget.textCapitalization,
-          style: AppText.bodyText.copyWith(color: AppColors.textPrimary),
+          style: AppText.bodyText.copyWith(color: p.ink),
           decoration: InputDecoration(
             hintText: widget.hint,
             errorText: widget.errorText,
             counterText: '',
-            border: border(AppColors.textPrimary),
-            enabledBorder: border(AppColors.textPrimary),
-            focusedBorder: border(AppColors.primary, 2.5),
-            errorBorder: border(AppColors.close),
-            focusedErrorBorder: border(AppColors.close, 2.5),
-            disabledBorder: border(AppColors.iconMuted, 1.5),
+            filled: true,
+            fillColor: p.card,
+            border: border(p.muted),
+            enabledBorder: border(p.muted),
+            focusedBorder: border(p.primary, 2.5),
+            errorBorder: border(p.danger),
+            focusedErrorBorder: border(p.danger, 2.5),
+            disabledBorder: border(p.line),
             prefixIcon: widget.prefixIcon == null
                 ? null
                 : Padding(
                     padding: const EdgeInsets.only(left: 14, right: 6),
-                    child: Icon(
-                      widget.prefixIcon,
-                      color: AppColors.iconMuted,
-                      size: 24,
-                    ),
+                    child: Icon(widget.prefixIcon, color: p.muted, size: 24),
                   ),
             suffixIcon: widget.password
                 ? IconButton(
@@ -124,7 +128,7 @@ class _PillFieldState extends State<PillField> {
                       _obscured
                           ? PhosphorIconsRegular.eye
                           : PhosphorIconsRegular.eyeSlash,
-                      color: AppColors.iconMuted,
+                      color: p.muted,
                     ),
                   )
                 : null,
@@ -164,22 +168,15 @@ class SearchPill extends StatelessWidget {
       onSubmitted: onSubmitted,
       autofocus: autofocus,
       textInputAction: TextInputAction.search,
-      style: AppText.bodyText.copyWith(color: AppColors.textPrimary),
+      style: AppText.bodyText.copyWith(color: context.eco.ink),
       decoration: InputDecoration(
         hintText: hint,
-        prefixIcon: const Padding(
-          padding: EdgeInsets.only(left: 12, right: 4),
+        prefixIcon: Padding(
+          padding: const EdgeInsets.only(left: 12, right: 4),
           child: Icon(
             PhosphorIconsRegular.magnifyingGlass,
-            color: AppColors.iconMuted,
-            size: 26,
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(40),
-          borderSide: const BorderSide(
-            color: AppColors.textPrimary,
-            width: 1.5,
+            color: context.eco.muted,
+            size: 22,
           ),
         ),
       ),

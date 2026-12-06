@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/routes.dart';
 
 import '../../core/theme/eco_icons.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text.dart';
+import '../theme/palette.dart';
 
 /// Logo oficial (cabeçalho das telas).
 class EcoLogo extends StatelessWidget {
@@ -25,8 +28,9 @@ class EcoLogo extends StatelessWidget {
   );
 }
 
-/// Cabeçalho: logo à esquerda, título em Lilita One ao lado e, opcionalmente,
-/// uma ação à direita (X vermelho, filtro, "Novo").
+/// Cabeçalho: [leading] opcional (voltar ou logo), título em Lilita One e,
+/// opcionalmente, uma ação à direita. Versão A: a logo aparece só no Início
+/// e no login; nas demais telas, voltar + título.
 class EcoHeader extends StatelessWidget {
   const EcoHeader({
     super.key,
@@ -47,17 +51,16 @@ class EcoHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: background,
-      padding: const EdgeInsets.fromLTRB(14, 8, 12, 8),
+      padding: EdgeInsets.fromLTRB(leading == null ? 20 : 8, 10, 12, 10),
       child: Row(
         children: [
-          leading ?? const EcoLogo(),
-          const SizedBox(width: 12),
+          if (leading != null) ...[leading!, const SizedBox(width: 8)],
           Expanded(
             child: Semantics(
               header: true,
               child: Text(
                 title,
-                style: titleStyle,
+                style: titleStyle.copyWith(color: context.eco.ink),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -80,21 +83,21 @@ class BackCircle extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       tooltip: 'Voltar',
-      onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
+      // Sem tela anterior (aberta pela barra de navegação ou por link),
+      // volta para o Início em vez de não fazer nada.
+      onPressed:
+          onPressed ??
+          () => context.canPop() ? context.pop() : context.go(Routes.home),
       style: IconButton.styleFrom(
-        backgroundColor: AppColors.card,
         minimumSize: const Size(AppDimens.minTouch, AppDimens.minTouch),
-        side: const BorderSide(color: AppColors.textPrimary, width: 2),
       ),
-      icon: const Icon(
-        PhosphorIconsBold.arrowLeft,
-        color: AppColors.textPrimary,
-      ),
+      icon: Icon(PhosphorIconsBold.arrowLeft, color: context.eco.ink),
     );
   }
 }
 
-/// Botão fechar: círculo vermelho com "X" branco em Lilita One.
+/// Botão fechar: círculo neutro com X. O vermelho fica reservado para
+/// ações destrutivas.
 class CloseCircleButton extends StatelessWidget {
   const CloseCircleButton({super.key, required this.onPressed, this.size});
 
@@ -103,32 +106,16 @@ class CloseCircleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = size ?? AppDimens.closeButton + 8;
-    return Semantics(
-      button: true,
-      label: 'Fechar',
-      excludeSemantics: true,
-      child: Material(
-        color: AppColors.close,
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: SizedBox(
-            width: s,
-            height: s,
-            child: Center(
-              child: Text(
-                'X',
-                style: AppText.button.copyWith(
-                  color: AppColors.onColor,
-                  fontSize: s * 0.5,
-                ),
-              ),
-            ),
-          ),
-        ),
+    final p = context.eco;
+    return IconButton(
+      tooltip: 'Fechar',
+      onPressed: onPressed,
+      style: IconButton.styleFrom(
+        backgroundColor: p.card,
+        side: BorderSide(color: p.line),
+        minimumSize: Size.square(size ?? AppDimens.minTouch),
       ),
+      icon: Icon(PhosphorIconsBold.x, color: p.ink, size: 20),
     );
   }
 }
@@ -142,37 +129,52 @@ class MapFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final r = radius ?? BorderRadius.circular(AppDimens.mapRadius * 1.6);
+    final r = radius ?? BorderRadius.circular(28);
     return DecoratedBox(
+      position: DecorationPosition.foreground,
       decoration: BoxDecoration(
         borderRadius: r,
-        border: Border.all(color: AppColors.primary, width: 4),
+        border: Border.all(color: context.eco.line),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: ClipRRect(
-          borderRadius: r - BorderRadius.circular(4),
-          child: child,
-        ),
-      ),
+      child: ClipRRect(borderRadius: r, child: child),
     );
   }
 }
 
-/// Fundo com a ilustração de folhas (login, cadastro e confirmações).
+/// Fundo com a ilustração de folhas (login, cadastro e confirmações), como no
+/// design original: folhas verde-claras sobre o fundo.
+///
+/// O PNG tem as folhas claras sobre preto opaco. A matriz usa o brilho de
+/// cada pixel como transparência: o preto some e as folhas ficam com um tom
+/// de verde fixo, suave no tema claro e discreto no escuro.
 class LeavesBackground extends StatelessWidget {
   const LeavesBackground({super.key, required this.child});
 
   final Widget child;
 
+  static ColorFilter _tint(Color c, double strength) {
+    final k = strength * 255 / 230; // folha mais clara (≈230) → strength
+    return ColorFilter.matrix([
+      0, 0, 0, 0, (c.r * 255), //
+      0, 0, 0, 0, (c.g * 255), //
+      0, 0, 0, 0, (c.b * 255), //
+      0.299 * k, 0.587 * k, 0.114 * k, 0, 0, //
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final p = context.eco;
+    final filter = p.isDark
+        ? _tint(const Color(0xFF8FD694), 0.14)
+        : _tint(const Color(0xFF6FA85A), 0.42);
     return Stack(
       fit: StackFit.expand,
       children: [
-        const ColoredBox(color: AppColors.background),
-        Opacity(
-          opacity: 0.55,
+        // Tema claro: o verde-limão do design original.
+        ColoredBox(color: p.isDark ? p.bg : const Color(0xFFE1FFC9)),
+        ColorFiltered(
+          colorFilter: filter,
           child: Image.asset(
             'assets/images/fundo-folhas.png',
             fit: BoxFit.cover,
@@ -227,6 +229,7 @@ class EcoPage extends StatelessWidget {
     this.titleStyle = AppText.screenTitle,
     this.onBack,
     this.scrollController,
+    this.maxWidth,
   });
 
   final String title;
@@ -240,32 +243,28 @@ class EcoPage extends StatelessWidget {
   final VoidCallback? onBack;
   final ScrollController? scrollController;
 
+  /// Largura máxima do conteúdo em telas largas (padrão 560 dp).
+  final double? maxWidth;
+
   @override
   Widget build(BuildContext context) {
     final body = SafeArea(
       child: Column(
         children: [
           ContentWidth(
+            maxWidth: maxWidth,
             child: EcoHeader(
               title: title,
               titleStyle: titleStyle,
               trailing: trailing,
-              leading: showBack
-                  ? Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        BackCircle(onPressed: onBack),
-                        const SizedBox(width: 8),
-                        const EcoLogo(size: 44),
-                      ],
-                    )
-                  : null,
+              leading: showBack ? BackCircle(onPressed: onBack) : null,
             ),
           ),
           Expanded(
             child: SingleChildScrollView(
               controller: scrollController,
               child: ContentWidth(
+                maxWidth: maxWidth,
                 child: Padding(
                   padding: padding,
                   child: Column(
@@ -276,12 +275,12 @@ class EcoPage extends StatelessWidget {
               ),
             ),
           ),
-          if (bottom != null) ContentWidth(child: bottom!),
+          if (bottom != null) ContentWidth(maxWidth: maxWidth, child: bottom!),
         ],
       ),
     );
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.eco.bg,
       body: leaves ? LeavesBackground(child: body) : body,
     );
   }
@@ -310,7 +309,7 @@ class MenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? AppColors.textPrimary;
+    final c = color ?? context.eco.ink;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -320,14 +319,15 @@ class MenuRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
           child: Row(
             children: [
-              Icon(icon, color: color ?? AppColors.primary, size: 26),
+              Icon(icon, color: color ?? context.eco.primary, size: 26),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(label, style: AppText.label.copyWith(color: c)),
-                    if (subtitle != null) Text(subtitle!, style: AppText.muted),
+                    if (subtitle != null)
+                      Text(subtitle!, style: context.mutedText),
                   ],
                 ),
               ),
@@ -358,16 +358,15 @@ class InitialAvatar extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        color: context.eco.primary,
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.textPrimary, width: 2),
       ),
       alignment: Alignment.center,
       child: Text(
         initial,
         style: AppText.button.copyWith(
           fontSize: size * 0.45,
-          color: AppColors.onPrimary,
+          color: context.eco.onPrimary,
         ),
       ),
     );
@@ -396,7 +395,7 @@ class ThinDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Divider(height: height, thickness: 1, color: AppColors.divider);
+      Divider(height: height, thickness: 1, color: context.eco.line);
 }
 
 /// Caixa de aviso com ícone + texto (nunca só cor).
@@ -405,23 +404,25 @@ class NoticeBox extends StatelessWidget {
     super.key,
     required this.icon,
     required this.text,
-    this.color = AppColors.primary,
+    this.color,
     this.action,
   });
 
   final IconData icon;
   final String text;
-  final Color color;
+  final Color? color;
   final Widget? action;
 
   @override
   Widget build(BuildContext context) {
+    final p = context.eco;
+    final color = this.color ?? p.primary;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color, width: 2),
+        color: Color.alphaBlend(color.withValues(alpha: 0.08), p.card),
+        borderRadius: BorderRadius.circular(12),
+        border: Border(left: BorderSide(color: color, width: 4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -431,7 +432,12 @@ class NoticeBox extends StatelessWidget {
             children: [
               Icon(icon, color: color, size: 24),
               const SizedBox(width: 12),
-              Expanded(child: Text(text, style: AppText.bodyText)),
+              Expanded(
+                child: Text(
+                  text,
+                  style: AppText.bodyText.copyWith(color: p.ink),
+                ),
+              ),
             ],
           ),
           if (action != null) ...[const SizedBox(height: 10), action!],

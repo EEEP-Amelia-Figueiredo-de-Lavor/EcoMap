@@ -11,7 +11,7 @@ import '../../../core/map/eco_map_view.dart';
 import '../../../core/map/geo.dart';
 import '../../../core/map/marker_painter.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/pill_button.dart';
@@ -204,17 +204,47 @@ class _SuggestPointScreenState extends ConsumerState<SuggestPointScreen> {
     if (user != null && !user.emailVerified) return _needsVerification();
     if (_sent) return _success();
 
+    final e = context.eco;
     return EcoPage(
-      title: 'Sugerir ponto',
+      title: 'Novo ponto de coleta',
       onBack: _step > 1 ? () => setState(() => _step -= 1) : null,
       children: [
-        Text('Passo $_step de 3', style: AppText.muted),
-        const SizedBox(height: 4),
+        Text(
+          'Nossa equipe confere os dados antes de o ponto aparecer no mapa.',
+          style: AppText.small.copyWith(color: e.muted),
+        ),
+        const SizedBox(height: 16),
+        Semantics(
+          label: 'Passo $_step de 3',
+          excludeSemantics: true,
+          child: Row(
+            children: [
+              for (var i = 1; i <= 3; i++) ...[
+                Expanded(
+                  child: Container(
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: i <= _step ? e.primary : e.line,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ),
+                if (i < 3) const SizedBox(width: 6),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          'PASSO $_step DE 3',
+          style: SignText.label.copyWith(color: e.muted),
+        ),
+        const SizedBox(height: 2),
         Text(switch (_step) {
           1 => 'Onde fica',
           2 => 'O que aceita',
           _ => 'Horário e contato (opcional)',
-        }, style: AppText.sectionTitle),
+        }, style: AppText.sectionTitle.copyWith(color: e.ink)),
         const SizedBox(height: 14),
         ...switch (_step) {
           1 => _stepWhere(),
@@ -225,7 +255,7 @@ class _SuggestPointScreenState extends ConsumerState<SuggestPointScreen> {
           const SizedBox(height: 12),
           NoticeBox(
             icon: PhosphorIconsRegular.warningCircle,
-            color: AppColors.close,
+            color: e.danger,
             text: _general!,
           ),
         ],
@@ -268,12 +298,12 @@ class _SuggestPointScreenState extends ConsumerState<SuggestPointScreen> {
                       ),
                     ),
                     // Pino fixo no centro: quem se move é o mapa.
-                    const IgnorePointer(
+                    IgnorePointer(
                       child: Center(
                         child: Padding(
-                          padding: EdgeInsets.only(bottom: 52),
+                          padding: const EdgeInsets.only(bottom: 52),
                           child: MapPinIcon(
-                            color: AppColors.primary,
+                            color: context.eco.primary,
                             width: 40,
                           ),
                         ),
@@ -299,7 +329,7 @@ class _SuggestPointScreenState extends ConsumerState<SuggestPointScreen> {
       if (_geocodeMessage != null)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: Text(_geocodeMessage!, style: AppText.muted),
+          child: Text(_geocodeMessage!, style: context.mutedText),
         ),
       AddressFields(draft: _draft, errors: _errors),
       const SizedBox(height: 24),
@@ -385,13 +415,13 @@ class _SuggestPointScreenState extends ConsumerState<SuggestPointScreen> {
   }
 
   Widget _needsVerification() => EcoPage(
-    title: 'Sugerir ponto',
+    title: 'Novo ponto de coleta',
     leaves: true,
     children: [
       const SizedBox(height: 12),
       const NoticeBox(
         icon: PhosphorIconsRegular.envelopeSimple,
-        text: 'Para sugerir pontos, confirme seu e-mail. Assim a equipe consegue falar com você se precisar.',
+        text: 'Para cadastrar pontos, confirme seu e-mail. Assim a equipe consegue falar com você se precisar.',
       ),
       const SizedBox(height: 24),
       Center(
@@ -409,10 +439,10 @@ class _SuggestPointScreenState extends ConsumerState<SuggestPointScreen> {
     showBack: false,
     children: [
       const SizedBox(height: 12),
-      const Icon(
+      Icon(
         PhosphorIconsRegular.sealCheck,
         size: 72,
-        color: AppColors.primary,
+        color: context.eco.primary,
       ),
       const SizedBox(height: 16),
       const Text(

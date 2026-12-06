@@ -6,8 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/eco_icons.dart';
 
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/layout.dart';
@@ -51,17 +51,17 @@ class UserRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(user.name, style: AppText.listTitle),
-                  Text(user.email, style: AppText.muted),
+                  Text(user.email, style: context.mutedText),
                   const SizedBox(height: 4),
                   Wrap(
                     spacing: 6,
                     runSpacing: 4,
                     children: [
                       if (user.suspended)
-                        const TagChip(
+                        TagChip(
                           label: 'Suspenso',
                           icon: PhosphorIconsRegular.prohibit,
-                          color: AppColors.close,
+                          color: context.eco.danger,
                         ),
                       if (user.roleName != null)
                         TagChip(
@@ -69,9 +69,9 @@ class UserRow extends StatelessWidget {
                           icon: PhosphorIconsRegular.userGear,
                         ),
                       if (!user.emailVerified)
-                        const TagChip(
+                        TagChip(
                           label: 'E-mail não confirmado',
-                          color: AppColors.iconMuted,
+                          color: context.eco.muted,
                         ),
                     ],
                   ),
@@ -177,7 +177,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
             emptyMessage: 'Nenhum usuário encontrado.',
             header: (total) => Text(
               total == 1 ? '1 usuário' : '$total usuários',
-              style: AppText.muted,
+              style: context.mutedText,
             ),
             load: (page) => ref
                 .read(adminRepositoryProvider)
@@ -317,7 +317,7 @@ class UserDetailScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(u.name, style: AppText.sectionTitle),
-                          Text(u.email, style: AppText.muted),
+                          Text(u.email, style: context.mutedText),
                         ],
                       ),
                     ),
@@ -379,9 +379,9 @@ class UserDetailScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 8),
                     if (d.isLastSystemAdmin)
-                      const NoticeBox(
+                      NoticeBox(
                         icon: PhosphorIconsRegular.warning,
-                        color: AppColors.close,
+                        color: context.eco.danger,
                         text: 'Último administrador do sistema: o acesso não pode ser revogado.',
                       )
                     else
@@ -435,7 +435,7 @@ class _Info extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(width: 150, child: Text(label, style: AppText.muted)),
+        SizedBox(width: 150, child: Text(label, style: context.mutedText)),
         Expanded(child: Text(value, style: AppText.bodyText)),
       ],
     ),
@@ -477,7 +477,7 @@ Future<int?> pickRole(
                     r.id == current
                         ? PhosphorIconsFill.checkCircle
                         : PhosphorIconsRegular.circle,
-                    color: AppColors.primary,
+                    color: context.eco.primary,
                   ),
                   title: Text(r.name, style: AppText.label),
                   subtitle: r.description == null
@@ -682,9 +682,9 @@ class _FindUserSheetState extends ConsumerState<_FindUserSheet> {
             children: [
               const Text('Adicionar administrador', style: AppText.listTitle),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'A pessoa precisa ter uma conta no EcoMap. Busque pelo e-mail.',
-                style: AppText.muted,
+                style: context.mutedText,
               ),
               const SizedBox(height: 12),
               PillField(
@@ -704,11 +704,11 @@ class _FindUserSheetState extends ConsumerState<_FindUserSheet> {
               ),
               const SizedBox(height: 8),
               if (_error != null)
-                Text(friendlyError(_error!), style: AppText.error)
+                Text(friendlyError(_error!), style: context.errorText)
               else if (results != null && results.isEmpty)
-                const Text(
+                Text(
                   'Nenhuma conta de cidadão encontrada.',
-                  style: AppText.muted,
+                  style: context.mutedText,
                 )
               else if (results != null)
                 for (final u in results)

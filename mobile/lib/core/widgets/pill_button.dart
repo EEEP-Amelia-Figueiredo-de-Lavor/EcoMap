@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text.dart';
+import '../theme/palette.dart';
 
 enum PillVariant { primary, outline, danger, dangerOutline, secondary }
 
@@ -31,38 +31,27 @@ class PillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg, border) = switch (variant) {
-      PillVariant.primary => (
-        AppColors.primary,
-        AppColors.onPrimary,
-        AppColors.textPrimary,
-      ),
-      PillVariant.secondary => (
-        AppColors.secondaryAction,
-        AppColors.onColor,
-        AppColors.textPrimary,
-      ),
-      PillVariant.outline => (
-        AppColors.card,
-        AppColors.textPrimary,
-        AppColors.textPrimary,
-      ),
+    final p = context.eco;
+    // Versão B: placas retangulares; o principal em caixa alta espaçada.
+    final strong = variant == PillVariant.primary && !compact;
+    final (bg, fg, border, borderWidth) = switch (variant) {
+      PillVariant.primary => (p.primary, p.onPrimary, p.primary, 0.0),
+      PillVariant.secondary => (p.primarySoft, p.ink, p.primarySoft, 0.0),
+      PillVariant.outline => (p.card, p.ink, p.line, 1.0),
       PillVariant.danger => (
-        AppColors.close,
-        AppColors.onColor,
-        AppColors.textPrimary,
+        p.danger,
+        p.isDark ? const Color(0xFF3A0B08) : const Color(0xFFFFFFFF),
+        p.danger,
+        0.0,
       ),
-      PillVariant.dangerOutline => (
-        AppColors.card,
-        AppColors.close,
-        AppColors.close,
-      ),
+      PillVariant.dangerOutline => (p.card, p.danger, p.danger, 1.0),
     };
-    final textStyle = (compact ? AppText.buttonSmall : AppText.button).copyWith(
+    final textStyle = (strong ? AppText.button : AppText.buttonSmall).copyWith(
       color: fg,
+      letterSpacing: strong ? 1.2 : null,
     );
     final enabled = onPressed != null && !loading;
-    final text = uppercase ? label.toUpperCase() : label;
+    final text = uppercase && strong ? label.toUpperCase() : label;
 
     final child = loading
         ? SizedBox(
@@ -96,8 +85,11 @@ class PillButton extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: enabled ? bg : bg.withValues(alpha: 0.55),
-        shape: StadiumBorder(
-          side: BorderSide(color: border, width: AppDimens.borderWidth),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: borderWidth == 0
+              ? BorderSide.none
+              : BorderSide(color: border, width: borderWidth),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -139,20 +131,22 @@ class ChoicePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? AppColors.onPrimary : AppColors.textPrimary;
+    final p = context.eco;
+    final fg = selected ? p.bg : p.ink;
     return Semantics(
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? AppColors.primary : AppColors.card,
-        shape: const StadiumBorder(
-          side: BorderSide(color: AppColors.textPrimary, width: 1.5),
+        color: selected ? p.ink : p.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(color: selected ? p.ink : p.line),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40, minWidth: 48),
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
@@ -166,8 +160,8 @@ class ChoicePill extends StatelessWidget {
                     label,
                     style: AppText.label.copyWith(
                       color: fg,
-                      fontSize: 14,
-                      fontWeight: selected ? FontWeight.w500 : null,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],

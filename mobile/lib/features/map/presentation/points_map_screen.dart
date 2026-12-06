@@ -10,11 +10,13 @@ import '../../../app/routes.dart';
 import '../../../core/map/eco_map_view.dart';
 import '../../../core/map/geo.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/map/routing.dart';
+import '../../../core/theme/palette.dart';
+import '../../../core/widgets/b_shell.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/category_circle.dart';
-import '../../../core/widgets/layout.dart';
+import '../../../core/utils/links.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/states.dart';
 import '../data/map_repository.dart';
@@ -68,6 +70,14 @@ class _PointsMapScreenState extends ConsumerState<PointsMapScreen> {
   Object? _error;
   String? _selected;
   int _request = 0;
+
+  /// Rota até um ponto (null = sem rota).
+  CollectionPoint? _routeTo;
+  RouteResult? _route;
+  TravelMode _mode = TravelMode.foot;
+  bool _routing = false;
+  String? _routeError;
+  int _routeRequest = 0;
 
   @override
   void initState() {
@@ -128,56 +138,177 @@ class _PointsMapScreenState extends ConsumerState<PointsMapScreen> {
 
   void _suggest() => context.push(Routes.suggest);
 
+  void _startRoute(CollectionPoint point) {
+    setState(() {
+      _routeTo = point;
+      _selected = null;
+    });
+    _calcRoute();
+  }
+
+  void _closeRoute() {
+    final back = _routeTo?.uuid;
+    final c = _routeTo?.position;
+    _routeRequest++;
+    setState(() {
+      _routeTo = null;
+      _route = null;
+      _routeError = null;
+      _routing = false;
+      _selected = back;
+    });
+    if (c != null) _map.moveCamera(c);
+  }
+
+  void _setMode(TravelMode mode) {
+    if (mode == _mode) return;
+    setState(() => _mode = mode);
+    _calcRoute();
+  }
+
+  Future<void> _calcRoute() async {
+    final to = _routeTo;
+    if (to == null) return;
+    final location = ref.read(mapLocationProvider);
+    final from = location.device ?? location.manual;
+    final id = ++_routeRequest;
+    if (from == null) {
+      setState(() {
+        _route = null;
+        _routing = false;
+        _routeError =
+            'Precisamos da sua localização para traçar o caminho até o ponto.';
+      });
+      return;
+    }
+    setState(() {
+      _routing = true;
+      _routeError = null;
+    });
+    try {
+      final route = await ref
+          .read(routingServiceProvider)
+          .route(from, to.position, _mode);
+      if (!mounted || id != _routeRequest) return;
+      setState(() => _route = route);
+      final wide = MediaQuery.sizeOf(context).width >= BShell.wideBreakpoint;
+      _map.fitPoints(
+        route.path,
+        padding: wide
+            ? const EdgeInsets.fromLTRB(60, 100, 60, 60)
+            : const EdgeInsets.fromLTRB(40, 110, 40, 280),
+      );
+    } on RoutingException catch (e) {
+      if (mounted && id == _routeRequest) {
+        setState(() {
+          _route = null;
+          _routeError = e.message;
+        });
+      }
+    } finally {
+      if (mounted && id == _routeRequest) setState(() => _routing = false);
+    }
+  }
+
+  Future<void> _allowLocation() async {
+    await ref.read(mapLocationProvider.notifier).allow();
+    if (mounted) _calcRoute();
+  }
+
+  void _leave() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(Routes.home);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final categories = ref.watch(wasteCategoriesProvider).value;
     final category = _category(categories);
     final location = ref.watch(mapLocationProvider);
-    final color = category?.color ?? AppColors.primary;
+    final color = category?.color ?? context.eco.primary;
     final name = category?.name ?? '';
+    final wide = MediaQuery.sizeOf(context).width >= BShell.wideBreakpoint;
+
+    Widget? side;
+    if (_routeTo != null) {
+      side = _RouteCard(
+        point: _routeTo!,
+        route: _route,
+        mode: _mode,
+        loading: _routing,
+        error: _routeError,
+        needsLocation: location.device == null && location.manual == null,
+        onMode: _setMode,
+        onClose: _closeRoute,
+        onRetry: _calcRoute,
+        onAllowLocation: _allowLocation,
+        onExternal: () => openDirections(context, _routeTo!.position),
+      );
+    } else if (_selected != null) {
+      side = PointDetailsPanel(
+        uuid: _selected!,
+        onClose: () => setState(() => _selected = null),
+        onRoute: _startRoute,
+      );
+    }
+
+    final map = _mapArea(
+      location,
+      color,
+      name,
+      category,
+      sheetOpen: side != null && !wide,
+    );
 
     return PopScope(
-      canPop: _selected == null,
+      canPop: _selected == null && _routeTo == null,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && _selected != null) setState(() => _selected = null);
+        if (didPop) return;
+        if (_routeTo != null) {
+          _closeRoute();
+        } else if (_selected != null) {
+          setState(() => _selected = null);
+        }
       },
       child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              EcoHeader(
-                title: 'PONTOS DE COLETA',
-                titleStyle: AppText.sectionTitle,
-                trailing: CloseCircleButton(
-                  onPressed: () {
-                    if (context.canPop()) {
-                      context.pop();
-                    } else {
-                      context.go(Routes.chooseWaste);
-                    }
-                  },
-                ),
+        backgroundColor: context.eco.bg,
+        body: wide
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: map),
+                  if (side != null)
+                    Container(
+                      width: 420,
+                      decoration: BoxDecoration(
+                        border: Border(
+                          left: BorderSide(color: context.eco.line),
+                        ),
+                      ),
+                      child: SafeArea(left: false, child: side),
+                    ),
+                ],
+              )
+            : Column(
+                children: [
+                  Expanded(flex: side == null ? 1 : 11, child: map),
+                  if (side != null)
+                    Expanded(
+                      flex: _routeTo != null ? 6 : 9,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          border: Border(
+                            top: BorderSide(color: context.eco.line),
+                          ),
+                        ),
+                        child: SafeArea(top: false, child: side),
+                      ),
+                    ),
+                ],
               ),
-              Expanded(
-                flex: _selected == null ? 1 : 11,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
-                  child: MapFrame(
-                    child: _mapArea(location, color, name, category),
-                  ),
-                ),
-              ),
-              if (_selected != null)
-                Expanded(
-                  flex: 9,
-                  child: PointDetailsPanel(
-                    uuid: _selected!,
-                    onClose: () => setState(() => _selected = null),
-                  ),
-                ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -186,38 +317,133 @@ class _PointsMapScreenState extends ConsumerState<PointsMapScreen> {
     MapLocationState location,
     Color color,
     String name,
-    WasteCategory? category,
-  ) {
+    WasteCategory? category, {
+    required bool sheetOpen,
+  }) {
+    final p = context.eco;
     final center = widget.center ?? location.center;
+    final top = _TopBar(category: category, name: name, onBack: _leave);
+
     if (center == null) {
-      if (location.loading || location.status == null) {
-        return const ColoredBox(
-          color: AppColors.surface,
-          child: LoadingMessage(text: 'Buscando sua localização…'),
-        );
-      }
       return ColoredBox(
-        color: AppColors.surface,
-        child: SingleChildScrollView(
-          child: StateMessage(
-            icon: PhosphorIconsRegular.mapPinSimpleArea,
-            message: 'Sem acesso à sua localização, não dá para mostrar os pontos perto de você.',
-            actionLabel: 'Permitir localização',
-            onAction: () => ref.read(mapLocationProvider.notifier).allow(),
+        color: p.surface,
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(padding: const EdgeInsets.all(12), child: top),
+              Expanded(
+                child: location.loading || location.status == null
+                    ? const LoadingMessage(text: 'Buscando sua localização…')
+                    : SingleChildScrollView(
+                        child: StateMessage(
+                          icon: PhosphorIconsRegular.mapPinSimpleArea,
+                          message: 'Sem acesso à sua localização, não dá para mostrar os pontos perto de você.',
+                          actionLabel: 'Permitir localização',
+                          onAction: () =>
+                              ref.read(mapLocationProvider.notifier).allow(),
+                        ),
+                      ),
+              ),
+            ],
           ),
         ),
       );
     }
 
+    final routeTo = _routeTo;
     final markers = [
-      for (final p in _points)
+      for (final pt in _points)
+        if (routeTo == null || pt.uuid == routeTo.uuid)
+          MapMarker(
+            id: pt.uuid,
+            position: pt.position,
+            color: color,
+            title: pt.name,
+          ),
+      if (routeTo != null && !_points.any((pt) => pt.uuid == routeTo.uuid))
         MapMarker(
-          id: p.uuid,
-          position: p.position,
+          id: routeTo.uuid,
+          position: routeTo.position,
           color: color,
-          title: p.name,
+          title: routeTo.name,
         ),
     ];
+
+    Widget? banner;
+    if (routeTo != null) {
+      banner = null;
+    } else if (_loading) {
+      banner = const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
+          SizedBox(width: 10),
+          Flexible(
+            child: Text('Buscando pontos perto de você…', style: AppText.small),
+          ),
+        ],
+      );
+    } else if (_error != null) {
+      banner = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            friendlyError(_error!),
+            style: AppText.small,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          PillButton(
+            label: 'Tentar de novo',
+            compact: true,
+            variant: PillVariant.outline,
+            onPressed: _lastBounds == null ? null : () => _load(_lastBounds!),
+          ),
+        ],
+      );
+    } else if (_lastBounds != null && _points.isEmpty) {
+      banner = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Nenhum ponto de $name nesta área.',
+            style: AppText.small,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              PillButton(
+                label: 'Ampliar busca',
+                compact: true,
+                variant: PillVariant.outline,
+                onPressed: _expand,
+              ),
+              PillButton(
+                label: 'Cadastrar um ponto',
+                compact: true,
+                variant: PillVariant.secondary,
+                icon: PhosphorIconsRegular.mapPinPlus,
+                onPressed: _suggest,
+              ),
+            ],
+          ),
+        ],
+      );
+    } else if (_clamped) {
+      banner = const Text(
+        'Aproxime o mapa para ver todos os pontos da área.',
+        style: AppText.small,
+        textAlign: TextAlign.center,
+      );
+    }
 
     return Stack(
       fit: StackFit.expand,
@@ -230,149 +456,327 @@ class _PointsMapScreenState extends ConsumerState<PointsMapScreen> {
             userLocation: location.device,
             controller: _map,
             onCameraIdle: _onCameraIdle,
-            onMarkerTap: (id) => setState(() => _selected = id),
+            route: _route?.path ?? const [],
+            routeColor: p.isDark
+                ? const Color(0xFF5FD08F)
+                : const Color(0xFF0E7A43),
+            onMarkerTap: (id) {
+              if (_routeTo == null) setState(() => _selected = id);
+            },
             onMapTap: (_) {
               if (_selected != null) setState(() => _selected = null);
             },
           ),
         ),
-        if (_loading)
-          const Positioned(
-            top: 16,
-            left: 16,
-            right: 16,
-            child: _Banner(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2.5),
-                  ),
-                  SizedBox(width: 10),
-                  Flexible(
-                    child: Text(
-                      'Buscando pontos perto de você…',
-                      style: AppText.small,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          )
-        else if (_error != null)
-          Positioned(
-            top: 16,
-            left: 16,
-            right: 16,
-            child: _Banner(
+        Positioned(
+          left: 12,
+          right: 12,
+          top: 0,
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 12),
               child: Column(
-                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    friendlyError(_error!),
-                    style: AppText.small,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  ChoicePill(
-                    label: 'Tentar de novo',
-                    selected: false,
-                    onTap: _lastBounds == null
-                        ? null
-                        : () => _load(_lastBounds!),
-                  ),
+                  top,
+                  if (banner != null) ...[
+                    const SizedBox(height: 10),
+                    _Banner(child: banner),
+                  ],
                 ],
-              ),
-            ),
-          )
-        else if (_lastBounds != null && _points.isEmpty)
-          Positioned(
-            top: 16,
-            left: 16,
-            right: 16,
-            child: _Banner(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Nenhum ponto para ${name.toUpperCase()} nesta área.',
-                    style: AppText.small,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      ChoicePill(
-                        label: 'Ampliar busca',
-                        selected: false,
-                        onTap: _expand,
-                      ),
-                      ChoicePill(
-                        label: 'Sugerir um ponto',
-                        selected: false,
-                        onTap: _suggest,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          )
-        else if (_clamped)
-          const Positioned(
-            top: 16,
-            left: 16,
-            right: 16,
-            child: _Banner(
-              child: Text(
-                'Aproxime o mapa para ver todos os pontos da área.',
-                style: AppText.small,
-                textAlign: TextAlign.center,
               ),
             ),
           ),
-        if (_selected == null) ...[
+        ),
+        if (_selected == null && _routeTo == null)
           Positioned(
             left: 12,
+            right: 12,
             bottom: 12,
-            child: category == null
-                ? const SizedBox.shrink()
-                : Tooltip(
-                    message: 'Como descartar ${category.name.toLowerCase()}',
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => showCategoryGuide(context, category),
-                      child: CategoryCircle(
-                        color: category.color,
-                        iconKey: category.iconKey,
-                        size: AppDimens.categoryIndicator + 8,
-                        semanticLabel: 'Guia da categoria ${category.name}',
+            child: SafeArea(
+              top: false,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (category != null)
+                    Tooltip(
+                      message: 'Como descartar ${category.name.toLowerCase()}',
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => showCategoryGuide(context, category),
+                        child: CategoryCircle(
+                          color: category.color,
+                          iconKey: category.iconKey,
+                          size: AppDimens.categoryIndicator + 8,
+                          semanticLabel: 'Guia da categoria ${category.name}',
+                        ),
                       ),
                     ),
+                  const Spacer(),
+                  Flexible(
+                    flex: 4,
+                    child: PillButton(
+                      label: 'Cadastrar ponto',
+                      compact: true,
+                      icon: PhosphorIconsRegular.mapPinPlus,
+                      onPressed: _suggest,
+                    ),
                   ),
-          ),
-          Positioned(
-            right: 12,
-            bottom: 18,
-            left: 88,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: PillButton(
-                label: 'Não achou? Sugira um ponto',
-                compact: true,
-                uppercase: false,
-                variant: PillVariant.outline,
-                onPressed: _suggest,
+                ],
               ),
             ),
           ),
-        ],
       ],
+    );
+  }
+}
+
+/// Barra flutuante: voltar + etiqueta da categoria.
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.category,
+    required this.name,
+    required this.onBack,
+  });
+
+  final WasteCategory? category;
+  final String name;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.eco;
+    return Material(
+      color: p.card,
+      elevation: p.isDark ? 0 : 2,
+      shadowColor: const Color(0x33000000),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: p.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        height: 56,
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: 'Voltar',
+              onPressed: onBack,
+              icon: Icon(PhosphorIconsBold.arrowLeft, color: p.ink),
+            ),
+            if (category != null) ...[
+              Container(width: 6, height: 32, color: category!.color),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'PONTOS DE COLETA',
+                    style: SignText.label.copyWith(
+                      color: p.muted,
+                      fontSize: 11,
+                    ),
+                  ),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.listTitle.copyWith(
+                        color: p.ink,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Caminho até o ponto: modo, distância, tempo e atalho para o app de mapas.
+class _RouteCard extends StatelessWidget {
+  const _RouteCard({
+    required this.point,
+    required this.route,
+    required this.mode,
+    required this.loading,
+    required this.error,
+    required this.needsLocation,
+    required this.onMode,
+    required this.onClose,
+    required this.onRetry,
+    required this.onAllowLocation,
+    required this.onExternal,
+  });
+
+  final CollectionPoint point;
+  final RouteResult? route;
+  final TravelMode mode;
+  final bool loading;
+  final String? error;
+  final bool needsLocation;
+  final ValueChanged<TravelMode> onMode;
+  final VoidCallback onClose;
+  final VoidCallback onRetry;
+  final VoidCallback onAllowLocation;
+  final VoidCallback onExternal;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.eco;
+    final r = route;
+    return Material(
+      color: p.bg,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 14, 12, 20),
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'COMO CHEGAR',
+                      style: SignText.label.copyWith(color: p.muted),
+                    ),
+                    const SizedBox(height: 2),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        point.name,
+                        style: AppText.screenTitle.copyWith(
+                          color: p.ink,
+                          fontSize: 22,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Fechar rota',
+                onPressed: onClose,
+                icon: Icon(PhosphorIconsRegular.x, color: p.muted),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: SegmentedButton<TravelMode>(
+              showSelectedIcon: false,
+              segments: [
+                for (final m in TravelMode.values)
+                  ButtonSegment(
+                    value: m,
+                    icon: Icon(m.icon, size: 20),
+                    label: Text(m.label),
+                  ),
+              ],
+              selected: {mode},
+              onSelectionChanged: (s) => onMode(s.first),
+            ),
+          ),
+          const SizedBox(height: 16),
+          if (loading)
+            const Row(
+              children: [
+                SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                ),
+                SizedBox(width: 12),
+                Text('Calculando o caminho…', style: AppText.bodyText),
+              ],
+            )
+          else if (error != null) ...[
+            Text(error!, style: AppText.bodyText.copyWith(color: p.ink)),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                if (needsLocation)
+                  PillButton(
+                    label: 'Permitir localização',
+                    compact: true,
+                    icon: PhosphorIconsRegular.crosshair,
+                    onPressed: onAllowLocation,
+                  )
+                else
+                  PillButton(
+                    label: 'Tentar de novo',
+                    compact: true,
+                    onPressed: onRetry,
+                  ),
+              ],
+            ),
+          ] else if (r != null)
+            Semantics(
+              liveRegion: true,
+              label: '${mode.label}: ${r.durationLabel}, ${r.distanceLabel}',
+              excludeSemantics: true,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    r.durationLabel,
+                    style: AppText.screenTitle.copyWith(
+                      color: p.primary,
+                      fontSize: 30,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      r.distanceLabel,
+                      style: AppText.bodyText.copyWith(
+                        color: p.muted,
+                        fontSize: 17,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 6),
+          Text(
+            point.address.formatted,
+            style: AppText.small.copyWith(color: p.muted),
+          ),
+          const SizedBox(height: 16),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: PillButton(
+              label: 'Abrir no app de mapas',
+              compact: true,
+              variant: PillVariant.outline,
+              icon: PhosphorIconsRegular.arrowSquareOut,
+              onPressed: onExternal,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Caminho calculado com dados do OpenStreetMap. Confira a sinalização no trajeto.',
+            style: AppText.small.copyWith(color: p.muted, fontSize: 12),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -384,16 +788,20 @@ class _Banner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.eco;
     return Center(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 420),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.textPrimary, width: 1.5),
+          color: p.card,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: p.line),
         ),
-        child: child,
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: p.ink),
+          child: child,
+        ),
       ),
     );
   }

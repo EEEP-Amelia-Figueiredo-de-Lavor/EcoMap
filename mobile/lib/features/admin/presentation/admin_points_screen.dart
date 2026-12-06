@@ -10,8 +10,8 @@ import '../../../app/routes.dart';
 import '../../../core/map/eco_map_view.dart';
 import '../../../core/map/geo.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/category_circle.dart';
 import '../../../core/widgets/feedback.dart';
@@ -111,7 +111,7 @@ class _AdminPointsScreenState extends ConsumerState<AdminPointsScreen> {
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
                 total == 1 ? '1 ponto' : '$total pontos',
-                style: AppText.muted,
+                style: context.mutedText,
               ),
             ),
             load: (page) => ref
@@ -139,7 +139,7 @@ class _AdminPointsScreenState extends ConsumerState<AdminPointsScreen> {
                               p.pointTypeLabel,
                               p.address.short,
                             ].where((e) => e.isNotEmpty).join(' · '),
-                            style: AppText.muted,
+                            style: context.mutedText,
                           ),
                           const SizedBox(height: 4),
                           Wrap(
@@ -150,7 +150,7 @@ class _AdminPointsScreenState extends ConsumerState<AdminPointsScreen> {
                               TagChip(
                                 label: p.statusLabel,
                                 icon: pointStatusIcon(p.status),
-                                color: pointStatusColor(p.status),
+                                color: pointStatusColor(context, p.status),
                               ),
                               for (final c in p.categories.take(6))
                                 CategoryCircle(
@@ -410,7 +410,7 @@ class _PointEditorScreenState extends ConsumerState<PointEditorScreen> {
               TagChip(
                 label: point.statusLabel,
                 icon: pointStatusIcon(point.status),
-                color: pointStatusColor(point.status),
+                color: pointStatusColor(context, point.status),
               ),
               if (point.updatedAt != null)
                 Text(
@@ -426,7 +426,7 @@ class _PointEditorScreenState extends ConsumerState<PointEditorScreen> {
           child: MapFrame(
             child: center == null
                 ? ColoredBox(
-                    color: AppColors.surface,
+                    color: context.eco.surface,
                     child: Center(
                       child: PillButton(
                         label: 'Buscar endereço',
@@ -463,7 +463,9 @@ class _PointEditorScreenState extends ConsumerState<PointEditorScreen> {
           canManage
               ? 'Toque no mapa ou arraste o marcador para posicionar o ponto.'
               : 'Você pode apenas visualizar este ponto.',
-          style: _errors['latitude'] != null ? AppText.error : AppText.muted,
+          style: _errors['latitude'] != null
+              ? context.errorText
+              : context.mutedText,
         ),
         if (canManage) ...[
           const SizedBox(height: 8),

@@ -7,6 +7,7 @@ import '../../../core/theme/eco_icons.dart';
 import '../../../app/routes.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/widgets/code_input.dart';
 import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/password_requirements.dart';
@@ -148,7 +149,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               _errors = {};
             }),
       children: [
-        Text('Passo $_step de 3', style: AppText.muted),
+        Text('Passo $_step de 3', style: context.mutedText),
         const SizedBox(height: 12),
         ...switch (_step) {
           1 => [
@@ -213,9 +214,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               onSubmitted: (_) => _save(),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Administradores precisam de uma senha com 12 caracteres ou mais.',
-              style: AppText.muted,
+              style: context.mutedText,
             ),
             const SizedBox(height: 24),
             Center(
@@ -231,7 +232,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           const SizedBox(height: 12),
           Text(
             _general!,
-            style: AppText.error.copyWith(fontSize: 15),
+            style: context.errorText.copyWith(fontSize: 15),
             textAlign: TextAlign.center,
           ),
         ],

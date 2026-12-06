@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/markdown_view.dart';
 import '../../../core/widgets/states.dart';
@@ -36,7 +36,7 @@ class ArticleScreen extends ConsumerWidget {
                   c.categoryName,
                   c.readingLabel,
                 ].where((e) => e != null && e.isNotEmpty).join(' · '),
-                style: AppText.muted,
+                style: context.mutedText,
               ),
               if (c.coverUrl != null) ...[
                 const SizedBox(height: 16),
@@ -53,7 +53,7 @@ class ArticleScreen extends ConsumerWidget {
               MarkdownView(c.body ?? ''),
               if ((c.sourceReference ?? '').isNotEmpty) ...[
                 const SizedBox(height: 24),
-                const Divider(color: AppColors.divider),
+                Divider(color: context.eco.line),
                 const SizedBox(height: 8),
                 Text.rich(
                   TextSpan(

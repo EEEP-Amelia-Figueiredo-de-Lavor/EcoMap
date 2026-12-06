@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/eco_icons.dart';
 
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/layout.dart';
@@ -84,7 +84,7 @@ class DevicesScreen extends ConsumerWidget {
                         d.name.toLowerCase().contains('windows')
                             ? PhosphorIconsRegular.desktop
                             : PhosphorIconsRegular.deviceMobile,
-                        color: AppColors.primary,
+                        color: context.eco.primary,
                         size: 28,
                       ),
                       const SizedBox(width: 14),
@@ -99,9 +99,9 @@ class DevicesScreen extends ConsumerWidget {
                                   : 'último uso ${Dates.relative(d.lastUsedAt ?? d.createdAt)}',
                               style: d.isCurrent
                                   ? AppText.small.copyWith(
-                                      color: AppColors.link,
+                                      color: context.eco.primary,
                                     )
-                                  : AppText.muted,
+                                  : context.mutedText,
                             ),
                           ],
                         ),
@@ -110,7 +110,7 @@ class DevicesScreen extends ConsumerWidget {
                         TextButton(
                           onPressed: () => _disconnect(context, ref, d),
                           style: TextButton.styleFrom(
-                            foregroundColor: AppColors.close,
+                            foregroundColor: context.eco.danger,
                           ),
                           child: const Text('Desconectar'),
                         ),

@@ -5,8 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/eco_icons.dart';
 
 import '../../../app/routes.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
+import '../../../core/widgets/b_shell.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/category_circle.dart';
 import '../../../core/widgets/layout.dart';
@@ -99,50 +100,85 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
     return PermissionGate(
       permission: 'collection_points.review',
       title: 'Aprovações',
-      child: EcoPage(
-        title: 'Aprovações',
-        trailing: FilterButton(
-          onPressed: _openFilters,
-          active: _filters.active,
+      child: BShell(
+        current: BDestination.admin,
+        child: EcoPage(
+          title: 'Aprovações',
+          maxWidth: MediaQuery.sizeOf(context).width >= BShell.wideBreakpoint
+              ? 1120
+              : null,
+          trailing: FilterButton(
+            onPressed: _openFilters,
+            active: _filters.active,
+          ),
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (var i = 0; i < _tabs.length; i++)
+                  ChoicePill(
+                    label: _tabs[i].$1,
+                    selected: _tab == i,
+                    onTap: () => setState(() => _tab = i),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (MediaQuery.sizeOf(context).width >= BShell.wideBreakpoint)
+              const _TableHeader(),
+            PagedList<AdminPoint>(
+              resetKey: '$status|$_filters|$_refresh',
+              emptyIcon: PhosphorIconsRegular.sealCheck,
+              emptyMessage: switch (status) {
+                'pending' => 'Nenhuma sugestão aguardando aprovação.',
+                'active' => 'Nenhuma sugestão aprovada.',
+                _ => 'Nenhuma sugestão recusada.',
+              },
+              load: (page) => ref
+                  .read(adminRepositoryProvider)
+                  .points(
+                    status: status,
+                    suggestionsOnly: true,
+                    city: _filters.city,
+                    category: _filters.category,
+                    pointType: _filters.pointType,
+                    possibleDuplicate: _filters.possibleDuplicate,
+                    from: _filters.fromParam,
+                    to: _filters.toParam,
+                    page: page,
+                  ),
+              itemBuilder: (context, p, _) =>
+                  _ApprovalRow(point: p, onTap: () => _open(p)),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+/// Cabeçalho da tabela (desktop).
+class _TableHeader extends StatelessWidget {
+  const _TableHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.eco;
+    Text h(String t) =>
+        Text(t, style: SignText.label.copyWith(color: p.muted, fontSize: 12));
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 48, 10),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: p.ink, width: 1.5)),
+      ),
+      child: Row(
         children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (var i = 0; i < _tabs.length; i++)
-                ChoicePill(
-                  label: _tabs[i].$1,
-                  selected: _tab == i,
-                  onTap: () => setState(() => _tab = i),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          PagedList<AdminPoint>(
-            resetKey: '$status|$_filters|$_refresh',
-            emptyIcon: PhosphorIconsRegular.sealCheck,
-            emptyMessage: switch (status) {
-              'pending' => 'Nenhuma sugestão aguardando aprovação.',
-              'active' => 'Nenhuma sugestão aprovada.',
-              _ => 'Nenhuma sugestão recusada.',
-            },
-            load: (page) => ref
-                .read(adminRepositoryProvider)
-                .points(
-                  status: status,
-                  suggestionsOnly: true,
-                  city: _filters.city,
-                  category: _filters.category,
-                  pointType: _filters.pointType,
-                  possibleDuplicate: _filters.possibleDuplicate,
-                  from: _filters.fromParam,
-                  to: _filters.toParam,
-                  page: page,
-                ),
-            itemBuilder: (context, p, _) =>
-                _ApprovalRow(point: p, onTap: () => _open(p)),
-          ),
+          Expanded(flex: 5, child: h('LOCAL')),
+          Expanded(flex: 3, child: h('TIPO')),
+          Expanded(flex: 3, child: h('RECEBE')),
+          Expanded(flex: 3, child: h('ENVIADO POR')),
+          Expanded(flex: 2, child: h('QUANDO')),
         ],
       ),
     );
@@ -157,64 +193,126 @@ class _ApprovalRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.eco;
+    final wide = MediaQuery.sizeOf(context).width >= BShell.wideBreakpoint;
+    final bins = Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      children: [
+        for (final c in point.categories.take(6))
+          CategoryCircle(
+            color: c.color,
+            iconKey: c.iconKey,
+            size: 26,
+            semanticLabel: c.name,
+          ),
+      ],
+    );
+    final dup = point.possibleDuplicate
+        ? TagChip(
+            label: 'Possível duplicado',
+            icon: PhosphorIconsRegular.copy,
+            color: p.danger,
+          )
+        : null;
+    final muted = AppText.small.copyWith(color: p.muted, fontSize: 14);
+
+    if (wide) {
+      return InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+          child: Row(
+            children: [
+              Expanded(
+                flex: 5,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      point.name,
+                      style: AppText.listTitle.copyWith(
+                        color: p.ink,
+                        fontSize: 18,
+                      ),
+                    ),
+                    Text(point.address.short, style: muted),
+                    if (dup != null) ...[const SizedBox(height: 4), dup],
+                  ],
+                ),
+              ),
+              Expanded(
+                flex: 3,
+                child: Text(point.pointTypeLabel, style: muted),
+              ),
+              Expanded(flex: 3, child: bins),
+              Expanded(
+                flex: 3,
+                child: Text(point.submitter?.name ?? '—', style: muted),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  point.createdAt == null
+                      ? '—'
+                      : Dates.relative(point.createdAt),
+                  style: muted,
+                ),
+              ),
+              Icon(PhosphorIconsRegular.caretRight, color: p.muted),
+            ],
+          ),
+        ),
+      );
+    }
+
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 14),
         child: Row(
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(point.name, style: AppText.listTitle),
+                  Text(
+                    point.pointTypeLabel.toUpperCase(),
+                    style: SignText.label.copyWith(
+                      color: p.primary,
+                      fontSize: 12,
+                    ),
+                  ),
                   const SizedBox(height: 2),
                   Text(
-                    [
-                      point.pointTypeLabel,
-                      point.address.short,
-                    ].where((e) => e.isNotEmpty).join(' · '),
-                    style: AppText.muted,
+                    point.name,
+                    style: AppText.listTitle.copyWith(
+                      color: p.ink,
+                      fontSize: 20,
+                    ),
                   ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 4,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                  Text(point.address.short, style: muted),
+                  const SizedBox(height: 8),
+                  Row(
                     children: [
-                      for (final c in point.categories.take(6))
-                        CategoryCircle(
-                          color: c.color,
-                          iconKey: c.iconKey,
-                          size: 24,
-                          semanticLabel: c.name,
-                        ),
-                      if (point.possibleDuplicate)
-                        const TagChip(
-                          label: 'Possível duplicado',
-                          icon: PhosphorIconsRegular.copy,
-                          color: AppColors.close,
-                        ),
+                      bins,
+                      const Spacer(),
+                      Text(
+                        [
+                          if (point.submitter != null) point.submitter!.name,
+                          if (point.createdAt != null)
+                            Dates.relative(point.createdAt),
+                        ].join(' · '),
+                        style: muted.copyWith(fontSize: 13),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    [
-                      if (point.submitter != null)
-                        'por ${point.submitter!.name}',
-                      if (point.createdAt != null)
-                        Dates.relative(point.createdAt),
-                    ].join(' · '),
-                    style: AppText.small,
-                  ),
+                  if (dup != null) ...[const SizedBox(height: 8), dup],
                 ],
               ),
             ),
-            const Icon(
-              PhosphorIconsRegular.caretRight,
-              color: AppColors.textPrimary,
-            ),
+            const SizedBox(width: 4),
+            Icon(PhosphorIconsRegular.caretRight, color: p.muted),
           ],
         ),
       ),

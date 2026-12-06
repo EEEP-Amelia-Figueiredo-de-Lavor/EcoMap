@@ -1,178 +1,176 @@
 import 'package:flutter/material.dart';
 
-import 'app_colors.dart';
 import 'app_dimens.dart';
 import 'app_text.dart';
+import 'palette.dart';
 
-/// Tema único do app, montado só com os tokens do design.
+/// Tema do app em claro e escuro, montado a partir da [EcoPalette].
+/// Versão B: cantos de placa (raio 12), sem pílulas; bordas finas.
 class AppTheme {
   const AppTheme._();
 
-  static ThemeData build() {
-    const scheme = ColorScheme(
-      brightness: Brightness.light,
-      primary: AppColors.primary,
-      onPrimary: AppColors.onPrimary,
-      secondary: AppColors.secondaryAction,
-      onSecondary: AppColors.onColor,
-      error: AppColors.close,
-      onError: AppColors.onColor,
-      surface: AppColors.background,
-      onSurface: AppColors.textBody,
-      surfaceContainerHighest: AppColors.surface,
-      outline: AppColors.textPrimary,
+  static ThemeData light() => build(EcoPalette.light);
+  static ThemeData dark() => build(EcoPalette.dark);
+
+  static ThemeData build(EcoPalette p) {
+    final scheme = ColorScheme(
+      brightness: p.brightness,
+      primary: p.primary,
+      onPrimary: p.onPrimary,
+      secondary: p.primary,
+      onSecondary: p.onPrimary,
+      error: p.danger,
+      onError: p.isDark ? const Color(0xFF3A0B08) : Colors.white,
+      surface: p.bg,
+      onSurface: p.ink,
+      onSurfaceVariant: p.muted,
+      surfaceContainerHighest: p.surface,
+      outline: p.line,
+      outlineVariant: p.line,
     );
 
-    const pill = StadiumBorder(
-      side: BorderSide(
-        color: AppColors.textPrimary,
-        width: AppDimens.borderWidth,
-      ),
+    final pill = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+      side: BorderSide(color: p.line),
     );
 
-    OutlineInputBorder field(Color color, [double width = 2]) =>
+    OutlineInputBorder field(Color color, [double width = 1]) =>
         OutlineInputBorder(
-          borderRadius: BorderRadius.circular(40),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: color, width: width),
         );
 
-    return ThemeData(
+    final base = ThemeData(
       useMaterial3: true,
+      brightness: p.brightness,
       colorScheme: scheme,
       fontFamily: AppText.body,
-      scaffoldBackgroundColor: AppColors.background,
-      canvasColor: AppColors.background,
-      dividerColor: AppColors.divider,
+    );
+
+    return base.copyWith(
+      extensions: [p],
+      scaffoldBackgroundColor: p.bg,
+      canvasColor: p.bg,
+      dividerColor: p.line,
       splashFactory: InkRipple.splashFactory,
-      textSelectionTheme: const TextSelectionThemeData(
-        cursorColor: AppColors.primary,
-        selectionColor: Color(0x55005909),
-        selectionHandleColor: AppColors.primary,
+      textTheme: base.textTheme.apply(bodyColor: p.ink, displayColor: p.ink),
+      iconTheme: IconThemeData(color: p.ink),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: p.primary,
+        selectionColor: p.primary.withValues(alpha: 0.3),
+        selectionHandleColor: p.primary,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.card,
+        fillColor: p.card,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 20,
           vertical: 14,
         ),
-        hintStyle: AppText.muted.copyWith(fontSize: 15),
-        errorStyle: AppText.error,
+        hintStyle: AppText.bodyText.copyWith(color: p.muted),
+        errorStyle: AppText.error.copyWith(color: p.danger),
         errorMaxLines: 3,
-        border: field(AppColors.textPrimary),
-        enabledBorder: field(AppColors.textPrimary),
-        focusedBorder: field(AppColors.primary, 2.5),
-        errorBorder: field(AppColors.close),
-        focusedErrorBorder: field(AppColors.close, 2.5),
-        disabledBorder: field(AppColors.iconMuted, 1.5),
+        border: field(p.line),
+        enabledBorder: field(p.line),
+        focusedBorder: field(p.primary, 2),
+        errorBorder: field(p.danger),
+        focusedErrorBorder: field(p.danger, 2),
+        disabledBorder: field(p.line),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.onPrimary,
-          disabledBackgroundColor: AppColors.iconMuted,
-          disabledForegroundColor: AppColors.onPrimary,
+          backgroundColor: p.primary,
+          foregroundColor: p.onPrimary,
           minimumSize: const Size(AppDimens.minTouch, AppDimens.minTouch),
-          shape: pill,
-          textStyle: AppText.button,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          textStyle: AppText.buttonSmall,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.textPrimary,
-          backgroundColor: AppColors.card,
+          foregroundColor: p.ink,
+          backgroundColor: p.card,
           minimumSize: const Size(AppDimens.minTouch, AppDimens.minTouch),
           shape: pill,
-          side: const BorderSide(
-            color: AppColors.textPrimary,
-            width: AppDimens.borderWidth,
-          ),
+          side: BorderSide(color: p.line),
           textStyle: AppText.label,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.link,
+          foregroundColor: p.link,
           minimumSize: const Size(AppDimens.minTouch, AppDimens.minTouch),
-          textStyle: AppText.link,
+          textStyle: AppText.label.copyWith(fontWeight: FontWeight.w600),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          foregroundColor: p.ink,
+          minimumSize: const Size(AppDimens.minTouch, AppDimens.minTouch),
         ),
       ),
       checkboxTheme: CheckboxThemeData(
-        side: const BorderSide(color: AppColors.textPrimary, width: 2),
+        side: BorderSide(color: p.muted, width: 2),
         fillColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? AppColors.primary
-              : AppColors.card,
+          (states) =>
+              states.contains(WidgetState.selected) ? p.primary : p.card,
         ),
-        checkColor: const WidgetStatePropertyAll(AppColors.onPrimary),
+        checkColor: WidgetStatePropertyAll(p.onPrimary),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? AppColors.onPrimary
-              : AppColors.iconMuted,
+          (states) =>
+              states.contains(WidgetState.selected) ? p.onPrimary : p.muted,
         ),
         trackColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? AppColors.primary
-              : AppColors.card,
+          (states) =>
+              states.contains(WidgetState.selected) ? p.primary : p.card,
         ),
-        trackOutlineColor: const WidgetStatePropertyAll(AppColors.textPrimary),
+        trackOutlineColor: WidgetStatePropertyAll(p.line),
       ),
-      radioTheme: const RadioThemeData(
-        fillColor: WidgetStatePropertyAll(AppColors.primary),
-      ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.primary,
-      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: p.primary),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.textBody,
-        contentTextStyle: AppText.bodyText.copyWith(color: AppColors.card),
+        backgroundColor: p.ink,
+        contentTextStyle: AppText.bodyText.copyWith(color: p.bg),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppColors.card,
-        surfaceTintColor: AppColors.card,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: p.card,
+        surfaceTintColor: p.card,
         showDragHandle: true,
-        dragHandleColor: AppColors.iconMuted,
-        shape: RoundedRectangleBorder(
+        modalBackgroundColor: p.card,
+        dragHandleColor: p.muted,
+        shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.card,
-        surfaceTintColor: AppColors.card,
-        titleTextStyle: AppText.listTitle,
-        contentTextStyle: AppText.bodyText,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: AppColors.textPrimary, width: 2),
-        ),
+        backgroundColor: p.card,
+        surfaceTintColor: p.card,
+        titleTextStyle: AppText.sectionTitle.copyWith(color: p.ink),
+        contentTextStyle: AppText.bodyText.copyWith(color: p.ink),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
       popupMenuTheme: PopupMenuThemeData(
-        color: AppColors.card,
-        surfaceTintColor: AppColors.card,
-        textStyle: AppText.bodyText,
+        color: p.card,
+        surfaceTintColor: p.card,
+        textStyle: AppText.bodyText.copyWith(color: p.ink),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.textPrimary, width: 1.5),
+          side: BorderSide(color: p.line),
         ),
-      ),
-      dropdownMenuTheme: const DropdownMenuThemeData(
-        textStyle: AppText.bodyText,
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
-          color: AppColors.textBody,
+          color: p.ink,
           borderRadius: BorderRadius.circular(8),
         ),
-        textStyle: AppText.small.copyWith(color: AppColors.card),
-      ),
-      timePickerTheme: const TimePickerThemeData(
-        backgroundColor: AppColors.card,
+        textStyle: AppText.small.copyWith(color: p.bg),
       ),
     );
   }

@@ -5,25 +5,31 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/eco_icons.dart';
 
 import '../../../app/routes.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/links.dart';
-import '../../../core/widgets/layout.dart';
+import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/states.dart';
 import '../data/map_repository.dart';
 import '../domain/models.dart';
 
-/// Painel inferior com os dados do ponto (tela 05).
+/// Painel com os dados do ponto (tela 05): embaixo do mapa no celular, ao
+/// lado no PC.
 class PointDetailsPanel extends ConsumerStatefulWidget {
   const PointDetailsPanel({
     super.key,
     required this.uuid,
     required this.onClose,
+    this.onRoute,
   });
 
   final String uuid;
   final VoidCallback onClose;
+
+  /// "Como chegar": traça a rota no próprio mapa. Sem ele, abre o app de
+  /// mapas do aparelho.
+  final ValueChanged<CollectionPoint>? onRoute;
 
   @override
   ConsumerState<PointDetailsPanel> createState() => _PointDetailsPanelState();
@@ -36,7 +42,7 @@ class _PointDetailsPanelState extends ConsumerState<PointDetailsPanel> {
   Widget build(BuildContext context) {
     final point = ref.watch(pointDetailProvider(widget.uuid));
     return Material(
-      color: AppColors.card,
+      color: context.eco.bg,
       child: point.when(
         loading: () => const LoadingMessage(text: 'Carregando o ponto…'),
         error: (e, _) => ErrorMessage(
@@ -48,93 +54,117 @@ class _PointDetailsPanelState extends ConsumerState<PointDetailsPanel> {
     );
   }
 
+  void _route(CollectionPoint p) {
+    final onRoute = widget.onRoute;
+    if (onRoute != null) {
+      onRoute(p);
+    } else {
+      openDirections(context, p.position);
+    }
+  }
+
   Widget _content(CollectionPoint p) {
+    final e = context.eco;
     final status = p.openingStatus;
-    return Stack(
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 24),
       children: [
-        ListView(
-          padding: const EdgeInsets.only(bottom: 24),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 14, 8, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 8, 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'PONTO DE COLETA',
+                      style: SignText.label.copyWith(color: e.muted),
+                    ),
+                    const SizedBox(height: 2),
+                    Semantics(
                       header: true,
                       child: Text(
-                        p.name.toUpperCase(),
-                        style: AppText.pointName,
+                        p.name,
+                        style: AppText.screenTitle.copyWith(
+                          color: e.ink,
+                          fontSize: 24,
+                        ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: 'Fechar detalhes',
-                    onPressed: widget.onClose,
-                    icon: const Icon(
-                      PhosphorIconsRegular.caretDown,
-                      color: AppColors.iconMuted,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const ThinDivider(),
-            const SizedBox(height: 6),
-            Padding(
-              padding: const EdgeInsets.only(right: 140),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _Line(
-                    icon: PhosphorIconsRegular.mapPin,
-                    text: p.address.formatted,
-                    tooltip: 'Ver rotas até o ponto',
-                    onTap: () => openDirections(context, p.position),
-                  ),
-                  _Line(
-                    icon: PhosphorIconsRegular.clock,
-                    rich: _statusText(status),
-                    trailing: p.schedules.isEmpty
-                        ? null
-                        : Icon(
-                            _showWeek
-                                ? PhosphorIconsRegular.caretUp
-                                : PhosphorIconsRegular.caretDown,
-                            size: 18,
-                            color: AppColors.iconMuted,
-                          ),
-                    onTap: p.schedules.isEmpty
-                        ? null
-                        : () => setState(() => _showWeek = !_showWeek),
-                  ),
-                  if (_showWeek) _Week(p.schedules),
-                  if (p.website != null && p.website!.isNotEmpty)
-                    _Line(
-                      icon: PhosphorIconsRegular.globe,
-                      text: p.website!
-                          .replaceFirst(RegExp(r'^https?://'), '')
-                          .replaceFirst(RegExp(r'/$'), ''),
-                      onTap: () => openExternalUrl(context, p.website!),
-                    ),
-                  if (p.phone != null && p.phone!.isNotEmpty)
-                    _Line(
-                      icon: PhosphorIconsRegular.phone,
-                      text: p.phone!,
-                      onTap: () => callPhone(context, p.phone!),
-                    ),
-                ],
+              IconButton(
+                tooltip: 'Fechar detalhes',
+                onPressed: widget.onClose,
+                icon: Icon(PhosphorIconsRegular.x, color: e.muted),
               ),
-            ),
-          ],
-        ),
-        Positioned(
-          right: 18,
-          bottom: 18,
-          child: _TypesButton(
-            onTap: () => context.push(Routes.typesOf(p.uuid), extra: p),
+            ],
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              PillButton(
+                label: 'Como chegar',
+                compact: true,
+                icon: PhosphorIconsRegular.navigationArrow,
+                onPressed: () => _route(p),
+              ),
+              PillButton(
+                label: 'Tipos aceitos',
+                compact: true,
+                variant: PillVariant.outline,
+                icon: PhosphorIconsRegular.recycle,
+                onPressed: () => context.push(Routes.typesOf(p.uuid), extra: p),
+              ),
+            ],
+          ),
+        ),
+        Divider(height: 1, color: e.line),
+        const SizedBox(height: 6),
+        _Line(
+          icon: PhosphorIconsRegular.mapPin,
+          text: p.address.formatted,
+          tooltip: 'Ver o caminho até o ponto',
+          onTap: () => _route(p),
+        ),
+        _Line(
+          icon: PhosphorIconsRegular.clock,
+          rich: _statusText(status),
+          trailing: p.schedules.isEmpty
+              ? null
+              : Icon(
+                  _showWeek
+                      ? PhosphorIconsRegular.caretUp
+                      : PhosphorIconsRegular.caretDown,
+                  size: 18,
+                  color: e.muted,
+                ),
+          onTap: p.schedules.isEmpty
+              ? null
+              : () => setState(() => _showWeek = !_showWeek),
+        ),
+        if (_showWeek) _Week(p.schedules),
+        if (p.website != null && p.website!.isNotEmpty)
+          _Line(
+            icon: PhosphorIconsRegular.globe,
+            text: p.website!
+                .replaceFirst(RegExp(r'^https?://'), '')
+                .replaceFirst(RegExp(r'/$'), ''),
+            onTap: () => openExternalUrl(context, p.website!),
+          ),
+        if (p.phone != null && p.phone!.isNotEmpty)
+          _Line(
+            icon: PhosphorIconsRegular.phone,
+            text: p.phone!,
+            onTap: () => callPhone(context, p.phone!),
+          ),
       ],
     );
   }
@@ -151,7 +181,10 @@ class _PointDetailsPanelState extends ConsumerState<PointDetailsPanel> {
       children: [
         TextSpan(
           text: head,
-          style: TextStyle(color: s.isOpen ? AppColors.link : AppColors.close),
+          style: TextStyle(
+            color: s.isOpen ? context.eco.primary : context.eco.danger,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         TextSpan(text: tail),
       ],
@@ -186,12 +219,22 @@ class _Line extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 8, 8, 8),
           child: Row(
             children: [
-              Icon(icon, color: AppColors.primary, size: 26),
-              const SizedBox(width: 18),
+              Icon(icon, color: context.eco.primary, size: 24),
+              const SizedBox(width: 16),
               Expanded(
                 child: rich != null
-                    ? Text.rich(rich!, style: AppText.bodyText)
-                    : Text(text ?? '', style: AppText.bodyText),
+                    ? Text.rich(
+                        rich!,
+                        style: AppText.bodyText.copyWith(
+                          color: context.eco.ink,
+                        ),
+                      )
+                    : Text(
+                        text ?? '',
+                        style: AppText.bodyText.copyWith(
+                          color: context.eco.ink,
+                        ),
+                      ),
               ),
               if (trailing != null) ...[const SizedBox(width: 6), trailing!],
             ],
@@ -213,7 +256,7 @@ class _Week extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(64, 0, 8, 8),
+      padding: const EdgeInsets.fromLTRB(60, 0, 20, 8),
       child: Column(
         children: [
           for (var d = 0; d < 7; d++)
@@ -240,47 +283,5 @@ class _Week extends StatelessWidget {
       ..sort((a, b) => a.opensAt.compareTo(b.opensAt));
     if (list.isEmpty) return 'Fechado';
     return list.map((s) => '${s.opensAt}–${s.closesAt}').join(', ');
-  }
-}
-
-/// Botão circular TIPOS (`secondaryAction`, texto branco + lixeira).
-class _TypesButton extends StatelessWidget {
-  const _TypesButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Tipos aceitos',
-      excludeSemantics: true,
-      child: Material(
-        color: AppColors.secondaryAction,
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox(
-            width: 104,
-            height: 104,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'TIPOS',
-                  style: AppText.button.copyWith(color: AppColors.onColor),
-                ),
-                const Icon(
-                  PhosphorIconsRegular.trash,
-                  color: AppColors.onColor,
-                  size: 34,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../app/routes.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/password_requirements.dart';
@@ -133,7 +134,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         if (error != null)
           Padding(
             padding: const EdgeInsets.only(left: 48),
-            child: Text(error, style: AppText.error),
+            child: Text(error, style: context.errorText),
           ),
       ],
     );
@@ -150,7 +151,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
             child: Text(
               linkText,
-              style: AppText.link.copyWith(
+              style: context.linkText.copyWith(
                 decoration: TextDecoration.underline,
               ),
             ),
@@ -253,7 +254,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           const SizedBox(height: 8),
           Text(
             _general!,
-            style: AppText.error.copyWith(fontSize: 15),
+            style: context.errorText.copyWith(fontSize: 15),
             textAlign: TextAlign.center,
           ),
         ],
@@ -278,9 +279,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Seu CPF fica guardado criptografado e só aparece mascarado.',
-          style: AppText.muted,
+          style: context.mutedText,
           textAlign: TextAlign.center,
         ),
       ],

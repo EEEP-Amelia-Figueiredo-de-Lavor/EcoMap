@@ -8,8 +8,8 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/theme/eco_icons.dart';
 
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/layout.dart';
@@ -27,10 +27,10 @@ final adminContentCategoriesProvider =
       (ref) => ref.watch(adminRepositoryProvider).contentCategories(),
     );
 
-Color _contentStatusColor(String? s) => switch (s) {
-  'published' => AppColors.link,
-  'archived' => AppColors.iconMuted,
-  _ => AppColors.textBody,
+Color _contentStatusColor(BuildContext context, String? s) => switch (s) {
+  'published' => context.eco.primary,
+  'archived' => context.eco.muted,
+  _ => context.eco.ink,
 };
 
 /// Conteúdos educativos: lista com busca, status e categoria.
@@ -151,7 +151,10 @@ class _ContentsScreenState extends ConsumerState<ContentsScreen> {
                                     c.statusLabel ??
                                     AdminLabels.contentStatus[c.statusValue] ??
                                     '',
-                                color: _contentStatusColor(c.statusValue),
+                                color: _contentStatusColor(
+                                  context,
+                                  c.statusValue,
+                                ),
                               ),
                               if (c.categoryName != null)
                                 Text(c.categoryName!, style: AppText.small),
@@ -400,7 +403,7 @@ class _ContentEditorScreenState extends ConsumerState<ContentEditorScreen> {
                     content.statusLabel ??
                     AdminLabels.contentStatus[status] ??
                     '',
-                color: _contentStatusColor(status),
+                color: _contentStatusColor(context, status),
               ),
               const Spacer(),
               if (status != 'published')
@@ -484,12 +487,12 @@ class _ContentEditorScreenState extends ConsumerState<ContentEditorScreen> {
             constraints: const BoxConstraints(minHeight: 200),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.card,
+              color: context.eco.card,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.textPrimary, width: 1.5),
+              border: Border.all(color: context.eco.line),
             ),
             child: _body.text.trim().isEmpty
-                ? const Text('Nada escrito ainda.', style: AppText.muted)
+                ? Text('Nada escrito ainda.', style: context.mutedText)
                 : MarkdownView(_body.text),
           )
         else
@@ -518,9 +521,9 @@ class _ContentEditorScreenState extends ConsumerState<ContentEditorScreen> {
         ),
         const SectionTitle('Capa'),
         if (content == null)
-          const Text(
+          Text(
             'Salve o conteúdo para adicionar uma imagem de capa.',
-            style: AppText.muted,
+            style: context.mutedText,
           )
         else ...[
           if (content.coverUrl != null)
@@ -531,9 +534,9 @@ class _ContentEditorScreenState extends ConsumerState<ContentEditorScreen> {
                 child: Image.network(
                   content.coverUrl!,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const ColoredBox(
-                    color: AppColors.surface,
-                    child: Center(
+                  errorBuilder: (_, _, _) => ColoredBox(
+                    color: context.eco.surface,
+                    child: const Center(
                       child: Icon(PhosphorIconsRegular.imageBroken, size: 40),
                     ),
                   ),

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/layout.dart';
@@ -107,11 +107,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           keyboardType: TextInputType.emailAddress,
           errorText: _errors['email'],
         ),
-        const Padding(
-          padding: EdgeInsets.only(top: 4, left: 8),
+        Padding(
+          padding: const EdgeInsets.only(top: 4, left: 8),
           child: Text(
             'Se trocar o e-mail, enviaremos um código para confirmar o novo endereço.',
-            style: AppText.muted,
+            style: context.mutedText,
           ),
         ),
         const SizedBox(height: 12),

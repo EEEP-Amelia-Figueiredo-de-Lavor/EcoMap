@@ -6,8 +6,8 @@ import '../../../core/theme/eco_icons.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/pill_field.dart';
@@ -156,7 +156,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   const SizedBox(height: 8),
                                   Text(
                                     error.userMessage,
-                                    style: AppText.error.copyWith(fontSize: 15),
+                                    style: context.errorText.copyWith(
+                                      fontSize: 15,
+                                    ),
                                     textAlign: TextAlign.center,
                                   ),
                                 ],
@@ -206,14 +208,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-/// Cabeçalho do login: logo + "EcoMap" sobre `surface`.
+/// Cabeçalho do login: logo + "EcoMap" sobre o fundo de folhas.
 class _BrandBar extends StatelessWidget {
   const _BrandBar();
 
   @override
   Widget build(BuildContext context) {
+    // Sem faixa de fundo: logo e nome ficam direto sobre as folhas.
     return Container(
-      color: AppColors.surface,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: ContentWidth(
         child: Row(
@@ -223,7 +225,10 @@ class _BrandBar extends StatelessWidget {
               child: Text(
                 'EcoMap',
                 textAlign: TextAlign.center,
-                style: AppText.sectionTitle.copyWith(color: AppColors.primary),
+                style: AppText.button.copyWith(
+                  color: context.eco.primary,
+                  fontSize: 24,
+                ),
               ),
             ),
             const SizedBox(width: 56),
@@ -241,12 +246,11 @@ class _CreditsBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: AppColors.surface,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
-      child: const Text(
+      child: Text(
         '© Pensado, desenhado e desenvolvido por 3º informática 2026',
         textAlign: TextAlign.center,
-        style: AppText.small,
+        style: AppText.small.copyWith(color: context.eco.muted),
       ),
     );
   }

@@ -1,10 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'android_map_engine.dart';
 import 'geo.dart';
-import 'windows_map_engine.dart';
+import 'osm_map_engine.dart';
 
 /// Propriedades comuns aos mapas de todas as plataformas.
 class EcoMapProps {
@@ -21,6 +19,8 @@ class EcoMapProps {
     this.onMarkerTap,
     this.onMapTap,
     this.onPinMoved,
+    this.route = const [],
+    this.routeColor,
   });
 
   final GeoPoint initialCenter;
@@ -35,6 +35,10 @@ class EcoMapProps {
   final ValueChanged<String>? onMarkerTap;
   final ValueChanged<GeoPoint>? onMapTap;
   final ValueChanged<GeoPoint>? onPinMoved;
+
+  /// Caminho até o ponto (linha desenhada sobre o mapa).
+  final List<GeoPoint> route;
+  final Color? routeColor;
 }
 
 /// Comandos imperativos (mover a câmera). Cada implementação se registra
@@ -55,10 +59,24 @@ class EcoMapController {
 
   Future<void> moveCamera(GeoPoint target, {double? zoom}) async =>
       _delegate?.moveCamera(target, zoom: zoom);
+
+  /// Enquadra todos os [points] (ex.: a rota inteira). Mapas que não sabem
+  /// enquadrar ignoram.
+  Future<void> fitPoints(List<GeoPoint> points, {EdgeInsets? padding}) async {
+    final d = _delegate;
+    if (d is EcoMapFitDelegate && points.isNotEmpty) {
+      await d.fitPoints(points, padding: padding ?? const EdgeInsets.all(48));
+    }
+  }
 }
 
 abstract class EcoMapDelegate {
   Future<void> moveCamera(GeoPoint target, {double? zoom});
+}
+
+/// Mapas que conseguem enquadrar vários pontos de uma vez.
+abstract class EcoMapFitDelegate implements EcoMapDelegate {
+  Future<void> fitPoints(List<GeoPoint> points, {required EdgeInsets padding});
 }
 
 /// Fábrica do mapa por plataforma. Os testes trocam por um mapa falso.
@@ -66,12 +84,10 @@ abstract class MapEngine {
   Widget build(EcoMapProps props);
 }
 
-MapEngine _defaultEngine() {
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
-    return WindowsMapEngine();
-  }
-  return AndroidMapEngine();
-}
+/// Padrão: `flutter_map` + OpenStreetMap em todas as plataformas (sem chave
+/// do Google). Os motores antigos (Google Maps no Android, WebView no Windows)
+/// continuam em `android_map_engine.dart` e `windows_map_engine.dart`.
+MapEngine _defaultEngine() => OsmMapEngine();
 
 final mapEngineProvider = Provider<MapEngine>((ref) => _defaultEngine());
 

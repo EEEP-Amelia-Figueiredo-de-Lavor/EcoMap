@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/eco_icons.dart';
 
 import '../../../core/map/geo.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/category_circle.dart';
@@ -373,7 +373,7 @@ class CategoryMultiSelect extends StatelessWidget {
         if (errorText != null)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text(errorText!, style: AppText.error),
+            child: Text(errorText!, style: context.errorText),
           ),
         for (final c in categories)
           if (draft.categories.containsKey(c.uuid))
@@ -509,9 +509,9 @@ class ScheduleEditor extends StatelessWidget {
                         }
                         onChanged();
                       },
-                      icon: const Icon(
+                      icon: Icon(
                         PhosphorIconsRegular.trash,
-                        color: AppColors.close,
+                        color: context.eco.danger,
                       ),
                     ),
                   ],
@@ -534,7 +534,7 @@ class ScheduleEditor extends StatelessWidget {
         if (errorText != null)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text(errorText!, style: AppText.error),
+            child: Text(errorText!, style: context.errorText),
           ),
       ],
     );
@@ -555,9 +555,10 @@ class _TimeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.card,
-      shape: const StadiumBorder(
-        side: BorderSide(color: AppColors.textPrimary, width: 2),
+      color: context.eco.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: context.eco.line),
       ),
       child: InkWell(
         customBorder: const StadiumBorder(),
@@ -568,13 +569,13 @@ class _TimeButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   PhosphorIconsRegular.clock,
                   size: 18,
-                  color: AppColors.iconMuted,
+                  color: context.eco.muted,
                 ),
                 const SizedBox(width: 6),
-                Text('$label ', style: AppText.muted),
+                Text('$label ', style: context.mutedText),
                 Text(value, style: AppText.label),
               ],
             ),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/markdown_view.dart';
 import '../../../core/widgets/states.dart';
@@ -32,7 +33,7 @@ class LegalScreen extends ConsumerWidget {
           data: (d) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Versão ${d.version}', style: AppText.muted),
+              Text('Versão ${d.version}', style: context.mutedText),
               const SizedBox(height: 12),
               MarkdownView(d.body),
             ],

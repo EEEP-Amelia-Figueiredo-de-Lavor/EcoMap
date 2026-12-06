@@ -167,7 +167,9 @@ Descrição de cada tela que falta: o que ela tem, como se comporta e o que evit
 
 ### 7.1 Navegação
 
-O design não tem barra de navegação inferior, e não deve ganhar uma: o app é guiado pela tarefa principal (descartar). Os acessos novos ficam em pontos que já existem:
+> **Atualizado (versão B):** a regra original era não ter barra de navegação inferior. A versão B, escolhida pela equipe, tem **barra inferior no celular** (Mapa, Aprenda, Perfil e, para administradores, Admin) e **barra lateral no PC**. O "Novo ponto" fica em destaque no início, e a tela de pontos traça rotas até o ponto. A tabela abaixo continua valendo para os atalhos dentro das telas.
+
+Texto original: o design não tem barra de navegação inferior; o app é guiado pela tarefa principal (descartar). Os acessos novos ficam em pontos que já existem:
 
 | A partir de | Elemento | Leva a |
 |---|---|---|

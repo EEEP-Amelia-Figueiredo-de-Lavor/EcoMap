@@ -22,6 +22,24 @@ class AppConfig {
     return api.replace(path: '/map-embed', query: null);
   }
 
+  /// Modelo de URL dos blocos do mapa (formato `{z}/{x}/{y}`). O padrão usa
+  /// os servidores públicos do OpenStreetMap, próprios para uso leve; em
+  /// produção, aponte para um provedor com plano próprio (MapTiler, Stadia...).
+  static const String mapTileUrl = String.fromEnvironment(
+    'MAP_TILE_URL',
+    defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  );
+
+  /// Modelo de URL do cálculo de rotas (API do OSRM). `{mode}` vira `foot`,
+  /// `bike` ou `car` e `{coords}` vira `lng,lat;lng,lat`. O padrão são os
+  /// servidores públicos da FOSSGIS (os mesmos do openstreetmap.org), sem
+  /// chave e próprios para uso leve; em produção, use um OSRM próprio ou um
+  /// provedor com plano.
+  static const String routingUrl = String.fromEnvironment(
+    'ROUTING_URL',
+    defaultValue: 'https://routing.openstreetmap.de/routed-{mode}/route/v1/driving/{coords}',
+  );
+
   /// Nome amigável do aparelho, enviado no login (lista "Aparelhos conectados").
   static const String deviceLabelOverride = String.fromEnvironment(
     'DEVICE_NAME',

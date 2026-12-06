@@ -6,8 +6,8 @@ import '../../../core/theme/eco_icons.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/category_circle.dart';
 import '../../../core/widgets/layout.dart';
@@ -28,20 +28,20 @@ class SuggestionStatusLine extends StatelessWidget {
     final (icon, color, text) = switch (s.statusValue) {
       'pending' => (
         PhosphorIconsRegular.clock,
-        AppColors.iconMuted,
+        context.eco.muted,
         'Em avaliação',
       ),
       'active' => (
         PhosphorIconsBold.checkCircle,
-        AppColors.link,
+        context.eco.primary,
         'Aprovado — já está no mapa',
       ),
       'inactive' => (
         PhosphorIconsRegular.prohibit,
-        AppColors.iconMuted,
+        context.eco.muted,
         'Aprovado — fora do mapa no momento',
       ),
-      _ => (PhosphorIconsBold.xCircle, AppColors.close, 'Não aprovado'),
+      _ => (PhosphorIconsBold.xCircle, context.eco.danger, 'Não aprovado'),
     };
     return Row(
       children: [
@@ -138,7 +138,7 @@ class _MySuggestionsScreenState extends ConsumerState<MySuggestionsScreen> {
           StateMessage(
             icon: PhosphorIconsRegular.mapPinPlus,
             message: 'Você ainda não sugeriu nenhum ponto. Conhece um local de descarte que não está no mapa?',
-            actionLabel: 'Sugerir um ponto',
+            actionLabel: 'Cadastrar novo ponto',
             onAction: () => context.push(Routes.suggest),
           )
         else ...[
@@ -176,7 +176,7 @@ class _MySuggestionsScreenState extends ConsumerState<MySuggestionsScreen> {
                         s.address.short,
                         Dates.date(s.createdAt),
                       ].where((e) => e.isNotEmpty).join(' · '),
-                      style: AppText.muted,
+                      style: context.mutedText,
                     ),
                     const SizedBox(height: 4),
                     SuggestionStatusLine(s),
@@ -213,7 +213,7 @@ class _MySuggestionsScreenState extends ConsumerState<MySuggestionsScreen> {
           const SizedBox(height: 20),
           Center(
             child: PillButton(
-              label: 'Sugerir um ponto',
+              label: 'Cadastrar novo ponto',
               compact: true,
               onPressed: () => context.push(Routes.suggest),
             ),
