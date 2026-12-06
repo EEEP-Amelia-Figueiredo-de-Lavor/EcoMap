@@ -9,14 +9,42 @@ use Illuminate\Support\Facades\Log;
 /**
  * Places API (autocomplete) e Geocoding API, chamadas só pelo backend com a
  * chave de servidor. O Google é apenas ferramenta: nenhum dado de ponto vem dele.
+ *
+ * Sem chave do Google (ou com GEOCODING_PROVIDER=osm), usa o OpenStreetMap
+ * (OsmGeocoder), com a mesma resposta. GEOCODING_PROVIDER=off desliga a busca.
  */
 class GoogleMapsService
 {
     private const BASE = 'https://maps.googleapis.com/maps/api';
 
+    public function __construct(private readonly OsmGeocoder $osm) {}
+
+    /** Fornecedor em uso: google, osm ou off. */
+    private function provider(): string
+    {
+        $configured = config('ecomap.geocoding.provider', 'auto');
+        if ($configured === 'auto') {
+            return config('ecomap.google.server_key') ? 'google' : 'osm';
+        }
+
+        return $configured;
+    }
+
+    private function ensureEnabled(): void
+    {
+        if ($this->provider() === 'off') {
+            throw new BusinessRuleException('A busca de endereços ainda não está disponível. Ajuste a posição direto no mapa.', 'geocoding_unavailable', 503);
+        }
+    }
+
     /** @return array<string, ?string> */
     public function reverseGeocode(float $lat, float $lng): array
     {
+        $this->ensureEnabled();
+        if ($this->provider() === 'osm') {
+            return $this->osm->reverseGeocode($lat, $lng);
+        }
+
         $result = $this->get('/geocode/json', ['latlng' => "{$lat},{$lng}"]);
         $first = $result['results'][0] ?? null;
 
@@ -26,6 +54,11 @@ class GoogleMapsService
     /** @return list<array{place_id: string, description: string, main_text: ?string, secondary_text: ?string}> */
     public function autocomplete(string $input, ?string $sessionToken, ?float $lat, ?float $lng): array
     {
+        $this->ensureEnabled();
+        if ($this->provider() === 'osm') {
+            return $this->osm->autocomplete($input, $lat, $lng);
+        }
+
         $params = ['input' => $input, 'components' => 'country:br'];
         if ($sessionToken) {
             $params['sessiontoken'] = $sessionToken;
@@ -48,6 +81,11 @@ class GoogleMapsService
     /** @return array<string, mixed> */
     public function placeDetails(string $placeId, ?string $sessionToken): array
     {
+        $this->ensureEnabled();
+        if (str_starts_with($placeId, OsmGeocoder::PLACE_PREFIX)) {
+            return $this->osm->placeDetails($placeId);
+        }
+
         $params = ['place_id' => $placeId, 'fields' => 'address_component,formatted_address,geometry,place_id'];
         if ($sessionToken) {
             $params['sessiontoken'] = $sessionToken;

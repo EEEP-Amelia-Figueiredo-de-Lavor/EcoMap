@@ -133,12 +133,76 @@ class SuggestionTest extends TestCase
         Http::assertSent(fn ($request) => str_contains($request->url(), 'key=chave-de-teste'));
     }
 
-    public function test_geocodificacao_exige_login_e_informa_quando_sem_chave(): void
+    public function test_geocodificacao_exige_login_e_informa_quando_desligada(): void
     {
         $this->api('GET', 'geocoding/reverse?lat=-6.36&lng=-39.3')->assertUnauthorized();
 
+        config(['ecomap.geocoding.provider' => 'off']);
         $user = User::factory()->create();
         $this->loginAs($user)->api('GET', 'places/autocomplete?q=Rua de Exemplo')
             ->assertStatus(503)->assertJsonPath('code', 'geocoding_unavailable');
+    }
+
+    public function test_sem_chave_do_google_usa_o_openstreetmap_no_endereco_do_mapa(): void
+    {
+        config(['ecomap.google.server_key' => null]);
+        Http::fake([
+            'nominatim.openstreetmap.org/reverse*' => Http::response([
+                'address' => [
+                    'road' => 'Rua de Exemplo',
+                    'house_number' => '10',
+                    'suburb' => 'Bairro de Exemplo',
+                    'city' => 'Cidade de Exemplo',
+                    'state' => 'Ceará',
+                    'ISO3166-2-lvl4' => 'BR-CE',
+                    'postcode' => '63500-000',
+                ],
+            ]),
+        ]);
+
+        $user = User::factory()->create();
+        $this->loginAs($user)->api('GET', 'geocoding/reverse?lat=-6.36&lng=-39.3')->assertOk()
+            ->assertJsonPath('data.street', 'Rua de Exemplo')
+            ->assertJsonPath('data.number', '10')
+            ->assertJsonPath('data.neighborhood', 'Bairro de Exemplo')
+            ->assertJsonPath('data.city', 'Cidade de Exemplo')
+            ->assertJsonPath('data.state', 'CE')
+            ->assertJsonPath('data.postal_code', '63500000')
+            ->assertJsonPath('data.formatted_address', 'Rua de Exemplo, 10 - Bairro de Exemplo, Cidade de Exemplo - CE');
+
+        Http::assertSent(fn ($request) => $request->hasHeader('User-Agent')
+            && str_contains($request->header('User-Agent')[0], 'EcoMap')
+            && ! str_contains($request->url(), 'googleapis'));
+    }
+
+    public function test_sem_chave_do_google_busca_e_detalha_pelo_openstreetmap(): void
+    {
+        config(['ecomap.google.server_key' => null]);
+        Http::fake([
+            'photon.komoot.io/*' => Http::response(['features' => [
+                ['properties' => ['osm_type' => 'W', 'osm_id' => 123456, 'name' => 'Avenida de Exemplo',
+                    'district' => 'Centro', 'city' => 'Cidade de Exemplo', 'state' => 'Ceará', 'countrycode' => 'BR']],
+                ['properties' => ['osm_type' => 'N', 'osm_id' => 99, 'name' => 'Fora do Brasil', 'countrycode' => 'AR']],
+            ]]),
+            'nominatim.openstreetmap.org/lookup*' => Http::response([[
+                'lat' => '-6.3601', 'lon' => '-39.3002',
+                'address' => ['road' => 'Avenida de Exemplo', 'city' => 'Cidade de Exemplo', 'ISO3166-2-lvl4' => 'BR-CE'],
+            ]]),
+        ]);
+
+        $user = User::factory()->create();
+        $this->loginAs($user)->api('GET', 'places/autocomplete?q=Avenida de Exemplo&lat=-6.36&lng=-39.3')->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.place_id', 'osmplace_W123456')
+            ->assertJsonPath('data.0.main_text', 'Avenida de Exemplo')
+            ->assertJsonPath('data.0.secondary_text', 'Centro, Cidade de Exemplo, CE');
+
+        $this->api('GET', 'places/osmplace_W123456')->assertOk()
+            ->assertJsonPath('data.street', 'Avenida de Exemplo')
+            ->assertJsonPath('data.state', 'CE')
+            ->assertJsonPath('data.latitude', -6.3601)
+            ->assertJsonPath('data.longitude', -39.3002);
+
+        $this->api('GET', 'places/osmplace_X1234567')->assertNotFound();
     }
 }
