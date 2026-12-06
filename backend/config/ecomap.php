@@ -38,6 +38,13 @@ return [
         'admin_idle_minutes' => 30,
     ],
 
+    /*
+    | Proxies reversos confiáveis (Nginx, balanceador, túnel), separados por
+    | vírgula: IPs ou faixas CIDR. Só deles a API aceita X-Forwarded-For/Proto.
+    | Vazio = nenhum (API exposta direto). Nunca use * com a API exposta direto.
+    */
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     'auth' => [
         // Desafio do login em duas etapas (uso único).
         'challenge_ttl_minutes' => 5,

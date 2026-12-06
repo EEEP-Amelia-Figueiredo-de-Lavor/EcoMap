@@ -7,6 +7,7 @@ use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\RequirePasswordConfirmation;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\TrustConfiguredProxies;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -15,6 +16,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Middleware\HandleCors;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Validation\ValidationException;
@@ -37,7 +39,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(CorrelationId::class);
         $middleware->append(SecurityHeaders::class);
         $middleware->api(prepend: [ForceJsonResponse::class]);
-        $middleware->trustProxies(at: '*');
+        // Proxies confiáveis vêm de TRUSTED_PROXIES (config/ecomap.php); sem ela, nenhum.
+        $middleware->replace(TrustProxies::class, TrustConfiguredProxies::class);
 
         $middleware->alias([
             'active' => EnsureUserIsActive::class,

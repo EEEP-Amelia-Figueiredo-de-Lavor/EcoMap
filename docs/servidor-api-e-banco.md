@@ -18,6 +18,8 @@ O app só precisa saber o endereço da API (`API_BASE_URL`, informado no build d
 - PHP 8.3 com as extensões `pdo_mysql`, `mbstring`, `openssl`, `curl`, `gd`, `fileinfo`, `intl` e `zip`.
 - Composer 2 e MySQL 8.
 - Um servidor web (Nginx ou Apache) apontando para `backend/public`, com **HTTPS** (certificado do Let's Encrypt, por exemplo). Libere só as portas 443 e 80 (a 80 apenas redireciona para a 443), além do SSH.
+- No `php.ini`, `expose_php = Off`, para não revelar a versão do PHP. A API também remove o cabeçalho `X-Powered-By`.
+- No Nginx, use `proxy_set_header X-Forwarded-For $remote_addr;` (substitui o valor do cliente) e `X-Forwarded-Proto $scheme`.
 - Saída para a internet por HTTPS, usada para e-mail, OpenStreetMap e Google. Se o PHP der `cURL error 60`, configure `curl.cainfo` e `openssl.cafile` no `php.ini` apontando para um bundle de certificados de CA.
 
 ## 3. Primeira instalação
@@ -52,6 +54,7 @@ O `.env` de produção é criado à mão no servidor e **nunca** vai para o repo
 |---|---|
 | `APP_ENV` / `APP_DEBUG` | `production` / `false` |
 | `APP_URL` | URL pública da API, com `https://` |
+| `TRUSTED_PROXIES` | IP do proxy reverso que fica na frente da API (ex.: `127.0.0.1` com Nginx na mesma máquina). Só desse IP a API aceita `X-Forwarded-For`; vazio = nenhum. **Nunca `*`** com a API exposta direto, senão é possível forjar o IP e escapar do limite de tentativas de login |
 | `DB_*` | Banco `ecomap`, com o usuário da seção 3 |
 | `QUEUE_CONNECTION` | `database` (os e-mails saem pela fila) |
 | `MAIL_*` | SMTP. Com Gmail: `smtp.gmail.com`, porta `587`, uma **senha de app** e `MAIL_FROM_ADDRESS` igual ao usuário |
