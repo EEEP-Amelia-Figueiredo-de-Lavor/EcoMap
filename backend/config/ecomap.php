@@ -90,11 +90,11 @@ return [
     // Endereços (preencher o endereço pelo mapa e "Buscar endereço").
     // auto: Google se houver GOOGLE_MAPS_SERVER_KEY, senão OpenStreetMap.
     'geocoding' => [
-        'provider' => env('GEOCODING_PROVIDER', 'auto'), // auto | google | osm | off
-        'nominatim_url' => rtrim(env('NOMINATIM_URL', 'https://nominatim.openstreetmap.org'), '/'),
-        'photon_url' => rtrim(env('PHOTON_URL', 'https://photon.komoot.io'), '/'),
+        'provider' => env('GEOCODING_PROVIDER') ?: 'auto', // auto | google | osm | off
+        'nominatim_url' => rtrim(env('NOMINATIM_URL') ?: 'https://nominatim.openstreetmap.org', '/'),
+        'photon_url' => rtrim(env('PHOTON_URL') ?: 'https://photon.komoot.io', '/'),
         // Os servidores públicos do OSM exigem identificar o app.
-        'user_agent' => env('GEOCODING_USER_AGENT', 'EcoMap/1.0 (+https://github.com/Vicente-crlt/EcoMap)'),
+        'user_agent' => env('GEOCODING_USER_AGENT') ?: 'EcoMap/1.0 (+https://github.com/EEEP-Amelia-Figueiredo-de-Lavor/EcoMap)',
         'timeout_seconds' => 8,
     ],
 
