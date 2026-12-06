@@ -187,6 +187,8 @@ Acompanhe em **Actions → Deploy**. Só um deploy roda por vez. Commits que nã
 
 **App mobile:** a publicação na Play Store/App Store **não** é automática por enquanto. O CI apenas garante que o app compila.
 
+**APK de teste:** em **Actions → Gerar APK → Run workflow**, informe a URL da API e o tipo de build. O APK fica em *Artifacts* na página da execução por 14 dias. Use `debug` para uma API em HTTP (ex.: o PC da rede local) e `release` para uma API em HTTPS.
+
 ### Configuração (uma vez, pelo responsável do repositório)
 
 Em **Settings → Secrets and variables → Actions**:
