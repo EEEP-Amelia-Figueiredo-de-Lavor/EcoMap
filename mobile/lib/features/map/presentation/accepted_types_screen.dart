@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/eco_icons.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/widgets/category_circle.dart';
 import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/pill_field.dart';
@@ -49,7 +49,7 @@ class _AcceptedTypesScreenState extends ConsumerState<AcceptedTypesScreen> {
         child: Column(
           children: [
             Container(
-              color: AppColors.background,
+              color: context.eco.bg,
               padding: const EdgeInsets.only(bottom: 20),
               child: EcoHeader(
                 title: 'PONTOS DE COLETA',
@@ -59,7 +59,7 @@ class _AcceptedTypesScreenState extends ConsumerState<AcceptedTypesScreen> {
             ),
             Expanded(
               child: ColoredBox(
-                color: AppColors.card,
+                color: context.eco.card,
                 child: async.when(
                   loading: () => const LoadingMessage(),
                   error: (e, _) => ErrorMessage(
@@ -139,17 +139,17 @@ class _AcceptedTypesScreenState extends ConsumerState<AcceptedTypesScreen> {
               ),
             ),
           if (description.isNotEmpty && descriptionMatches) ...[
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 16, 20, 6),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
               child: Row(
                 children: [
                   Icon(
                     PhosphorIconsRegular.info,
-                    color: AppColors.primary,
+                    color: context.eco.primary,
                     size: 22,
                   ),
-                  SizedBox(width: 8),
-                  Text('Sobre o local', style: AppText.listTitle),
+                  const SizedBox(width: 8),
+                  const Text('Sobre o local', style: AppText.listTitle),
                 ],
               ),
             ),

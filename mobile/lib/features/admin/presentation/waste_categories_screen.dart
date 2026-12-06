@@ -7,6 +7,7 @@ import '../../../core/theme/eco_icons.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/widgets/category_circle.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/layout.dart';
@@ -106,7 +107,7 @@ class _WasteCategoriesScreenState extends ConsumerState<WasteCategoriesScreen> {
                     _savingOrder
                         ? 'Salvando a ordem…'
                         : 'Arraste pela alça para mudar a ordem de exibição.',
-                    style: AppText.muted,
+                    style: context.mutedText,
                   ),
                   const SizedBox(height: 8),
                   ReorderableListView.builder(
@@ -119,7 +120,7 @@ class _WasteCategoriesScreenState extends ConsumerState<WasteCategoriesScreen> {
                       final c = list[i];
                       return Material(
                         key: ValueKey(c.uuid),
-                        color: AppColors.background,
+                        color: context.eco.bg,
                         child: Column(
                           children: [
                             ListTile(
@@ -333,7 +334,7 @@ class _WasteCategoryEditorState extends ConsumerState<WasteCategoryEditor> {
           ],
         ),
         if (_errors['icon_key'] != null)
-          Text(_errors['icon_key']!, style: AppText.error),
+          Text(_errors['icon_key']!, style: context.errorText),
         const SizedBox(height: 16),
         const Text('Periculosidade:', style: AppText.label),
         const SizedBox(height: 6),

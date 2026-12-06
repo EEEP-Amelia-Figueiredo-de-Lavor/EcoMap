@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/widgets/password_requirements.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/pill_field.dart';
@@ -118,7 +118,7 @@ class _PasswordChangeFormState extends ConsumerState<PasswordChangeForm> {
           ),
           if (_general != null) ...[
             const SizedBox(height: 10),
-            Text(_general!, style: AppText.error.copyWith(fontSize: 15)),
+            Text(_general!, style: context.errorText.copyWith(fontSize: 15)),
           ],
           const SizedBox(height: 24),
           Center(

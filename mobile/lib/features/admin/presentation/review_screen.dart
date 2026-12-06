@@ -13,6 +13,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/layout.dart';
@@ -290,7 +291,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final corrected =
         point != null && _draft != null && _corrections().isNotEmpty;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.eco.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -303,11 +304,9 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
             if (pending)
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                decoration: const BoxDecoration(
-                  color: AppColors.card,
-                  border: Border(
-                    top: BorderSide(color: AppColors.textPrimary, width: 1.5),
-                  ),
+                decoration: BoxDecoration(
+                  color: context.eco.card,
+                  border: Border(top: BorderSide(color: context.eco.line)),
                 ),
                 child: ContentWidth(
                   child: Row(
@@ -390,15 +389,15 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
             TagChip(
               label: point.statusLabel,
               icon: pointStatusIcon(point.status),
-              color: pointStatusColor(point.status),
+              color: pointStatusColor(context, point.status),
             ),
           ],
         ),
         if (point.possibleDuplicate) ...[
           const SizedBox(height: 8),
-          const NoticeBox(
+          NoticeBox(
             icon: PhosphorIconsRegular.copy,
-            color: AppColors.close,
+            color: context.eco.danger,
             text: 'Possível duplicado: há um ponto parecido por perto. Confira "Pontos próximos".',
           ),
         ],
@@ -460,11 +459,11 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                 badge: tag('location'),
                 children: [
                   if (editable)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 8),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
                       child: Text(
                         'Arraste o marcador no mapa para corrigir a posição.',
-                        style: AppText.muted,
+                        style: context.mutedText,
                       ),
                     ),
                   if (editable)
@@ -563,7 +562,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         if (submitter != null) ...[
           const SectionTitle('Quem sugeriu', top: 8),
           Text(submitter.name, style: AppText.label),
-          Text(submitter.emailMasked, style: AppText.muted),
+          Text(submitter.emailMasked, style: context.mutedText),
           if (submitter.memberSince != null)
             Text(
               'Cadastrado desde ${Dates.date(submitter.memberSince)}',
@@ -712,9 +711,9 @@ class _RejectSheetState extends State<_RejectSheet> {
                 const Text('Ponto que já existe:', style: AppText.label),
                 const SizedBox(height: 6),
                 if (widget.nearby.isEmpty)
-                  const Text(
+                  Text(
                     'Nenhum ponto próximo encontrado.',
-                    style: AppText.muted,
+                    style: context.mutedText,
                   )
                 else
                   DropdownButtonFormField<String>(

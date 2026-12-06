@@ -5,8 +5,8 @@ import '../../../core/theme/eco_icons.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/paginated.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/states.dart';
@@ -72,13 +72,13 @@ class FilterButton extends StatelessWidget {
     tooltip: 'Filtros',
     onPressed: onPressed,
     style: IconButton.styleFrom(
-      backgroundColor: active ? AppColors.primary : AppColors.card,
-      side: const BorderSide(color: AppColors.textPrimary, width: 2),
+      backgroundColor: active ? context.eco.primarySoft : context.eco.card,
+      side: BorderSide(color: active ? context.eco.primary : context.eco.line),
       minimumSize: const Size(48, 48),
     ),
     icon: Icon(
       active ? PhosphorIconsFill.funnel : PhosphorIconsRegular.funnel,
-      color: active ? AppColors.onPrimary : AppColors.textPrimary,
+      color: active ? context.eco.primary : context.eco.ink,
     ),
   );
 }
@@ -94,7 +94,11 @@ class PagedList<T> extends StatefulWidget {
     this.emptyMessage = 'Nada encontrado.',
     this.emptyIcon = PhosphorIconsRegular.listMagnifyingGlass,
     this.header,
+    this.cards = false,
   });
+
+  /// Itens já desenhados como cartões (sem divisória entre eles).
+  final bool cards;
 
   final Future<Paginated<T>> Function(int page) load;
   final Widget Function(BuildContext context, T item, VoidCallback reload)
@@ -175,7 +179,8 @@ class _PagedListState<T> extends State<PagedList<T>> {
         if (widget.header != null) widget.header!(_total),
         for (final item in _items) ...[
           widget.itemBuilder(context, item, _reload),
-          const ThinDivider(),
+          if (!widget.cards) const ThinDivider(),
+          if (widget.cards) const SizedBox(height: 8),
         ],
         if (_hasMore)
           Padding(
@@ -216,9 +221,9 @@ class FormSection extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: context.eco.card,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.textPrimary, width: 1.5),
+        border: Border.all(color: context.eco.line),
       ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -226,8 +231,8 @@ class FormSection extends StatelessWidget {
           initiallyExpanded: initiallyExpanded,
           shape: const RoundedRectangleBorder(),
           collapsedShape: const RoundedRectangleBorder(),
-          iconColor: AppColors.textPrimary,
-          collapsedIconColor: AppColors.textPrimary,
+          iconColor: context.eco.ink,
+          collapsedIconColor: context.eco.ink,
           tilePadding: const EdgeInsets.symmetric(horizontal: 16),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
@@ -250,23 +255,23 @@ class TagChip extends StatelessWidget {
     super.key,
     required this.label,
     this.icon,
-    this.color = AppColors.primary,
+    this.color,
     this.onTap,
   });
 
   final String label;
   final IconData? icon;
-  final Color color;
+  final Color? color;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? context.eco.primary;
     final chip = Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color, width: 1.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -277,7 +282,11 @@ class TagChip extends StatelessWidget {
           ],
           Text(
             label,
-            style: AppText.small.copyWith(color: color, fontSize: 12),
+            style: AppText.small.copyWith(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),
@@ -292,11 +301,11 @@ class TagChip extends StatelessWidget {
 }
 
 /// Cor do status de um ponto (sempre acompanhada de texto).
-Color pointStatusColor(String status) => switch (status) {
-  'active' => AppColors.link,
-  'pending' => AppColors.iconMuted,
-  'rejected' => AppColors.close,
-  _ => AppColors.textBody,
+Color pointStatusColor(BuildContext context, String status) => switch (status) {
+  'active' => context.eco.primary,
+  'pending' => context.eco.muted,
+  'rejected' => context.eco.danger,
+  _ => context.eco.ink,
 };
 
 IconData pointStatusIcon(String status) => switch (status) {

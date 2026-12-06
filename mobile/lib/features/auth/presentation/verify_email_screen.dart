@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../../app/routes.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/widgets/code_input.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/layout.dart';
@@ -239,9 +240,9 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        const Text(
+        Text(
           'Sem confirmar o e-mail você já pode consultar o mapa. Para sugerir pontos, a confirmação é necessária.',
-          style: AppText.muted,
+          style: context.mutedText,
           textAlign: TextAlign.center,
         ),
         Center(

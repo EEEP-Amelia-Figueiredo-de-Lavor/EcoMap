@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/eco_icons.dart';
 
 import '../../../app/routes.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/feedback.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/widgets/layout.dart';
 import '../../profile/presentation/password_change_form.dart';
 import 'session.dart';
@@ -26,7 +26,7 @@ class ForcePasswordScreen extends ConsumerWidget {
       leaves: true,
       trailing: TextButton(
         onPressed: () => ref.read(sessionProvider.notifier).signOut(),
-        style: TextButton.styleFrom(foregroundColor: AppColors.textPrimary),
+        style: TextButton.styleFrom(foregroundColor: context.eco.ink),
         child: const Text('Sair'),
       ),
       children: [

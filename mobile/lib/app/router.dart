@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/eco_icons.dart';
 
-import '../core/theme/app_colors.dart';
 import '../core/widgets/layout.dart';
 import '../core/widgets/states.dart';
 import '../features/admin/presentation/admin_routes.dart';
@@ -34,6 +33,7 @@ import '../features/suggestions/presentation/my_suggestions_screen.dart';
 import '../features/suggestions/presentation/suggest_point_screen.dart';
 import '../features/suggestions/presentation/suggestion_detail_screen.dart';
 import 'routes.dart';
+import '../core/theme/palette.dart';
 
 /// Repassa as mudanças da sessão para o `refreshListenable` do roteador.
 class _SessionListenable extends ChangeNotifier {
@@ -212,9 +212,9 @@ class _Splash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: AppColors.background,
-      body: Center(
+    return Scaffold(
+      backgroundColor: context.eco.bg,
+      body: const Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

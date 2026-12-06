@@ -7,8 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/eco_icons.dart';
 
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/category_circle.dart';
 import '../../../core/widgets/feedback.dart';
@@ -172,7 +172,7 @@ class _LogTile extends StatelessWidget {
 
   final ActivityLog log;
 
-  List<Widget> _changes() {
+  List<Widget> _changes(BuildContext context) {
     final c = log.changes;
     if (c == null) return const [];
     if (c is Map && c.isNotEmpty) {
@@ -191,14 +191,16 @@ class _LogTile extends StatelessWidget {
                         TextSpan(
                           text: _fmt((e.value as Map)['old']),
                           style: AppText.small.copyWith(
-                            color: AppColors.close,
+                            color: context.eco.danger,
                             decoration: TextDecoration.lineThrough,
                           ),
                         ),
                         const TextSpan(text: '  →  ', style: AppText.small),
                         TextSpan(
                           text: _fmt((e.value as Map)['new']),
-                          style: AppText.small.copyWith(color: AppColors.link),
+                          style: AppText.small.copyWith(
+                            color: context.eco.primary,
+                          ),
                         ),
                       ],
                     ),
@@ -219,7 +221,7 @@ class _LogTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final changes = _changes();
+    final changes = _changes(context);
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
@@ -243,7 +245,7 @@ class _LogTile extends StatelessWidget {
           if (log.userAgent != null)
             Text('Aparelho: ${log.userAgent}', style: AppText.small),
           if (changes.isEmpty)
-            const Text('Sem detalhes.', style: AppText.muted)
+            Text('Sem detalhes.', style: context.mutedText)
           else
             ...changes,
         ],
@@ -489,7 +491,7 @@ class StatisticsScreen extends ConsumerWidget {
               children: [
                 const SectionTitle('Pontos ativos por categoria', top: 0),
                 if (s.byCategory.isEmpty)
-                  const Text('Sem dados.', style: AppText.muted)
+                  Text('Sem dados.', style: context.mutedText)
                 else
                   for (final c in s.byCategory)
                     _Bar(
@@ -507,7 +509,7 @@ class StatisticsScreen extends ConsumerWidget {
                     ),
                 const SectionTitle('Pontos ativos por cidade'),
                 if (s.byCity.isEmpty)
-                  const Text('Sem dados.', style: AppText.muted)
+                  Text('Sem dados.', style: context.mutedText)
                 else
                   for (final c in s.byCity)
                     _Bar(
@@ -516,7 +518,7 @@ class StatisticsScreen extends ConsumerWidget {
                       max: s.byCity
                           .map((e) => e.$2)
                           .fold(0, (a, b) => a > b ? a : b),
-                      color: AppColors.primary,
+                      color: context.eco.primary,
                     ),
                 const SectionTitle('Sugestões nos últimos 30 dias'),
                 Wrap(
@@ -537,7 +539,7 @@ class StatisticsScreen extends ConsumerWidget {
                       max: s.reasons
                           .map((e) => e.$2)
                           .fold(0, (a, b) => a > b ? a : b),
-                      color: AppColors.close,
+                      color: context.eco.danger,
                     ),
                 ],
                 const SectionTitle('Conteúdos'),
@@ -605,7 +607,7 @@ class _Bar extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                     child: Stack(
                       children: [
-                        Container(height: 12, color: AppColors.surface),
+                        Container(height: 12, color: context.eco.surface),
                         FractionallySizedBox(
                           widthFactor: fraction.clamp(0.0, 1.0),
                           child: Container(height: 12, color: color),
@@ -635,9 +637,9 @@ class _Number extends StatelessWidget {
       width: 140,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: context.eco.card,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.textPrimary, width: 2),
+        border: Border.all(color: context.eco.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

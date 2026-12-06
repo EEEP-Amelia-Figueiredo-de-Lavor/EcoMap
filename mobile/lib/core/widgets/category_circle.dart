@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/eco_icons.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
+import '../theme/palette.dart';
 
 /// Ícone de traço branco de cada `icon_key` das categorias de resíduo.
 /// Vidro usa o ícone exportado do design; os demais, o equivalente Phosphor.
@@ -76,19 +76,12 @@ class CategoryCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final iconSize = size * 0.56;
-    final Widget icon = iconKey == 'glass'
-        ? Image.asset(
-            'assets/images/icone-vidro.png',
-            width: iconSize,
-            height: iconSize,
-            color: AppColors.onColor,
-            colorBlendMode: BlendMode.srcIn,
-          )
-        : Icon(
-            CategoryIcons.icon(iconKey),
-            size: iconSize,
-            color: AppColors.onColor,
-          );
+    // O PNG do vidro não tem transparência (vira um quadrado); usa o Phosphor.
+    final Widget icon = Icon(
+      CategoryIcons.icon(iconKey),
+      size: iconSize,
+      color: onCategory(color),
+    );
     return Semantics(
       label: semanticLabel,
       selected: selected,
@@ -100,9 +93,9 @@ class CategoryCircle extends StatelessWidget {
             height: size,
             decoration: BoxDecoration(
               color: color,
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(size * 0.22),
               border: selected
-                  ? Border.all(color: AppColors.primary, width: 4)
+                  ? Border.all(color: context.eco.ink, width: 3)
                   : null,
             ),
             alignment: Alignment.center,
@@ -116,14 +109,14 @@ class CategoryCircle extends StatelessWidget {
                 width: size * 0.42,
                 height: size * 0.42,
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: context.eco.primary,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.card, width: 2),
+                  border: Border.all(color: context.eco.card, width: 2),
                 ),
                 child: Icon(
                   PhosphorIconsBold.check,
                   size: size * 0.24,
-                  color: AppColors.onPrimary,
+                  color: context.eco.onPrimary,
                 ),
               ),
             ),

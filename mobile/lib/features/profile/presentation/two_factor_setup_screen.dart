@@ -9,8 +9,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/widgets/code_input.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/layout.dart';
@@ -116,7 +116,7 @@ class _TwoFactorSetupScreenState extends ConsumerState<TwoFactorSetupScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            style: TextButton.styleFrom(foregroundColor: AppColors.textPrimary),
+            style: TextButton.styleFrom(foregroundColor: context.eco.ink),
             child: const Text('Cancelar'),
           ),
           PillButton(
@@ -183,15 +183,15 @@ class _TwoFactorSetupScreenState extends ConsumerState<TwoFactorSetupScreen> {
         if (enabled && _setup == null) ...[
           Row(
             children: [
-              const Icon(
+              Icon(
                 PhosphorIconsBold.checkCircle,
-                color: AppColors.link,
+                color: context.eco.primary,
                 size: 28,
               ),
               const SizedBox(width: 10),
               Text(
                 'Ativada',
-                style: AppText.listTitle.copyWith(color: AppColors.link),
+                style: AppText.listTitle.copyWith(color: context.eco.primary),
               ),
             ],
           ),
@@ -217,7 +217,9 @@ class _TwoFactorSetupScreenState extends ConsumerState<TwoFactorSetupScreen> {
             Center(
               child: TextButton(
                 onPressed: _disable,
-                style: TextButton.styleFrom(foregroundColor: AppColors.close),
+                style: TextButton.styleFrom(
+                  foregroundColor: context.eco.danger,
+                ),
                 child: const Text('Desativar'),
               ),
             ),
@@ -286,15 +288,16 @@ class _TwoFactorSetupScreenState extends ConsumerState<TwoFactorSetupScreen> {
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(10),
+              // Fundo branco sempre: leitores de QR precisam de contraste.
               decoration: BoxDecoration(
-                color: AppColors.card,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.textPrimary, width: 2),
+                color: const Color(0xFFFFFFFF),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: context.eco.line),
               ),
               child: QrImageView(
                 data: setup.otpauthUrl,
                 size: 180,
-                backgroundColor: AppColors.card,
+                backgroundColor: const Color(0xFFFFFFFF),
                 semanticsLabel: 'QR code para configurar o autenticador',
               ),
             ),
@@ -340,9 +343,9 @@ class _TwoFactorSetupScreenState extends ConsumerState<TwoFactorSetupScreen> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.card,
+            color: context.eco.card,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.textPrimary, width: 2),
+            border: Border.all(color: context.eco.line),
           ),
           child: Wrap(
             spacing: 24,
@@ -414,13 +417,13 @@ class _Step extends StatelessWidget {
             width: 34,
             height: 34,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
+            decoration: BoxDecoration(
+              color: context.eco.primary,
               shape: BoxShape.circle,
             ),
             child: Text(
               '$number',
-              style: AppText.buttonSmall.copyWith(color: AppColors.onPrimary),
+              style: AppText.buttonSmall.copyWith(color: context.eco.onPrimary),
             ),
           ),
           const SizedBox(width: 12),

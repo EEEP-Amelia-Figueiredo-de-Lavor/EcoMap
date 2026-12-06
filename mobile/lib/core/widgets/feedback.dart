@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../network/api_exception.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
+import '../theme/palette.dart';
 import 'pill_button.dart';
 
 /// Mensagem curta de confirmação ou erro no rodapé.
@@ -36,7 +36,7 @@ Future<bool> confirmAction(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          style: TextButton.styleFrom(foregroundColor: AppColors.textPrimary),
+          style: TextButton.styleFrom(foregroundColor: context.eco.ink),
           child: Text(cancelLabel),
         ),
         PillButton(

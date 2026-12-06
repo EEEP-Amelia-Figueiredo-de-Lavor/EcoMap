@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/pill_button.dart';
@@ -108,9 +109,9 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
               style: AppText.listTitle,
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Esta é uma ação sensível. A confirmação vale por 10 minutos.',
-              style: AppText.muted,
+              style: context.mutedText,
             ),
             const SizedBox(height: 16),
             PillField(

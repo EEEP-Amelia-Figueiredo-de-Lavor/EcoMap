@@ -5,8 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/eco_icons.dart';
 
 import '../../../app/routes.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/widgets/layout.dart';
 import '../../auth/presentation/session.dart';
 
@@ -46,16 +45,16 @@ class SecurityScreen extends ConsumerWidget {
               enabled
                   ? PhosphorIconsBold.checkCircle
                   : PhosphorIconsRegular.circle,
-              color: enabled ? AppColors.link : AppColors.iconMuted,
+              color: enabled ? context.eco.primary : context.eco.muted,
               size: 20,
             ),
           ),
           onTap: () => context.push(Routes.twoFactorSetup),
         ),
         const SizedBox(height: 20),
-        const Text(
+        Text(
           'Ao trocar a senha, os outros aparelhos conectados são desconectados.',
-          style: AppText.muted,
+          style: context.mutedText,
         ),
       ],
     );

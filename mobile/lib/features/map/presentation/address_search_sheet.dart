@@ -8,8 +8,8 @@ import '../../../core/theme/eco_icons.dart';
 
 import '../../../core/map/geo.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/pill_field.dart';
 import '../data/map_repository.dart';
@@ -165,9 +165,9 @@ class _AddressSearchState extends ConsumerState<_AddressSearch> {
                     final r = _results[i];
                     return ListTile(
                       minTileHeight: 56,
-                      leading: const Icon(
+                      leading: Icon(
                         PhosphorIconsRegular.mapPin,
-                        color: AppColors.primary,
+                        color: context.eco.primary,
                       ),
                       title: Text(
                         r.mainText ?? r.description,
@@ -175,7 +175,7 @@ class _AddressSearchState extends ConsumerState<_AddressSearch> {
                       ),
                       subtitle: r.secondaryText == null
                           ? null
-                          : Text(r.secondaryText!, style: AppText.muted),
+                          : Text(r.secondaryText!, style: context.mutedText),
                       onTap: _loading ? null : () => _pick(r),
                     );
                   },

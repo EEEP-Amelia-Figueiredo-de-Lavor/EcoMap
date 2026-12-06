@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/widgets/category_circle.dart';
 import '../../../core/widgets/layout.dart';
 import '../domain/models.dart';
@@ -86,7 +87,7 @@ class _Paragraphs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = (text ?? '').trim();
-    if (value.isEmpty) return Text(empty, style: AppText.muted);
+    if (value.isEmpty) return Text(empty, style: context.mutedText);
     final parts = value
         .split(RegExp(r'\n\s*\n|\n'))
         .where((p) => p.trim().isNotEmpty);

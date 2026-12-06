@@ -1,8 +1,8 @@
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
+import '../theme/palette.dart';
 import '../utils/links.dart';
 
 /// Markdown dos conteúdos e textos legais. HTML não é interpretado e só
@@ -28,14 +28,16 @@ class MarkdownView extends StatelessWidget {
         h3: AppText.listTitle,
         listBullet: AppText.reading,
         a: AppText.reading.copyWith(
-          color: AppColors.link,
+          color: context.eco.link,
           decoration: TextDecoration.underline,
         ),
         strong: AppText.reading.copyWith(fontWeight: FontWeight.w700),
         em: AppText.reading.copyWith(fontStyle: FontStyle.italic),
-        blockquote: AppText.reading.copyWith(color: AppColors.iconMuted),
-        blockquoteDecoration: const BoxDecoration(
-          border: Border(left: BorderSide(color: AppColors.primary, width: 4)),
+        blockquote: AppText.reading.copyWith(color: context.eco.muted),
+        blockquoteDecoration: BoxDecoration(
+          border: Border(
+            left: BorderSide(color: context.eco.primary, width: 4),
+          ),
         ),
         blockSpacing: 14,
         code: AppText.small.copyWith(fontFamily: 'monospace'),

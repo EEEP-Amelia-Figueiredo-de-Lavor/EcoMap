@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/eco_icons.dart';
 
 import '../network/api_exception.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
+import '../theme/palette.dart';
 import 'pill_button.dart';
 
 /// Carregando: indicador circular `primary` + texto (sem esqueletos).
@@ -44,7 +44,7 @@ class StateMessage extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.secondary,
-    this.iconColor = AppColors.iconMuted,
+    this.iconColor,
   });
 
   final IconData icon;
@@ -52,7 +52,7 @@ class StateMessage extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final Widget? secondary;
-  final Color iconColor;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +62,7 @@ class StateMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: iconColor),
+            Icon(icon, size: 48, color: iconColor ?? context.eco.muted),
             const SizedBox(height: 14),
             Text(
               message,

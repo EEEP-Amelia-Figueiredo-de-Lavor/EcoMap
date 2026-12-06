@@ -6,8 +6,8 @@ import '../../../core/theme/eco_icons.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/layout.dart';
@@ -105,7 +105,9 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                           c.granted
                               ? PhosphorIconsBold.checkCircle
                               : PhosphorIconsRegular.xCircle,
-                          color: c.granted ? AppColors.link : AppColors.close,
+                          color: c.granted
+                              ? context.eco.primary
+                              : context.eco.danger,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -117,7 +119,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                                 c.granted
                                     ? 'Aceito em ${Dates.date(c.grantedAt)} · versão ${c.documentVersion ?? '-'}'
                                     : 'Não aceito',
-                                style: AppText.muted,
+                                style: context.mutedText,
                               ),
                             ],
                           ),
@@ -151,7 +153,7 @@ class _Data extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(width: 150, child: Text(label, style: AppText.muted)),
+        SizedBox(width: 150, child: Text(label, style: context.mutedText)),
         Expanded(child: Text(value, style: AppText.bodyText)),
       ],
     ),

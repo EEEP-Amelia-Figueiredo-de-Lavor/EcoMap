@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
+import '../theme/palette.dart';
 
 /// Código de 6 dígitos em 6 casas: teclado numérico, foco automático e
 /// colagem do código inteiro.
@@ -115,7 +115,7 @@ class _CodeInputState extends State<CodeInput> {
         ),
         if (hasError) ...[
           const SizedBox(height: 8),
-          Text(widget.errorText!, style: AppText.error),
+          Text(widget.errorText!, style: context.errorText),
         ],
       ],
     );
@@ -131,17 +131,16 @@ class _Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = error
-        ? AppColors.close
-        : (active ? AppColors.primary : AppColors.textPrimary);
+    final p = context.eco;
+    final color = error ? p.danger : (active ? p.primary : p.muted);
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color, width: active ? 3 : 2),
+        color: p.card,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color, width: active ? 2.5 : 1.5),
       ),
       alignment: Alignment.center,
-      child: Text(char, style: AppText.sectionTitle),
+      child: Text(char, style: AppText.sectionTitle.copyWith(color: p.ink)),
     );
   }
 }

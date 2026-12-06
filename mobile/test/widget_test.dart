@@ -202,11 +202,11 @@ void main() {
     container.read(routerProvider).push('/admin/approvals/p1');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('RECUSAR'));
+    await tester.tap(find.text('Recusar'));
     await tester.pumpAndSettle();
     expect(find.text('Recusar sugestão'), findsOneWidget);
     // "Local não encontrado" vem marcado, com a explicação pré-preenchida.
-    await tester.tap(find.text('RECUSAR').last);
+    await tester.tap(find.text('Recusar').last);
     await tester.pumpAndSettle();
 
     final reject = adapter.requests.singleWhere(
