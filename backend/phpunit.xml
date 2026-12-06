@@ -26,6 +26,10 @@
         <!-- Testes em MySQL 8 (não SQLite): o EcoMap usa colunas e índices espaciais.
              Credenciais vêm do ambiente (CI) ou do .env.testing local. -->
         <env name="DB_CONNECTION" value="mysql"/>
+        <!-- Banco só de testes: o RefreshDatabase apaga tudo. Sem isto, os
+             testes locais usariam o banco do .env (desenvolvimento).
+             No CI, a variável do workflow tem prioridade. -->
+        <env name="DB_DATABASE" value="ecomap_test"/>
         <env name="APP_LOCALE" value="pt_BR"/>
         <env name="CPF_HASH_KEY" value="chave-somente-para-testes-0123456789abcdef"/>
         <env name="GOOGLE_MAPS_SERVER_KEY" value=""/>
