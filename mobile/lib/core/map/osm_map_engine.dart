@@ -34,7 +34,7 @@ class _OsmMap extends StatefulWidget {
   State<_OsmMap> createState() => _OsmMapState();
 }
 
-class _OsmMapState extends State<_OsmMap> implements EcoMapDelegate {
+class _OsmMapState extends State<_OsmMap> implements EcoMapFitDelegate {
   static const _pinWidth = 40.0;
   static const _pinHeight = 52.0;
 
@@ -103,6 +103,23 @@ class _OsmMapState extends State<_OsmMap> implements EcoMapDelegate {
   Future<void> moveCamera(GeoPoint target, {double? zoom}) async {
     if (!_ready) return;
     _controller.move(_ll(target), zoom ?? _controller.camera.zoom);
+    _scheduleIdle();
+  }
+
+  @override
+  Future<void> fitPoints(
+    List<GeoPoint> points, {
+    required EdgeInsets padding,
+  }) async {
+    if (!_ready || points.isEmpty) return;
+    if (points.length == 1) return moveCamera(points.first, zoom: 16);
+    _controller.fitCamera(
+      fm.CameraFit.coordinates(
+        coordinates: [for (final p in points) _ll(p)],
+        padding: padding,
+        maxZoom: 17,
+      ),
+    );
     _scheduleIdle();
   }
 
@@ -245,6 +262,20 @@ class _OsmMapState extends State<_OsmMap> implements EcoMapDelegate {
                     ColorFiltered(colorFilter: _darkTiles, child: tile)
               : null,
         ),
+        if (props.route.length > 1)
+          fm.PolylineLayer(
+            polylines: [
+              fm.Polyline(
+                points: [for (final p in props.route) _ll(p)],
+                strokeWidth: 6,
+                color: props.routeColor ?? const Color(0xFF0E7A43),
+                borderStrokeWidth: 2,
+                borderColor: dark
+                    ? const Color(0xFF12181A)
+                    : const Color(0xFFFFFFFF),
+              ),
+            ],
+          ),
         fm.MarkerLayer(markers: _markers()),
         // Crédito obrigatório do OpenStreetMap, afastado dos cantos
         // arredondados da moldura.
