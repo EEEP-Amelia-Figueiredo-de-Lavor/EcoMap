@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/eco_icons.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/category_circle.dart';
 import '../../../core/widgets/layout.dart';
@@ -57,7 +57,7 @@ class _Detail extends StatelessWidget {
           const SizedBox(height: 14),
           NoticeBox(
             icon: PhosphorIconsRegular.xCircle,
-            color: AppColors.close,
+            color: context.eco.danger,
             text: [
               if ((s.rejectionReason ?? '').isNotEmpty) '${s.rejectionReason}.',
               if ((s.rejectionComment ?? '').isNotEmpty) s.rejectionComment!,
@@ -131,7 +131,7 @@ class _Row extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(width: 110, child: Text(label, style: AppText.muted)),
+        SizedBox(width: 110, child: Text(label, style: context.mutedText)),
         Expanded(child: Text(value, style: AppText.bodyText)),
       ],
     ),
