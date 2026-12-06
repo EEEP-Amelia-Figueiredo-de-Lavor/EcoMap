@@ -12,6 +12,11 @@ class SecurityHeaders
     {
         $response = $next($request);
 
+        // Não revela a versão do PHP (o ideal é também expose_php = Off no php.ini).
+        if (! headers_sent()) {
+            header_remove('X-Powered-By');
+        }
+        $response->headers->remove('X-Powered-By');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'no-referrer');
