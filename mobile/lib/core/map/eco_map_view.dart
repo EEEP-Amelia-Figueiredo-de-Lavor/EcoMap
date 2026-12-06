@@ -1,10 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'android_map_engine.dart';
 import 'geo.dart';
-import 'windows_map_engine.dart';
+import 'osm_map_engine.dart';
 
 /// Propriedades comuns aos mapas de todas as plataformas.
 class EcoMapProps {
@@ -66,12 +64,10 @@ abstract class MapEngine {
   Widget build(EcoMapProps props);
 }
 
-MapEngine _defaultEngine() {
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
-    return WindowsMapEngine();
-  }
-  return AndroidMapEngine();
-}
+/// Padrão: `flutter_map` + OpenStreetMap em todas as plataformas (sem chave
+/// do Google). Os motores antigos (Google Maps no Android, WebView no Windows)
+/// continuam em `android_map_engine.dart` e `windows_map_engine.dart`.
+MapEngine _defaultEngine() => OsmMapEngine();
 
 final mapEngineProvider = Provider<MapEngine>((ref) => _defaultEngine());
 
