@@ -11,6 +11,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\CollectionPoint;
 use App\Models\User;
 use App\Models\UserConsent;
+use App\Services\Auth\LoginThrottle;
 use App\Services\Auth\TokenService;
 use App\Support\Cpf;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,7 @@ class AccountService
         private readonly SettingsService $settings,
         private readonly RoleService $roles,
         private readonly AdminActivityLogger $audit,
+        private readonly LoginThrottle $throttle,
     ) {}
 
     /**
@@ -119,6 +121,9 @@ class AccountService
             }
             $this->tokens->revokeAll($user);
         });
+
+        // Quem comprovou a posse do e-mail e trocou a senha não fica preso no bloqueio.
+        $this->throttle->unlockAccount($user);
 
         if ($user->isAdmin()) {
             $this->audit->log($user, 'auth.password_reset', $user);

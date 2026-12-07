@@ -383,6 +383,28 @@ class AuthTest extends TestCase
         ])->assertStatus(422);
     }
 
+    public function test_redefinir_a_senha_libera_a_conta_bloqueada(): void
+    {
+        User::factory()->create(['email' => 'presa@example.com']);
+        for ($i = 0; $i < 5; $i++) {
+            $this->loginFrom("10.4.0.{$i}", 'presa@example.com', 'errada123')->assertStatus(422);
+        }
+        $this->loginFrom('10.4.0.50', 'presa@example.com', 'errada123')->assertStatus(429);
+
+        $this->api('POST', 'auth/password/forgot', ['identifier' => 'presa@example.com'])->assertOk();
+        $code = null;
+        Mail::assertQueued(VerificationCodeMail::class, function ($mail) use (&$code) {
+            $code = $mail->code;
+
+            return true;
+        });
+        $this->api('POST', 'auth/password/reset', [
+            'identifier' => 'presa@example.com', 'code' => $code, 'password' => 'novaSenha456', 'password_confirmation' => 'novaSenha456',
+        ])->assertOk();
+
+        $this->loginFrom('10.4.0.51', 'presa@example.com', 'novaSenha456')->assertOk();
+    }
+
     public function test_consentimento_de_comunicacoes_pode_ser_revogado(): void
     {
         $user = User::factory()->create();
