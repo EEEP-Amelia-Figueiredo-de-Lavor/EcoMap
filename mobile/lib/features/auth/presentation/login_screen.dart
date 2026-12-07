@@ -161,6 +161,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     ),
                                     textAlign: TextAlign.center,
                                   ),
+                                  if (error.code == 'account_locked')
+                                    Center(
+                                      child: TextButton.icon(
+                                        icon: const Icon(
+                                          PhosphorIconsRegular.envelopeSimple,
+                                        ),
+                                        label: const Text(
+                                          'Desbloquear agora pelo e-mail',
+                                        ),
+                                        onPressed: () => context.push(
+                                          Routes.unlockAccount,
+                                          extra: _identifier.text.trim(),
+                                        ),
+                                      ),
+                                    ),
                                 ],
                                 const SizedBox(height: 20),
                                 Center(
