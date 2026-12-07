@@ -2,7 +2,21 @@
 
 Aplicativo de impacto social voltado à sustentabilidade, à educação ambiental e ao descarte correto de resíduos sólidos. Conecta cidadãos a pontos de coleta adequados e oferece conteúdos educativos sobre os impactos ambientais e os riscos à saúde.
 
+Projeto social do curso **Técnico em Informática (turma 2026)** da **EEEP Amélia Figueiredo de Lavor**, em Iguatu, Ceará.
+
 > Projeto em desenvolvimento. Os dados de exemplo usados em testes são fictícios.
+
+## Por que existe
+
+O projeto começou pela preocupação com o **lixo eletrônico**: pilhas, baterias, celulares e computadores não devem ir para o lixo comum. A ideia cresceu para ajudar a população a saber **o que separar, por quê e onde entregar**. O EcoMap não coleta resíduos nem substitui a coleta pública: ele informa, educa e indica os locais.
+
+## O que o app faz
+
+- Mostra os pontos de coleta no mapa, com filtro por tipo de resíduo e rota até o local.
+- Explica como descartar cada tipo de resíduo e quais são os riscos.
+- Reúne conteúdos educativos.
+- Permite sugerir novos pontos, que só aparecem no mapa depois de aprovados.
+- Tem área administrativa dentro do próprio app.
 
 ## Componentes
 
@@ -11,6 +25,8 @@ Aplicativo de impacto social voltado à sustentabilidade, à educação ambienta
 | `backend/` | API REST | PHP + Laravel, MySQL 8 |
 | `mobile/` | Aplicativo (cidadãos e área administrativa), Android e Windows | Flutter + Dart, flutter_map + OpenStreetMap |
 | `docs/` | Documentação | — |
+
+Como rodar: [backend](backend/README.md) e [app](mobile/README.md).
 
 ## Documentação
 
@@ -38,3 +54,10 @@ git switch -c feat/minha-tarefa
 ```
 
 Toda alteração entra por Pull Request, com revisão e pipeline verde. Detalhes em [docs/fluxo-de-desenvolvimento.md](docs/fluxo-de-desenvolvimento.md).
+
+## Equipe
+
+- Criação do projeto: [Vicente-crlt](https://github.com/Vicente-crlt)
+- Professor orientador: [jhordanleandro](https://github.com/jhordanleandro)
+- Desenvolvimento: time **Técnico em Informática 2026**
+
