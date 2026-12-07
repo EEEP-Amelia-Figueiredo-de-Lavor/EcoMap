@@ -11,6 +11,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\CollectionPoint;
 use App\Models\User;
 use App\Models\UserConsent;
+use App\Services\Auth\LoginThrottle;
 use App\Services\Auth\TokenService;
 use App\Support\Cpf;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,7 @@ class AccountService
         private readonly SettingsService $settings,
         private readonly RoleService $roles,
         private readonly AdminActivityLogger $audit,
+        private readonly LoginThrottle $throttle,
     ) {}
 
     /**
@@ -120,9 +122,51 @@ class AccountService
             $this->tokens->revokeAll($user);
         });
 
+        // Quem comprovou a posse do e-mail e trocou a senha não fica preso no bloqueio.
+        $this->throttle->unlockAccount($user);
+
         if ($user->isAdmin()) {
             $this->audit->log($user, 'auth.password_reset', $user);
         }
+    }
+
+    /**
+     * Pede o código de desbloqueio. Só envia se a conta existir, estiver ativa e
+     * bloqueada; a resposta da API é sempre a mesma, para não revelar nada.
+     */
+    public function requestAccountUnlock(?User $user): void
+    {
+        if (! $user || ! $user->isActive() || ! $this->throttle->isAccountLocked($user)) {
+            return;
+        }
+
+        $this->codes->send($user, VerificationPurpose::AccountUnlock, silent: true, attempts: $this->throttle->failedAttempts($user));
+    }
+
+    /**
+     * Desbloqueia com o código do e-mail e devolve as tentativas que causaram o
+     * bloqueio, para o dono conferir se foi ele.
+     *
+     * @return list<array{device_name: ?string, ip: string, user_agent: ?string, at: string}>
+     */
+    public function unlockAccount(?User $user, string $code, string $identifier, string $ip): array
+    {
+        if (! $user || ! $user->isActive()) {
+            throw new BusinessRuleException('Este código não é mais válido. Peça um novo.', 'code_invalid');
+        }
+
+        $this->codes->consume($user, VerificationPurpose::AccountUnlock, $code);
+
+        $attempts = $this->throttle->failedAttempts($user);
+        $this->throttle->unlockAccount($user);
+        $this->throttle->forgetFailedAttempts($user);
+        $this->throttle->clear($identifier, $ip);
+
+        if ($user->isAdmin()) {
+            $this->audit->log($user, 'auth.account_unlocked', $user, ['attempts' => count($attempts)]);
+        }
+
+        return $attempts;
     }
 
     /**

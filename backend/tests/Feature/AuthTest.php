@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\ConsentType;
+use App\Enums\VerificationPurpose;
 use App\Mail\SecurityNoticeMail;
 use App\Mail\VerificationCodeMail;
 use App\Models\AdminActivityLog;
@@ -270,7 +271,7 @@ class AuthTest extends TestCase
         }
 
         $this->api('POST', 'auth/login', ['identifier' => $admin->email, 'password' => 'senhaDeAdmin12345', 'device_name' => 'PC'])
-            ->assertStatus(429)->assertJsonPath('message', 'Acesso bloqueado por 15 minutos por excesso de tentativas.');
+            ->assertStatus(429)->assertJsonPath('code', 'account_locked');
         $this->assertTrue(AdminActivityLog::query()->where('action', 'auth.account_locked')->exists());
         $this->assertSame(5, AdminActivityLog::query()->where('action', 'auth.login_failed')->count());
     }
@@ -381,6 +382,71 @@ class AuthTest extends TestCase
         $this->api('POST', 'auth/password/reset', [
             'identifier' => 'reset@example.com', 'code' => $code, 'password' => 'outraSenha789', 'password_confirmation' => 'outraSenha789',
         ])->assertStatus(422);
+    }
+
+    public function test_redefinir_a_senha_libera_a_conta_bloqueada(): void
+    {
+        User::factory()->create(['email' => 'presa@example.com']);
+        for ($i = 0; $i < 5; $i++) {
+            $this->loginFrom("10.4.0.{$i}", 'presa@example.com', 'errada123')->assertStatus(422);
+        }
+        $this->loginFrom('10.4.0.50', 'presa@example.com', 'errada123')->assertStatus(429);
+
+        $this->api('POST', 'auth/password/forgot', ['identifier' => 'presa@example.com'])->assertOk();
+        $code = null;
+        Mail::assertQueued(VerificationCodeMail::class, function ($mail) use (&$code) {
+            $code = $mail->code;
+
+            return true;
+        });
+        $this->api('POST', 'auth/password/reset', [
+            'identifier' => 'presa@example.com', 'code' => $code, 'password' => 'novaSenha456', 'password_confirmation' => 'novaSenha456',
+        ])->assertOk();
+
+        $this->loginFrom('10.4.0.51', 'presa@example.com', 'novaSenha456')->assertOk();
+    }
+
+    public function test_desbloqueio_pelo_codigo_do_email_mostra_os_aparelhos(): void
+    {
+        User::factory()->create(['email' => 'presa@example.com']);
+        for ($i = 0; $i < 5; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => "10.5.0.{$i}"]);
+            $this->api('POST', 'auth/login', ['identifier' => 'presa@example.com', 'password' => 'errada123', 'device_name' => 'Celular do invasor'])->assertStatus(422);
+        }
+        $this->loginFrom('10.5.0.50', 'presa@example.com', UserFactory::PASSWORD)
+            ->assertStatus(429)->assertJsonPath('code', 'account_locked')->assertJsonPath('unlock_available', true);
+
+        $msg = 'Se a conta existir e estiver bloqueada, enviamos um código para o e-mail cadastrado.';
+        $this->api('POST', 'auth/unlock/request', ['identifier' => 'presa@example.com'])->assertOk()->assertJsonPath('message', $msg);
+
+        $code = null;
+        Mail::assertQueued(VerificationCodeMail::class, function (VerificationCodeMail $mail) use (&$code) {
+            $code = $mail->code;
+
+            return $mail->purpose === VerificationPurpose::AccountUnlock
+                && ($mail->attempts[0]['device_name'] ?? null) === 'Celular do invasor';
+        });
+
+        $this->api('POST', 'auth/unlock', ['identifier' => 'presa@example.com', 'code' => $code])
+            ->assertOk()
+            ->assertJsonCount(5, 'attempts')
+            ->assertJsonPath('attempts.0.device_name', 'Celular do invasor')
+            ->assertJsonPath('attempts.0.ip', '10.5.0.0');
+
+        $this->loginFrom('10.5.0.51', 'presa@example.com', UserFactory::PASSWORD)->assertOk();
+    }
+
+    public function test_pedido_de_desbloqueio_nao_revela_nada(): void
+    {
+        User::factory()->create(['email' => 'livre@example.com']);
+        $msg = 'Se a conta existir e estiver bloqueada, enviamos um código para o e-mail cadastrado.';
+
+        $this->api('POST', 'auth/unlock/request', ['identifier' => 'nao-existe@example.com'])->assertOk()->assertJsonPath('message', $msg);
+        $this->api('POST', 'auth/unlock/request', ['identifier' => 'livre@example.com'])->assertOk()->assertJsonPath('message', $msg);
+        Mail::assertNotQueued(VerificationCodeMail::class);
+
+        $this->api('POST', 'auth/unlock', ['identifier' => 'nao-existe@example.com', 'code' => '123456'])
+            ->assertStatus(422)->assertJsonPath('code', 'code_invalid');
     }
 
     public function test_consentimento_de_comunicacoes_pode_ser_revogado(): void

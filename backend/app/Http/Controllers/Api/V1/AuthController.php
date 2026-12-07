@@ -10,6 +10,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Http\Requests\Auth\TwoFactorChallengeRequest;
+use App\Http\Requests\Auth\UnlockAccountRequest;
 use App\Http\Resources\MeResource;
 use App\Services\AccountService;
 use App\Services\AdminActivityLogger;
@@ -84,6 +85,28 @@ class AuthController extends Controller
         $this->codes->send($user, VerificationPurpose::EmailVerification);
 
         return response()->json(['message' => 'Enviamos um novo código para o seu e-mail.', 'retry_after' => 60]);
+    }
+
+    public function requestUnlock(ForgotPasswordRequest $request): JsonResponse
+    {
+        $this->account->requestAccountUnlock($this->auth->findByIdentifier($request->string('identifier')));
+
+        return response()->json([
+            'message' => 'Se a conta existir e estiver bloqueada, enviamos um código para o e-mail cadastrado.',
+        ]);
+    }
+
+    public function unlock(UnlockAccountRequest $request): JsonResponse
+    {
+        $identifier = (string) $request->string('identifier');
+        $attempts = $this->account->unlockAccount(
+            $this->auth->findByIdentifier($identifier), (string) $request->string('code'), $identifier, (string) $request->ip(),
+        );
+
+        return response()->json([
+            'message' => 'Conta desbloqueada. Você já pode entrar.',
+            'attempts' => $attempts,
+        ]);
     }
 
     public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
