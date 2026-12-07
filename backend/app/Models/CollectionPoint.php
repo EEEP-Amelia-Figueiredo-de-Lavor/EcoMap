@@ -27,9 +27,6 @@ class CollectionPoint extends Model
         'latitude', 'longitude', 'google_place_id',
     ];
 
-    /** A coluna espacial é gerada pelo banco e nunca é lida diretamente. */
-    protected $hidden = ['location'];
-
     protected function casts(): array
     {
         return [

@@ -1,4 +1,4 @@
-# EcoMap — Etapa 1: Modelagem do banco de dados (MySQL)
+# EcoMap — Etapa 1: Modelagem do banco de dados (MariaDB / MySQL)
 
 Status: **revisão 4 — aguardando aprovação final**. Nenhuma migration foi criada e nenhuma alteração foi feita no banco.
 
@@ -26,12 +26,12 @@ Escopo: modelagem relacional completa para os módulos do EcoMap: aplicativo Flu
 
 | Tema | Decisão | Motivo |
 |---|---|---|
-| SGBD | MySQL 8.0.16+ (InnoDB) | Necessário para índices espaciais (`SPATIAL INDEX`), `CHECK` constraints efetivas e funções `ST_*`. |
+| SGBD | MariaDB 11+ (produção) ou MySQL 8.0.16+ (InnoDB) | `CHECK` constraints efetivas e `ST_Distance_Sphere`. A produção usa o MariaDB da hospedagem. |
 | Charset | `utf8mb4` / `utf8mb4_unicode_ci` | Suporte completo a acentos. |
 | Tempo | Colunas `DATETIME` em UTC (não `TIMESTAMP`) | `TIMESTAMP` tem limite em 2038. A conversão para fuso horário fica na aplicação. |
 | Chave primária | `id BIGINT UNSIGNED AUTO_INCREMENT` | Chave interna, eficiente para joins. |
 | Identificador público | `uuid CHAR(36)` em entidades expostas pela API | Evita enumeração de registros (`/points/1`, `/points/2`…). A API nunca expõe o `id` interno. |
-| Coordenadas | `latitude DECIMAL(10,7)` e `longitude DECIMAL(10,7)` + coluna espacial `location POINT SRID 4326` com `SPATIAL INDEX` | `DECIMAL(10,7)` tem precisão de ~1 cm. A coluna `POINT` permite consultas de proximidade eficientes (`ST_Distance_Sphere`, `MBRContains`). A coluna espacial é derivada (`STORED`) das duas anteriores, para manter consistência. |
+| Coordenadas | `latitude DECIMAL(10,7)` e `longitude DECIMAL(10,7)`, com índice composto | `DECIMAL(10,7)` tem precisão de ~1 cm. Não há coluna espacial: a sintaxe com SRID do MySQL 8 não existe no MariaDB, e o volume de pontos de uma cidade não exige `SPATIAL INDEX`. |
 | Nomes de tabelas e colunas | Inglês, `snake_case`, plural | Convenção do Laravel (Eloquent). Os valores de domínio (status etc.) também em inglês. |
 | Comentários | Toda tabela e toda coluna recebe `COMMENT` em português, com a descrição da coluna "Observação" deste documento | O banco fica autoexplicativo em ferramentas como DBeaver ou phpMyAdmin. Nas migrations, via `->comment()`. |
 | Enumerações | `ENUM` para domínios pequenos e estáveis (status, tipo) | Simples e validado pelo banco. Acrescentar valores exige migration. |
@@ -230,7 +230,6 @@ Sem hierarquia (sem subcategorias).
 | postal_code | CHAR(8) | sim | CEP, só dígitos |
 | latitude | DECIMAL(10,7) | não | `CHECK (latitude BETWEEN -90 AND 90)` |
 | longitude | DECIMAL(10,7) | não | `CHECK (longitude BETWEEN -180 AND 180)` |
-| location | POINT SRID 4326 | não | Coluna gerada `STORED` a partir de `POINT(longitude, latitude)`. `SPATIAL INDEX`. |
 | google_place_id | VARCHAR(255) | sim | UQ. Opcional, só como referência para evitar duplicidade. |
 | submitted_by_user_id | BIGINT UNSIGNED | sim | FK → users.id, `ON DELETE SET NULL`. Cidadão que sugeriu o ponto. |
 | created_by_user_id | BIGINT UNSIGNED | sim | FK → users.id, `ON DELETE SET NULL`. Administrador que cadastrou o ponto diretamente. |
@@ -241,7 +240,7 @@ Sem hierarquia (sem subcategorias).
 
 Índices:
 - `UQ(uuid)`, `UQ(google_place_id)`
-- `SPATIAL IX(location)`: consultas de proximidade
+- `IX(latitude, longitude)`: consultas de proximidade
 - `IX(status, point_type)`
 - `IX(status, created_at)`: fila de aprovação
 - `IX(submitted_by_user_id)`
@@ -257,8 +256,6 @@ Regras de cadastro e avaliação:
 - Ao avaliar, o administrador pode corrigir os dados (nome, endereço, posição no mapa, categorias, horários) antes de aprovar.
 - No mapa, só pontos `active` aparecem. O cidadão vê os próprios pontos pendentes e recusados, com o motivo.
 - Limite de sugestões por usuário por dia, definido em `app_settings`, contra spam.
-
-Observação de implementação: a coluna `location` como gerada espacial deve ser validada na versão MySQL alvo antes da migration (ver seção 7).
 
 #### `collection_point_schedules` — horário de funcionamento
 
@@ -289,7 +286,7 @@ Regras:
 | created_at | DATETIME | não | |
 
 Índices: `PK(collection_point_id, waste_category_id)`, `IX(waste_category_id)`.
-Consulta típica do app: filtrar pontos por categoria usa `IX(waste_category_id)` e, em seguida, a proximidade usa o índice espacial.
+Consulta típica do app: filtrar pontos por categoria usa `IX(waste_category_id)` e, em seguida, a proximidade usa o índice de latitude e longitude.
 
 ### 3.4 Avaliação e auditoria
 
@@ -435,21 +432,19 @@ Regra de exclusão de conta (LGPD):
 
 ---
 
-## 6. Índices espaciais e consultas de proximidade
+## 6. Consultas de proximidade
 
 Estratégia para "pesquisa por localização":
 
-1. **Filtro por bounding box** (usa o índice espacial):
+1. **Filtro por bounding box** (usa o índice de latitude e longitude):
    ```sql
-   WHERE MBRContains(
-     ST_SRID(ST_GeomFromText('POLYGON((...))'), 4326),
-     location
-   )
+   WHERE latitude BETWEEN :sul AND :norte
+     AND longitude BETWEEN :oeste AND :leste
    ```
 2. **Filtro por categoria** (usa `IX(waste_category_id)` da tabela pivô) e por `status = 'active'`.
 3. **Ordenação por distância real** em metros:
    ```sql
-   ORDER BY ST_Distance_Sphere(location, POINT(:lng, :lat)) LIMIT 50
+   ORDER BY ST_Distance_Sphere(POINT(longitude, latitude), POINT(:lng, :lat)) LIMIT 50
    ```
    Atenção: `POINT` é sempre `(longitude, latitude)`.
 
@@ -457,10 +452,9 @@ A mesma consulta, sem o filtro de status e com raio de 200 m, alimenta a detecç
 
 ---
 
-## 7. Pontos a validar antes da migration (Etapa 2)
+## 7. Compatibilidade do banco
 
-- **Coluna espacial gerada:** confirmar, no MySQL alvo, que `POINT SRID 4326` aceita coluna `STORED` gerada e `SPATIAL INDEX`. Se não aceitar, a alternativa é preencher `location` pela aplicação, com trigger de sincronização.
-- **Versão do MySQL:** 8.0.16+ é necessária para `CHECK` efetivo.
+O código roda em MariaDB e em MySQL 8, e o CI testa os dois. Antes de usar um recurso específico de um deles (colunas com SRID, `axis-order`, índices espaciais), lembre que a produção usa **MariaDB**.
 
 ### 7.1 Política de retenção
 

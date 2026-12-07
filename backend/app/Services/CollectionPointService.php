@@ -371,7 +371,7 @@ class CollectionPointService
                   AND other.status = ?
                   AND other.latitude BETWEEN collection_points.latitude - ? AND collection_points.latitude + ?
                   AND other.longitude BETWEEN collection_points.longitude - ? AND collection_points.longitude + ?
-                  AND ST_Distance_Sphere(other.location, collection_points.location) <= ?) AS possible_duplicate',
+                  AND ST_Distance_Sphere(POINT(other.longitude, other.latitude), POINT(collection_points.longitude, collection_points.latitude)) <= ?) AS possible_duplicate',
             [CollectionPointStatus::Active->value, $deg, $deg, $deg, $deg, $radius],
         );
     }
