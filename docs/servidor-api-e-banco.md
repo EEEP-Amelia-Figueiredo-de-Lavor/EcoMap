@@ -75,6 +75,17 @@ O `.env` de produção é criado à mão no servidor e **nunca** vai para o repo
    * * * * * cd /caminho/EcoMap/backend && php artisan schedule:run >> /dev/null 2>&1
    ```
 
+### Em hospedagem compartilhada
+
+Sem supervisor e com `proc_open` bloqueado, o `schedule:run` não funciona. Cadastre no cron do painel, com o caminho do PHP 8.3:
+
+| Quando | Comando |
+|---|---|
+| `* * * * *` | `php /caminho/EcoMap/backend/artisan queue:work --stop-when-empty --max-time=50 --tries=3` |
+| `30 3 * * *` | `php /caminho/EcoMap/backend/artisan ecomap:apply-retention` |
+
+A pasta pública do site (`public_html`) pode ser um link para `backend/public`, com o repositório clonado fora dela.
+
 ## 6. Atualizações (deploy automático)
 
 Depois da primeira instalação, as atualizações entram sozinhas: o merge na `main` dispara o workflow **Deploy** (`scripts/deploy-backend.sh`). A configuração dele está em [fluxo-de-desenvolvimento.md, seção 8](fluxo-de-desenvolvimento.md#8-deploy). Enquanto a variável `DEPLOY_ENABLED` não for `true`, nada é publicado automaticamente.
@@ -120,4 +131,4 @@ Quem fizer a instalação ou mudar a configuração do servidor deve:
 
 | Data | URL da API | Responsável | Observação |
 |---|---|---|---|
-| — | — | — | Ainda não publicado |
+| 07/12/2026 | `https://api-ecomap.educational-labs.com/api/v1` | Jhordan Leandro | Hospedagem compartilhada, PHP 8.3 e MariaDB |
