@@ -117,7 +117,9 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     final controller = TextEditingController(
       text: ref.read(sessionProvider).user?.email,
     );
+    final password = TextEditingController();
     String? error;
+    String? passwordError;
     var saving = false;
     final changed = await showModalBottomSheet<bool>(
       context: context,
@@ -143,19 +145,38 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                 autofocus: true,
                 errorText: error,
               ),
+              const SizedBox(height: 12),
+              PillField(
+                label: 'Sua senha:',
+                controller: password,
+                password: true,
+                autofillHints: const [AutofillHints.password],
+                errorText: passwordError,
+              ),
               const SizedBox(height: 16),
               PillButton(
                 label: 'Enviar código',
                 loading: saving,
                 onPressed: () async {
+                  if (password.text.isEmpty) {
+                    setSheet(
+                      () => passwordError =
+                          'Digite sua senha para trocar o e-mail.',
+                    );
+                    return;
+                  }
                   setSheet(() {
                     saving = true;
                     error = null;
+                    passwordError = null;
                   });
                   try {
                     final result = await ref
                         .read(accountRepositoryProvider)
-                        .updateProfile({'email': controller.text.trim()});
+                        .updateProfile({
+                          'email': controller.text.trim(),
+                          'current_password': password.text,
+                        });
                     if (result.user != null) {
                       ref
                           .read(sessionProvider.notifier)
@@ -165,7 +186,10 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                   } on ApiException catch (e) {
                     setSheet(() {
                       saving = false;
-                      error = e.fieldError('email') ?? e.userMessage;
+                      passwordError = e.fieldError('current_password');
+                      error =
+                          e.fieldError('email') ??
+                          (passwordError == null ? e.userMessage : null);
                     });
                   }
                 },
@@ -176,6 +200,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       ),
     );
     controller.dispose();
+    password.dispose();
     if (changed == true && mounted) {
       showMessage(context, 'Enviamos um código para o novo e-mail.');
       _startCountdown();

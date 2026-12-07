@@ -27,22 +27,41 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   late final _email = TextEditingController(text: _user.email);
   late final _phone = TextEditingController(text: _user.phone ?? '');
   final _cpf = TextEditingController();
+  final _password = TextEditingController();
   bool _loading = false;
   Map<String, String?> _errors = {};
 
   @override
   void dispose() {
-    for (final c in [_name, _email, _phone, _cpf]) {
+    for (final c in [_name, _email, _phone, _cpf, _password]) {
       c.dispose();
     }
     super.dispose();
   }
 
+  bool get _emailChanged => _email.text.trim().toLowerCase() != _user.email;
+
+  @override
+  void initState() {
+    super.initState();
+    // Mostra ou esconde o campo de senha conforme o e-mail muda.
+    _email.addListener(() => setState(() {}));
+  }
+
   Future<void> _save() async {
     final data = <String, dynamic>{};
     if (_name.text.trim() != _user.name) data['name'] = _name.text.trim();
-    if (_email.text.trim().toLowerCase() != _user.email) {
+    if (_emailChanged) {
+      if (_password.text.isEmpty) {
+        setState(
+          () => _errors = {
+            'current_password': 'Digite sua senha atual para trocar o e-mail.',
+          },
+        );
+        return;
+      }
       data['email'] = _email.text.trim();
+      data['current_password'] = _password.text;
     }
     if (_phone.text.trim() != (_user.phone ?? '')) {
       data['phone'] = _phone.text.trim().isEmpty ? null : _phone.text.trim();
@@ -80,7 +99,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       if (!mounted) return;
       setState(() {
         _errors = {
-          for (final f in ['name', 'email', 'phone', 'cpf']) f: e.fieldError(f),
+          for (final f in ['name', 'email', 'phone', 'cpf', 'current_password'])
+            f: e.fieldError(f),
         };
       });
       if (e.fieldErrors.isEmpty) showError(context, e);
@@ -110,10 +130,20 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 4, left: 8),
           child: Text(
-            'Se trocar o e-mail, enviaremos um código para confirmar o novo endereço.',
+            'Se trocar o e-mail, enviaremos um código para confirmar o novo endereço e um aviso para o antigo.',
             style: context.mutedText,
           ),
         ),
+        if (_emailChanged) ...[
+          const SizedBox(height: 12),
+          PillField(
+            label: 'Sua senha atual (para trocar o e-mail):',
+            controller: _password,
+            password: true,
+            autofillHints: const [AutofillHints.password],
+            errorText: _errors['current_password'],
+          ),
+        ],
         const SizedBox(height: 12),
         PillField(
           label: 'Seu telefone (opcional):',

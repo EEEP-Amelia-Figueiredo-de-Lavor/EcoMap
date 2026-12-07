@@ -119,6 +119,17 @@ class ApprovalTest extends TestCase
         $this->assertSame($existing->id, CollectionPointReview::query()->latest('id')->first()->duplicate_of_collection_point_id);
     }
 
+    public function test_administrador_nao_aprova_a_propria_sugestao(): void
+    {
+        $suggestion = CollectionPoint::factory()->pending($this->admin)->accepting($this->papel)->create();
+
+        $this->api('POST', "admin/collection-points/{$suggestion->uuid}/approve")
+            ->assertStatus(403)->assertJsonPath('code', 'own_suggestion');
+        $this->assertSame(CollectionPointStatus::Pending, $suggestion->fresh()->status);
+
+        $this->loginAs($this->admin())->api('POST', "admin/collection-points/{$suggestion->uuid}/approve")->assertOk();
+    }
+
     public function test_concorrencia_sugestao_ja_avaliada(): void
     {
         $suggestion = CollectionPoint::factory()->pending()->accepting($this->papel)->create();

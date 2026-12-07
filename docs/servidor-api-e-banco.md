@@ -87,6 +87,25 @@ Faça backup diário do banco, guardado fora do servidor, com retenção de 30 d
 mysqldump --single-transaction ecomap | gzip > ecomap-$(date +%F).sql.gz
 ```
 
+### Backup automático antes de cada deploy
+
+O `scripts/deploy-backend.sh` faz um backup do banco **antes de rodar as migrations**. Se o backup falhar, o deploy para sem migrar e a aplicação fica em manutenção. Para funcionar, crie no servidor, uma vez só, o arquivo `~/.ecomap-backup.cnf` do usuário que roda o deploy:
+
+```ini
+[mysqldump]
+user=ecomap_backup
+password=SENHA_DO_USUARIO_DE_BACKUP
+host=127.0.0.1
+```
+
+```bash
+chmod 600 ~/.ecomap-backup.cnf
+```
+
+O usuário do MySQL precisa só de leitura: `GRANT SELECT, SHOW VIEW, TRIGGER, LOCK TABLES, EVENT ON ecomap.* TO 'ecomap_backup'@'localhost';`.
+
+Os arquivos ficam em `~/ecomap-backups/` (`ecomap-<data>-<commit>.sql.gz`), e só os 10 mais recentes são mantidos. Variáveis opcionais: `ECOMAP_BACKUP_DIR`, `ECOMAP_BACKUP_CNF` e `ECOMAP_BACKUP_KEEP`. Esse backup **não substitui** o backup diário fora do servidor.
+
 ## 8. Testes não usam o banco de produção
 
 O `phpunit.xml` aponta os testes para o banco `ecomap_test`, porque eles **apagam** o banco a cada execução. Nunca rode `php artisan test` no servidor de produção.
