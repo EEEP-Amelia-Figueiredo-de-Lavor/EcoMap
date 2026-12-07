@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Enums\CollectionPointStatus;
+use App\Mail\SecurityNoticeMail;
 use App\Models\CollectionPoint;
 use App\Models\User;
 use App\Models\WasteCategory;
 use App\Services\Auth\TwoFactorService;
 use App\Support\Cpf;
 use Database\Factories\UserFactory;
+use Illuminate\Support\Facades\Mail;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
@@ -29,8 +31,38 @@ class AccountTest extends TestCase
     public function test_editar_dados_e_trocar_email_exige_nova_verificacao(): void
     {
         $user = User::factory()->create();
-        $this->loginAs($user)->api('PATCH', 'me', ['name' => 'Novo Nome', 'email' => 'novo@example.com'])
+        $this->loginAs($user)->api('PATCH', 'me', ['name' => 'Novo Nome', 'email' => 'novo@example.com', 'current_password' => UserFactory::PASSWORD])
             ->assertOk()->assertJsonPath('user.name', 'Novo Nome')->assertJsonPath('user.email_verified', false);
+    }
+
+    public function test_trocar_email_exige_a_senha_atual(): void
+    {
+        $user = User::factory()->create(['email' => 'antigo@example.com']);
+
+        $this->loginAs($user)->api('PATCH', 'me', ['email' => 'invasor@example.com'])
+            ->assertStatus(422)->assertJsonValidationErrors('current_password');
+        $this->api('PATCH', 'me', ['email' => 'invasor@example.com', 'current_password' => 'senhaErrada123'])
+            ->assertStatus(422)->assertJsonValidationErrors('current_password');
+
+        $this->assertSame('antigo@example.com', $user->fresh()->email);
+    }
+
+    public function test_editar_outros_dados_nao_pede_senha(): void
+    {
+        $user = User::factory()->create(['email' => 'mesmo@example.com']);
+        $this->loginAs($user)->api('PATCH', 'me', ['name' => 'Outro Nome', 'email' => 'MESMO@example.com'])
+            ->assertOk()->assertJsonPath('user.email_verified', true);
+    }
+
+    public function test_trocar_email_avisa_o_endereco_antigo(): void
+    {
+        Mail::fake();
+        $user = User::factory()->create(['email' => 'antigo@example.com']);
+
+        $this->loginAs($user)->api('PATCH', 'me', ['email' => 'novo@example.com', 'current_password' => UserFactory::PASSWORD])->assertOk();
+
+        Mail::assertQueued(SecurityNoticeMail::class, fn (SecurityNoticeMail $mail) => $mail->hasTo('antigo@example.com')
+            && str_contains(implode(' ', $mail->paragraphs), 'no**@example.com'));
     }
 
     public function test_campos_protegidos_nao_vem_da_requisicao(): void

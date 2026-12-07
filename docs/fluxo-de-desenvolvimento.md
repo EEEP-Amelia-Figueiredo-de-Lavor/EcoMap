@@ -218,6 +218,12 @@ Se um deploy falhar, a aplicação **fica em modo de manutenção** e o job apar
 
 Atenção: nenhuma das duas desfaz migrations já executadas. Se o problema estiver numa migration, a correção é uma nova migration.
 
+Antes de migrar, o deploy salva um backup do banco em `~/ecomap-backups/` no servidor (configuração em [servidor-api-e-banco.md, seção 7](servidor-api-e-banco.md#7-backup)). Se uma migration estragar dados, restaure o backup daquele deploy com a aplicação em manutenção:
+
+```bash
+gunzip -c ~/ecomap-backups/ecomap-<data>-<commit>.sql.gz | mysql ecomap
+```
+
 ---
 
 ## 9. Correção urgente (hotfix)

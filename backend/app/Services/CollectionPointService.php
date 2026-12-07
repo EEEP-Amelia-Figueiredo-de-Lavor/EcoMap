@@ -96,16 +96,21 @@ class CollectionPointService
         }
 
         $limit = $this->settings->int('points.max_suggestions_per_day');
-        $today = CollectionPoint::withTrashed()
-            ->where('submitted_by_user_id', $user->id)
-            ->where('created_at', '>=', now()->subDay())
-            ->count();
 
-        if ($today >= $limit) {
-            throw new BusinessRuleException('Você já enviou o máximo de sugestões por hoje. Tente amanhã.', 'daily_suggestion_limit', 429);
-        }
+        return DB::transaction(function () use ($user, $data, $limit) {
+            // Trava a linha do usuário: envios simultâneos esperam a vez e
+            // contam as sugestões já gravadas, sem estourar o limite.
+            User::query()->whereKey($user->id)->lockForUpdate()->first();
 
-        return DB::transaction(function () use ($user, $data) {
+            $today = CollectionPoint::withTrashed()
+                ->where('submitted_by_user_id', $user->id)
+                ->where('created_at', '>=', now()->subDay())
+                ->count();
+
+            if ($today >= $limit) {
+                throw new BusinessRuleException('Você já enviou o máximo de sugestões por hoje. Tente amanhã.', 'daily_suggestion_limit', 429);
+            }
+
             $point = new CollectionPoint($this->onlyData($data));
             $point->status = CollectionPointStatus::Pending;
             $point->submitted_by_user_id = $user->id;
@@ -189,6 +194,9 @@ class CollectionPointService
     {
         return DB::transaction(function () use ($admin, $point, $corrections) {
             $locked = $this->lockPending($point);
+            if ($locked->submitted_by_user_id === $admin->id) {
+                throw new BusinessRuleException('Você não pode aprovar a própria sugestão. Peça para outro administrador avaliar.', 'own_suggestion', 403);
+            }
             $before = $this->snapshot($locked->load(['wasteCategories', 'schedules']));
 
             $locked->fill($this->onlyData($corrections));

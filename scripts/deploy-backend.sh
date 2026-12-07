@@ -28,6 +28,40 @@ php artisan down --retry=60 || true   # pode falhar no primeiro deploy
 echo "==> Dependências"
 composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
+echo "==> Backup do banco antes das migrations"
+# Credenciais do MySQL ficam num arquivo do servidor (nunca no repositório):
+#   [mysqldump]
+#   user=...
+#   password=...
+#   host=127.0.0.1
+# Caminho padrão: ~/.ecomap-backup.cnf (chmod 600). Pode mudar com ECOMAP_BACKUP_CNF.
+BACKUP_DIR="${ECOMAP_BACKUP_DIR:-$HOME/ecomap-backups}"
+BACKUP_CNF="${ECOMAP_BACKUP_CNF:-$HOME/.ecomap-backup.cnf}"
+BACKUP_KEEP="${ECOMAP_BACKUP_KEEP:-10}"
+DB_NAME="$(grep -E '^DB_DATABASE=' .env | tail -n 1 | cut -d= -f2- | tr -d "\"' \r")"
+
+if [ -z "$DB_NAME" ]; then
+  echo "DB_DATABASE não encontrado em backend/.env; deploy interrompido sem migrar." >&2
+  exit 1
+fi
+if [ ! -r "$BACKUP_CNF" ]; then
+  echo "Arquivo de credenciais do backup não encontrado: $BACKUP_CNF; deploy interrompido sem migrar." >&2
+  exit 1
+fi
+
+umask 077
+mkdir -p "$BACKUP_DIR"
+BACKUP_FILE="$BACKUP_DIR/ecomap-$(date +%Y%m%d-%H%M%S)-${SHA:0:7}.sql.gz"
+# Grava em .part e só renomeia se o dump terminou bem: um backup pela metade
+# nunca entra na rotação nem passa por backup válido.
+mysqldump --defaults-extra-file="$BACKUP_CNF" --single-transaction --routines --triggers "$DB_NAME" | gzip > "$BACKUP_FILE.part"
+gzip -t "$BACKUP_FILE.part"
+mv "$BACKUP_FILE.part" "$BACKUP_FILE"
+echo "    salvo em $BACKUP_FILE"
+
+# Mantém só os backups de deploy mais recentes.
+ls -1t "$BACKUP_DIR"/ecomap-*.sql.gz 2>/dev/null | tail -n +"$((BACKUP_KEEP + 1))" | xargs -r rm --
+
 echo "==> Migrations"
 php artisan migrate --force
 
