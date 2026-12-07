@@ -11,8 +11,10 @@ use App\Models\VerificationCode;
 use App\Services\Auth\TwoFactorService;
 use App\Support\Cpf;
 use Database\Factories\UserFactory;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
@@ -161,13 +163,14 @@ class AuthTest extends TestCase
 
     public function test_x_forwarded_for_so_vale_vindo_de_proxy_confiavel(): void
     {
+        Route::get('/_teste/ip', fn (Request $request) => response()->json(['ip' => $request->ip()]));
+
+        config(['ecomap.trusted_proxies' => null]);
+        $this->withHeader('X-Forwarded-For', '10.9.0.1')->getJson('/_teste/ip')->assertJsonPath('ip', '127.0.0.1');
+
+        // Atrás de um proxy confiável, o IP real do cliente vem do cabeçalho.
         config(['ecomap.trusted_proxies' => '127.0.0.1']);
-        User::factory()->create(['email' => 'alvo@example.com']);
-        // Atrás de um proxy confiável, cada cliente real tem o próprio limite.
-        for ($i = 0; $i < 7; $i++) {
-            $this->withHeader('X-Forwarded-For', "10.9.{$i}.1");
-            $this->api('POST', 'auth/login', ['identifier' => 'alvo@example.com', 'password' => 'errada123', 'device_name' => 'x'])->assertStatus(422);
-        }
+        $this->withHeader('X-Forwarded-For', '10.9.0.1')->getJson('/_teste/ip')->assertJsonPath('ip', '10.9.0.1');
     }
 
     public function test_resposta_nao_revela_a_versao_do_php(): void
