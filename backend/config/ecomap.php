@@ -41,7 +41,7 @@ return [
     'auth' => [
         // Desafio do login em duas etapas (uso único).
         'challenge_ttl_minutes' => 5,
-        // Bloqueio da conta (administradores e contas com 2FA) após tentativas erradas.
+        // Bloqueio de qualquer conta após tentativas erradas (senha ou código), em qualquer IP.
         'lockout_attempts' => 5,
         'lockout_minutes' => 15,
         // Limite de login por identificador + IP, com bloqueio progressivo.

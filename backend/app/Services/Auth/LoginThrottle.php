@@ -10,7 +10,9 @@ use Illuminate\Support\Facades\RateLimiter;
 /**
  * Limites de tentativas de login:
  * - 5 por minuto por identificador + IP, com bloqueio progressivo (1, 2, 4 … até 60 min);
- * - conta de administrador bloqueada por 15 minutos após 5 erros (senha ou código).
+ * - qualquer conta bloqueada por 15 minutos após 5 erros (senha ou código), seja qual
+ *   for o IP. Identificadores sem conta também "travam", para a resposta não revelar
+ *   quais e-mails/CPFs estão cadastrados.
  */
 class LoginThrottle
 {
@@ -50,30 +52,34 @@ class LoginThrottle
         Cache::forget("{$key}:blocked_until");
     }
 
-    public function isAccountLocked(User $user): bool
+    public function isAccountLocked(User|string $subject): bool
     {
-        $until = Cache::get("account-locked:{$user->id}");
+        $until = Cache::get('account-locked:'.$this->subjectKey($subject));
 
         return $until && $until > now()->timestamp;
     }
 
-    public function ensureAccountNotLocked(User $user): void
+    public function ensureAccountNotLocked(User|string $subject): void
     {
-        if ($this->isAccountLocked($user)) {
+        if ($this->isAccountLocked($subject)) {
             throw new BusinessRuleException('Acesso bloqueado por 15 minutos por excesso de tentativas.', 'account_locked', 429);
         }
     }
 
-    /** Registra um erro na conta. Devolve true quando a conta acabou de ser bloqueada. */
-    public function recordAccountFailure(User $user): bool
+    /**
+     * Registra um erro na conta (ou no identificador, quando não há conta).
+     * Devolve true quando a conta acabou de ser bloqueada.
+     */
+    public function recordAccountFailure(User|string $subject): bool
     {
-        $key = "account-failures:{$user->id}";
+        $subjectKey = $this->subjectKey($subject);
+        $key = "account-failures:{$subjectKey}";
         $minutes = config('ecomap.auth.lockout_minutes');
         $failures = (int) Cache::get($key, 0) + 1;
         Cache::put($key, $failures, now()->addMinutes($minutes));
 
         if ($failures >= config('ecomap.auth.lockout_attempts')) {
-            Cache::put("account-locked:{$user->id}", now()->addMinutes($minutes)->timestamp, now()->addMinutes($minutes));
+            Cache::put("account-locked:{$subjectKey}", now()->addMinutes($minutes)->timestamp, now()->addMinutes($minutes));
             Cache::forget($key);
 
             return true;
@@ -84,7 +90,15 @@ class LoginThrottle
 
     public function clearAccountFailures(User $user): void
     {
-        Cache::forget("account-failures:{$user->id}");
+        Cache::forget('account-failures:'.$this->subjectKey($user));
+    }
+
+    /** Conta pelo id; identificador sem conta pelo hash do texto normalizado. */
+    private function subjectKey(User|string $subject): string
+    {
+        return $subject instanceof User
+            ? (string) $subject->id
+            : 'id:'.sha1(mb_strtolower(trim($subject)));
     }
 
     private function key(string $identifier, string $ip): string

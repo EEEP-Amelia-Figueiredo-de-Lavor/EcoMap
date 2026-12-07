@@ -86,6 +86,54 @@ class AuthTest extends TestCase
         $b->assertStatus(422)->assertJsonPath('message', 'E-mail/CPF ou senha incorretos.');
     }
 
+    /** Login a partir de um IP específico (para escapar do limite por identificador + IP). */
+    private function loginFrom(string $ip, string $identifier, string $password)
+    {
+        $this->withServerVariables(['REMOTE_ADDR' => $ip]);
+
+        return $this->api('POST', 'auth/login', ['identifier' => $identifier, 'password' => $password, 'device_name' => 'x']);
+    }
+
+    public function test_conta_de_cidadao_bloqueia_apos_5_erros_mesmo_trocando_de_ip(): void
+    {
+        User::factory()->create(['email' => 'cidadao@example.com']);
+        for ($i = 0; $i < 5; $i++) {
+            $this->loginFrom("10.1.0.{$i}", 'cidadao@example.com', 'errada123')->assertStatus(422);
+        }
+
+        $this->loginFrom('10.1.0.50', 'cidadao@example.com', UserFactory::PASSWORD)
+            ->assertStatus(429)->assertJsonPath('code', 'account_locked');
+
+        $this->travel(16)->minutes();
+        $this->loginFrom('10.1.0.51', 'cidadao@example.com', UserFactory::PASSWORD)->assertOk();
+    }
+
+    public function test_bloqueio_nao_revela_se_a_conta_existe(): void
+    {
+        User::factory()->create(['email' => 'existe@example.com']);
+        foreach (['existe@example.com', 'nao-existe@example.com'] as $identifier) {
+            for ($i = 0; $i < 5; $i++) {
+                $this->loginFrom("10.2.0.{$i}", $identifier, 'errada123')->assertStatus(422);
+            }
+            $this->loginFrom('10.2.0.50', $identifier, 'errada123')
+                ->assertStatus(429)->assertJsonPath('code', 'account_locked');
+        }
+    }
+
+    public function test_login_certo_zera_os_erros_da_conta(): void
+    {
+        User::factory()->create(['email' => 'cidadao@example.com']);
+        for ($i = 0; $i < 4; $i++) {
+            $this->loginFrom("10.3.0.{$i}", 'cidadao@example.com', 'errada123')->assertStatus(422);
+        }
+        $this->loginFrom('10.3.0.10', 'cidadao@example.com', UserFactory::PASSWORD)->assertOk();
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->loginFrom("10.3.1.{$i}", 'cidadao@example.com', 'errada123')->assertStatus(422);
+        }
+        $this->loginFrom('10.3.1.10', 'cidadao@example.com', UserFactory::PASSWORD)->assertOk();
+    }
+
     public function test_limite_de_tentativas_de_login(): void
     {
         User::factory()->create(['email' => 'alvo@example.com']);
