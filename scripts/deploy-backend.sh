@@ -7,6 +7,15 @@
 
 set -euo pipefail
 
+# Em hospedagem compartilhada o "php" do SSH pode ser de outra versão:
+# ECOMAP_PHP aponta o binário certo (ex.: /opt/alt/php83/usr/bin/php).
+PHP="${ECOMAP_PHP:-php}"
+if [ -n "${ECOMAP_PHP:-}" ]; then
+  COMPOSER=("$PHP" "$(command -v composer2 || command -v composer)")
+else
+  COMPOSER=(composer)
+fi
+
 APP_DIR="${1:?informe o diretório do repositório}"
 SHA="${2:?informe o commit}"
 
@@ -23,10 +32,13 @@ git checkout --quiet --force "$SHA"
 cd backend
 
 echo "==> Modo de manutenção"
-php artisan down --retry=60 || true   # pode falhar no primeiro deploy
+"$PHP" artisan down --retry=60 || true   # pode falhar no primeiro deploy
 
 echo "==> Dependências"
-composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+# --no-scripts: os scripts do Composer precisam de proc_open, bloqueado em
+# várias hospedagens. O package:discover é rodado logo em seguida.
+"${COMPOSER[@]}" install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts
+"$PHP" artisan package:discover
 
 echo "==> Backup do banco antes das migrations"
 # Credenciais do banco ficam num arquivo do servidor (nunca no repositório):
@@ -69,15 +81,15 @@ echo "    salvo em $BACKUP_FILE"
 ls -1t "$BACKUP_DIR"/ecomap-*.sql.gz 2>/dev/null | tail -n +"$((BACKUP_KEEP + 1))" | xargs -r rm --
 
 echo "==> Migrations"
-php artisan migrate --force
+"$PHP" artisan migrate --force
 
 echo "==> Caches"
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
+"$PHP" artisan config:cache
+"$PHP" artisan route:cache
+"$PHP" artisan view:cache
 
 echo "==> Reiniciando filas"
-php artisan queue:restart
+"$PHP" artisan queue:restart
 
-php artisan up
+"$PHP" artisan up
 echo "==> Deploy de $SHA concluído"
