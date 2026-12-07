@@ -8,6 +8,7 @@ use App\Enums\LegalDocument;
 use App\Enums\RejectionReason;
 use App\Enums\VerificationPurpose;
 use App\Exceptions\BusinessRuleException;
+use App\Mail\SecurityNoticeMail;
 use App\Models\CollectionPoint;
 use App\Models\User;
 use App\Models\UserConsent;
@@ -16,7 +17,9 @@ use App\Services\Auth\TokenService;
 use App\Support\Cpf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class AccountService
@@ -31,13 +34,22 @@ class AccountService
     ) {}
 
     /**
-     * Edição dos próprios dados. Trocar o e-mail exige nova verificação.
+     * Edição dos próprios dados. Trocar o e-mail exige a senha atual, avisa o
+     * endereço antigo e pede nova verificação do novo.
      *
-     * @param  array{name?: string, email?: string, phone?: ?string, cpf?: ?string}  $data
+     * @param  array{name?: string, email?: string, phone?: ?string, cpf?: ?string, current_password?: string}  $data
      */
     public function updateProfile(User $user, array $data): User
     {
+        $currentPassword = $data['current_password'] ?? null;
+        unset($data['current_password']);
+
         $emailChanged = isset($data['email']) && mb_strtolower(trim($data['email'])) !== $user->email;
+        $oldEmail = $user->email;
+
+        if ($emailChanged && ($currentPassword === null || ! Hash::check($currentPassword, $user->password))) {
+            throw ValidationException::withMessages(['current_password' => 'Senha incorreta.']);
+        }
 
         if (isset($data['name'])) {
             $user->name = trim($data['name']);
@@ -59,12 +71,32 @@ class AccountService
 
         if ($emailChanged) {
             $this->codes->send($user, VerificationPurpose::EmailVerification, silent: true);
+            $this->notifyEmailChanged($user, $oldEmail);
         }
         if ($user->isAdmin()) {
             $this->audit->log($user, 'account.profile_updated', $user, ['fields' => array_keys($data)]);
         }
 
         return $user;
+    }
+
+    /** Aviso para o endereço antigo: se a troca não foi da pessoa, ela fica sabendo. */
+    private function notifyEmailChanged(User $user, string $oldEmail): void
+    {
+        $when = now()->setTimezone(config('ecomap.display_timezone'))->format('d/m/Y \à\s H:i');
+        $masked = $this->maskEmail($user->email);
+
+        Mail::to($oldEmail)->queue(new SecurityNoticeMail('O e-mail da sua conta do EcoMap foi alterado', $user->name, [
+            "Em {$when} (horário de Brasília), o e-mail da sua conta do EcoMap foi trocado deste endereço para {$masked}.",
+            'A troca só é aceita com a senha da conta. Se foi você, não precisa fazer nada: este endereço deixa de receber os avisos da conta.',
+        ], 'Não reconhece esta troca? Responda este e-mail ou procure o suporte da EcoTech o quanto antes para recuperar a sua conta.'));
+    }
+
+    private function maskEmail(string $email): string
+    {
+        [$local, $domain] = array_pad(explode('@', $email, 2), 2, '');
+
+        return mb_substr($local, 0, 2).str_repeat('*', max(mb_strlen($local) - 2, 1)).'@'.$domain;
     }
 
     public function verifyEmail(User $user, string $code): void
