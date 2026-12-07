@@ -36,6 +36,12 @@ android {
         manifestPlaceholders["MAPS_API_KEY"] = secret("MAPS_API_KEY") ?: ""
     }
 
+    // O lintVital do release quebra dentro do próprio lint (image_picker_android).
+    // A análise do código continua no CI, com "flutter analyze".
+    lint {
+        checkReleaseBuilds = false
+    }
+
     signingConfigs {
         create("release") {
             val storePath = secret("ECOMAP_KEYSTORE_PATH")
