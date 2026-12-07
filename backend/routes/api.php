@@ -17,8 +17,8 @@ use Illuminate\Support\Facades\Route;
 | API REST do EcoMap — prefixo /api/v1
 |--------------------------------------------------------------------------
 | Negar por padrão: só são públicas as rotas de categorias, pontos ativos,
-| conteúdos publicados, textos legais, cadastro, login, verificação e
-| redefinição de senha. Todo o resto exige token e, na área administrativa,
+| conteúdos publicados, textos legais, cadastro, login, verificação,
+| redefinição de senha e desbloqueio da conta. Todo o resto exige token e, na área administrativa,
 | perfil + 2FA + permissão.
 */
 
@@ -31,6 +31,8 @@ Route::middleware('throttle:api')->group(function () {
         Route::post('two-factor-challenge', [AuthController::class, 'twoFactorChallenge'])->middleware('throttle:auth');
         Route::post('password/forgot', [AuthController::class, 'forgotPassword'])->middleware('throttle:codes');
         Route::post('password/reset', [AuthController::class, 'resetPassword'])->middleware('throttle:auth');
+        Route::post('unlock/request', [AuthController::class, 'requestUnlock'])->middleware('throttle:codes');
+        Route::post('unlock', [AuthController::class, 'unlock'])->middleware('throttle:auth');
     });
 
     Route::get('waste-categories', [CatalogController::class, 'wasteCategories']);

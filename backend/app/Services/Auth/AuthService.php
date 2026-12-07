@@ -114,6 +114,7 @@ class AuthService
         if (! $user || ! Hash::check($password, $user->password)) {
             $this->throttle->hit($identifier, $ip);
             if ($user) {
+                $this->throttle->recordFailedAttempt($user, $deviceName, $ip, $userAgent);
                 $this->registerFailure($user, 'auth.login_failed', ['step' => 'password']);
             } else {
                 $this->throttle->recordAccountFailure($identifier);
@@ -178,11 +179,12 @@ class AuthService
 
         if (! $valid) {
             $payload['attempts']++;
+            $this->throttle->recordFailedAttempt($user, $payload['device_name'] ?? null, $ip, $userAgent);
             $locked = $this->registerFailure($user, 'auth.two_factor_failed', ['step' => $recoveryCode ? 'recovery_code' : 'totp']);
 
             if ($locked || $payload['attempts'] >= config('ecomap.auth.lockout_attempts')) {
                 Cache::forget($key);
-                throw new BusinessRuleException('Acesso bloqueado por 15 minutos por excesso de tentativas.', 'account_locked', 429);
+                LoginThrottle::throwLocked();
             }
 
             Cache::put($key, $payload, now()->addMinutes(config('ecomap.auth.challenge_ttl_minutes')));
@@ -252,11 +254,10 @@ class AuthService
         }
 
         $when = now()->setTimezone(config('ecomap.display_timezone'))->format('d/m/Y \à\s H:i');
-        Mail::to($user->email)->queue(new SecurityNoticeMail('Novo acesso à sua conta de administrador do EcoMap', [
-            "Olá, {$user->name}!",
+        Mail::to($user->email)->queue(new SecurityNoticeMail('Novo acesso à sua conta de administrador do EcoMap', $user->name, [
             "Sua conta de administrador foi acessada em {$when} (horário de Brasília) a partir do aparelho \"{$deviceName}\".",
-            'Se foi você, não precisa fazer nada. Se não reconhece este acesso, troque sua senha e desconecte os aparelhos em Perfil > Segurança.',
-        ]));
+            'Avisamos sempre que um aparelho novo entra em uma conta com acesso à área administrativa. Se foi você, não precisa fazer nada.',
+        ], 'Não reconhece este acesso? Troque sua senha agora e desconecte os aparelhos em Perfil > Segurança.'));
     }
 
     private function challengeKey(string $challenge): string

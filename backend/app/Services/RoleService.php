@@ -71,12 +71,10 @@ class RoleService
 
         $this->audit->log($actor, 'user.role_granted', $target, ['role' => ['old' => $previous, 'new' => $role->name]]);
 
-        Mail::to($target->email)->queue(new SecurityNoticeMail('Você recebeu um perfil administrativo no EcoMap', [
-            "Olá, {$target->name}!",
+        Mail::to($target->email)->queue(new SecurityNoticeMail('Você recebeu um perfil administrativo no EcoMap', $target->name, [
             "Você recebeu o perfil \"{$role->name}\" na área administrativa do EcoMap.",
-            'No próximo acesso, o app vai pedir uma nova senha (12 caracteres ou mais) e a configuração da verificação em duas etapas.',
-            'Se você não esperava esta mudança, fale com a equipe do EcoMap.',
-        ]));
+            'No próximo acesso, o app vai pedir uma nova senha (12 caracteres ou mais) e a configuração da verificação em duas etapas, para proteger os dados que você vai administrar.',
+        ], 'Não esperava esta mudança? Fale com a equipe EcoTech antes de entrar no app.'));
     }
 
     public function revoke(User $actor, User $target): void
