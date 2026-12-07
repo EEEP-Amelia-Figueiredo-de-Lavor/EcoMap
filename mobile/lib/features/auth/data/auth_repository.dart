@@ -22,6 +22,30 @@ class LoginResult {
   final AppUser? user;
 }
 
+/// Tentativa de login com senha errada (aparelho, IP e hora).
+class FailedAttempt {
+  const FailedAttempt({required this.device, required this.ip, this.at});
+
+  factory FailedAttempt.fromJson(Map<String, dynamic> json) => FailedAttempt(
+    device: (json['device_name'] as String?)?.trim().isNotEmpty == true
+        ? json['device_name'] as String
+        : 'Aparelho sem nome',
+    ip: json['ip'] as String? ?? '—',
+    at: DateTime.tryParse(json['at'] as String? ?? '')?.toLocal(),
+  );
+
+  final String device;
+  final String ip;
+  final DateTime? at;
+}
+
+class UnlockResult {
+  const UnlockResult({required this.message, required this.attempts});
+
+  final String message;
+  final List<FailedAttempt> attempts;
+}
+
 class AuthRepository {
   AuthRepository(this._api, this._deviceName);
 
@@ -116,6 +140,30 @@ class AuthRepository {
           ))['message']
           as String? ??
       '';
+
+  /// Pede o código de desbloqueio (a resposta é sempre a mesma).
+  Future<String> requestUnlock(String identifier) async =>
+      (await _api.post(
+            'auth/unlock/request',
+            data: {'identifier': identifier.trim()},
+          ))['message']
+          as String? ??
+      '';
+
+  /// Desbloqueia a conta e devolve as tentativas que causaram o bloqueio.
+  Future<UnlockResult> unlock(String identifier, String code) async {
+    final json = await _api.post(
+      'auth/unlock',
+      data: {'identifier': identifier.trim(), 'code': code},
+    );
+    return UnlockResult(
+      message: json['message'] as String? ?? 'Conta desbloqueada.',
+      attempts: [
+        for (final a in (json['attempts'] as List? ?? const []))
+          if (a is Map) FailedAttempt.fromJson(Map<String, dynamic>.from(a)),
+      ],
+    );
+  }
 
   Future<String> resetPassword({
     required String identifier,

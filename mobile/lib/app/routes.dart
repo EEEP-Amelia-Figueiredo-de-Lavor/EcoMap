@@ -7,6 +7,7 @@ class Routes {
   static const register = '/register';
   static const verifyEmail = '/verify-email';
   static const forgotPassword = '/forgot-password';
+  static const unlockAccount = '/unlock-account';
   static const twoFactor = '/two-factor';
   static const legal = '/legal'; // /legal/:document
   static const forcePassword = '/force-password';
@@ -42,6 +43,7 @@ class Routes {
       path == login ||
       path == register ||
       path == forgotPassword ||
+      path == unlockAccount ||
       path == twoFactor ||
       path.startsWith('$legal/');
 

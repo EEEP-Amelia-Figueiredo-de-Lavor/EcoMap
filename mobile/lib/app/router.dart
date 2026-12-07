@@ -9,6 +9,7 @@ import '../core/widgets/states.dart';
 import '../features/admin/presentation/admin_routes.dart';
 import '../features/auth/presentation/force_password_screen.dart';
 import '../features/auth/presentation/forgot_password_screen.dart';
+import '../features/auth/presentation/unlock_account_screen.dart';
 import '../features/auth/presentation/legal_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
@@ -96,6 +97,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.verifyEmail,
         builder: (_, _) => const VerifyEmailScreen(),
+      ),
+      GoRoute(
+        path: Routes.unlockAccount,
+        builder: (_, state) =>
+            UnlockAccountScreen(identifier: state.extra as String?),
       ),
       GoRoute(
         path: Routes.forgotPassword,
