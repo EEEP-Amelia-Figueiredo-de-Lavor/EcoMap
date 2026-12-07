@@ -180,7 +180,7 @@ Depois do merge, o CI roda na `main`. Se passar, o workflow **Deploy** publica o
 
 1. Coloca o Laravel em modo de manutenção.
 2. Atualiza o código para o commit do merge.
-3. `composer install --no-dev`, `migrate --force`, caches, reinício das filas.
+3. `composer install --no-dev`, backup do banco, `migrate --force`, caches, reinício das filas.
 4. Tira do modo de manutenção.
 
 Acompanhe em **Actions → Deploy**. Só um deploy roda por vez. Commits que não alteram `backend/` não disparam deploy.
@@ -199,15 +199,17 @@ Em **Settings → Secrets and variables → Actions**:
 | Variable | `DEPLOY_HOST` | Endereço do servidor |
 | Variable | `DEPLOY_USER` | Usuário SSH de deploy (sem privilégio de root) |
 | Variable | `DEPLOY_PATH` | Diretório do clone do repositório no servidor |
+| Variable | `DEPLOY_PORT` | Porta SSH. Opcional; o padrão é `22`. |
+| Variable | `DEPLOY_PHP` | Caminho do PHP 8.3 no servidor, se o `php` do SSH for de outra versão. Opcional. |
 | Secret | `DEPLOY_SSH_KEY` | Chave SSH privada exclusiva para deploy |
-| Secret | `DEPLOY_KNOWN_HOSTS` | Saída de `ssh-keyscan <servidor>`, conferida manualmente |
+| Secret | `DEPLOY_KNOWN_HOSTS` | Saída de `ssh-keyscan -p <porta> <servidor>`, conferida manualmente |
 
 No servidor:
 - O repositório deve estar clonado em `DEPLOY_PATH`, com acesso de leitura ao GitHub (deploy key somente leitura).
 - `backend/.env` de produção criado manualmente. **Nunca** vai para o repositório.
 - PHP 8.3, Composer e MariaDB (ou MySQL 8) instalados.
 
-Opcional: em **Settings → Environments → production**, adicione *Required reviewers* para exigir aprovação manual antes de cada deploy.
+Os secrets do deploy ficam no environment **production** (**Settings → Environments**), restrito à branch `main` e com *Required reviewers*. Assim, quem tem apenas permissão de escrita não consegue usar a chave sem aprovação.
 
 ### Rollback
 
