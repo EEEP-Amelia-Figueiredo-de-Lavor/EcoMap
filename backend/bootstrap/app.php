@@ -25,6 +25,11 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
+// Erros não guardam os valores dos parâmetros na pilha de chamadas: senhas,
+// códigos e CPFs passados para funções nunca vão parar no log. Vale mesmo se
+// o php.ini do servidor estiver com o valor de desenvolvimento.
+ini_set('zend.exception_ignore_args', '1');
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
