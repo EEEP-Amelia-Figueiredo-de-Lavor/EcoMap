@@ -107,14 +107,16 @@ class AuthService
 
         $user = $this->findByIdentifier($identifier);
 
-        if ($user && $user->isAdmin()) {
-            $this->throttle->ensureAccountNotLocked($user);
-        }
+        // Bloqueio por conta (vale para qualquer IP). Sem conta, pelo identificador,
+        // para a resposta ser igual e não revelar quem está cadastrado.
+        $this->throttle->ensureAccountNotLocked($user ?? $identifier);
 
         if (! $user || ! Hash::check($password, $user->password)) {
             $this->throttle->hit($identifier, $ip);
-            if ($user?->isAdmin()) {
-                $this->registerAdminFailure($user, 'auth.login_failed', ['step' => 'password']);
+            if ($user) {
+                $this->registerFailure($user, 'auth.login_failed', ['step' => 'password']);
+            } else {
+                $this->throttle->recordAccountFailure($identifier);
             }
             // Atenua ataques de tempo quando o usuário não existe.
             if (! $user) {
@@ -168,9 +170,7 @@ class AuthService
             throw new BusinessRuleException('O tempo para digitar o código acabou. Entre de novo.', 'challenge_expired', 422);
         }
 
-        if ($user->isAdmin()) {
-            $this->throttle->ensureAccountNotLocked($user);
-        }
+        $this->throttle->ensureAccountNotLocked($user);
 
         $valid = $recoveryCode
             ? $this->twoFactor->useRecoveryCode($user, $recoveryCode)
@@ -178,7 +178,7 @@ class AuthService
 
         if (! $valid) {
             $payload['attempts']++;
-            $locked = $user->isAdmin() && $this->registerAdminFailure($user, 'auth.two_factor_failed', ['step' => $recoveryCode ? 'recovery_code' : 'totp']);
+            $locked = $this->registerFailure($user, 'auth.two_factor_failed', ['step' => $recoveryCode ? 'recovery_code' : 'totp']);
 
             if ($locked || $payload['attempts'] >= config('ecomap.auth.lockout_attempts')) {
                 Cache::forget($key);
@@ -201,8 +201,9 @@ class AuthService
     /** @return array{token: string, user: User, two_factor_required: bool} */
     private function completeLogin(User $user, string $deviceName, string $ip, ?string $userAgent): array
     {
+        $this->throttle->clearAccountFailures($user);
+
         if ($user->isAdmin()) {
-            $this->throttle->clearAccountFailures($user);
             $this->alertIfNewDevice($user, $deviceName, $ip);
             $this->audit->log($user, 'auth.login_succeeded', $user, ['device_name' => $deviceName]);
         }
@@ -214,12 +215,17 @@ class AuthService
         ];
     }
 
-    /** Devolve true quando a conta foi bloqueada nesta tentativa. */
-    private function registerAdminFailure(User $user, string $action, array $context): bool
+    /**
+     * Registra o erro na conta; administradores também vão para a auditoria.
+     * Devolve true quando a conta foi bloqueada nesta tentativa.
+     */
+    private function registerFailure(User $user, string $action, array $context): bool
     {
-        $this->audit->log($user, $action, $user, $context);
+        if ($user->isAdmin()) {
+            $this->audit->log($user, $action, $user, $context);
+        }
         $locked = $this->throttle->recordAccountFailure($user);
-        if ($locked) {
+        if ($locked && $user->isAdmin()) {
             $this->audit->log($user, 'auth.account_locked', $user, ['minutes' => config('ecomap.auth.lockout_minutes')]);
         }
 
