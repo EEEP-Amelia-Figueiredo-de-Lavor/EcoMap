@@ -93,6 +93,13 @@ class LoginThrottle
         Cache::forget('account-failures:'.$this->subjectKey($user));
     }
 
+    /** Libera a conta (ex.: depois de redefinir a senha pelo código do e-mail). */
+    public function unlockAccount(User $user): void
+    {
+        $this->clearAccountFailures($user);
+        Cache::forget('account-locked:'.$this->subjectKey($user));
+    }
+
     /** Conta pelo id; identificador sem conta pelo hash do texto normalizado. */
     private function subjectKey(User|string $subject): string
     {
