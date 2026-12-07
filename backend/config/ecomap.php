@@ -45,12 +45,17 @@ return [
     */
     'trusted_proxies' => env('TRUSTED_PROXIES'),
 
+    'mail' => [
+        // Nome do remetente dos e-mails do app.
+        'from_name' => env('ECOMAP_MAIL_FROM_NAME') ?: 'Suporte EcoTech · EcoMap',
+    ],
+
     'auth' => [
         // Desafio do login em duas etapas (uso único).
         'challenge_ttl_minutes' => 5,
         // Bloqueio de qualquer conta após tentativas erradas (senha ou código), em qualquer IP.
         'lockout_attempts' => 5,
-        'lockout_minutes' => 15,
+        'lockout_minutes' => 5,
         // Limite de login por identificador + IP, com bloqueio progressivo.
         'login_attempts_per_minute' => 5,
         // Confirmação de senha válida para ações sensíveis.

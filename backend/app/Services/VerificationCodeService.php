@@ -21,8 +21,9 @@ class VerificationCodeService
      * Gera e envia um código. Respeita o limite de reenvio (1/min e 5/h).
      *
      * @param  bool  $silent  Quando verdadeiro, o limite não gera erro (redefinição de senha não revela nada).
+     * @param  list<array<string, mixed>>  $attempts  Tentativas de login mostradas no e-mail de desbloqueio.
      */
-    public function send(User $user, VerificationPurpose $purpose, bool $silent = false): bool
+    public function send(User $user, VerificationPurpose $purpose, bool $silent = false, array $attempts = []): bool
     {
         $recent = VerificationCode::query()
             ->where('user_id', $user->id)
@@ -70,7 +71,7 @@ class VerificationCodeService
             $record->save();
         });
 
-        Mail::to($user->email)->queue(new VerificationCodeMail($purpose, $code, $user->name));
+        Mail::to($user->email)->queue(new VerificationCodeMail($purpose, $code, $user->name, $attempts));
 
         return true;
     }
