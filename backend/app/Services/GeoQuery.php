@@ -5,23 +5,18 @@ namespace App\Services;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Consultas espaciais com bindings (nunca valores concatenados).
- * POINT é sempre (longitude, latitude); o polígono usa axis-order=long-lat.
+ * Consultas por localização com bindings (nunca valores concatenados).
+ * Usa só as colunas latitude/longitude e funções que existem tanto no MariaDB
+ * quanto no MySQL 8. POINT é sempre (longitude, latitude).
  */
 final class GeoQuery
 {
-    /** Filtro por bounding box com MBRContains (usa o SPATIAL INDEX). */
+    /** Filtro por bounding box (usa o índice de latitude/longitude). */
     public static function withinBox(Builder $query, float $south, float $west, float $north, float $east): Builder
     {
-        $wkt = sprintf(
-            'POLYGON((%1$.7F %2$.7F, %3$.7F %2$.7F, %3$.7F %4$.7F, %1$.7F %4$.7F, %1$.7F %2$.7F))',
-            $west, $south, $east, $north,
-        );
-
-        return $query->whereRaw(
-            "MBRContains(ST_GeomFromText(?, 4326, 'axis-order=long-lat'), collection_points.location)",
-            [$wkt],
-        );
+        return $query
+            ->whereBetween('collection_points.latitude', [$south, $north])
+            ->whereBetween('collection_points.longitude', [$west, $east]);
     }
 
     /** Bounding box aproximada de um raio em metros ao redor de um ponto. */
@@ -38,7 +33,7 @@ final class GeoQuery
 
     public static function distanceExpression(): string
     {
-        return 'ST_Distance_Sphere(collection_points.location, ST_SRID(POINT(?, ?), 4326))';
+        return 'ST_Distance_Sphere(POINT(collection_points.longitude, collection_points.latitude), POINT(?, ?))';
     }
 
     /** Filtra por raio real (metros) e seleciona a distância como distance_m. */

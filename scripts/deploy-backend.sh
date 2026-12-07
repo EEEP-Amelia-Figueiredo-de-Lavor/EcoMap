@@ -29,7 +29,7 @@ echo "==> Dependências"
 composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
 echo "==> Backup do banco antes das migrations"
-# Credenciais do MySQL ficam num arquivo do servidor (nunca no repositório):
+# Credenciais do banco ficam num arquivo do servidor (nunca no repositório):
 #   [mysqldump]
 #   user=...
 #   password=...
@@ -52,9 +52,15 @@ fi
 umask 077
 mkdir -p "$BACKUP_DIR"
 BACKUP_FILE="$BACKUP_DIR/ecomap-$(date +%Y%m%d-%H%M%S)-${SHA:0:7}.sql.gz"
+# No MariaDB o utilitário se chama mariadb-dump (também lê a seção [mysqldump]).
+DUMP_BIN="$(command -v mariadb-dump || command -v mysqldump || true)"
+if [ -z "$DUMP_BIN" ]; then
+  echo "mariadb-dump/mysqldump não encontrado; deploy interrompido sem migrar." >&2
+  exit 1
+fi
 # Grava em .part e só renomeia se o dump terminou bem: um backup pela metade
 # nunca entra na rotação nem passa por backup válido.
-mysqldump --defaults-extra-file="$BACKUP_CNF" --single-transaction --routines --triggers "$DB_NAME" | gzip > "$BACKUP_FILE.part"
+"$DUMP_BIN" --defaults-extra-file="$BACKUP_CNF" --single-transaction --routines --triggers "$DB_NAME" | gzip > "$BACKUP_FILE.part"
 gzip -t "$BACKUP_FILE.part"
 mv "$BACKUP_FILE.part" "$BACKUP_FILE"
 echo "    salvo em $BACKUP_FILE"
