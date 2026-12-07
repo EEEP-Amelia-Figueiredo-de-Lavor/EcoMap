@@ -145,6 +145,36 @@ class AuthTest extends TestCase
             ->assertStatus(429)->assertJsonPath('code', 'too_many_attempts');
     }
 
+    public function test_x_forwarded_for_forjado_nao_escapa_do_limite_de_login(): void
+    {
+        config(['ecomap.trusted_proxies' => null]);
+        User::factory()->create(['email' => 'alvo@example.com']);
+        for ($i = 0; $i < 5; $i++) {
+            $this->withHeader('X-Forwarded-For', "10.9.{$i}.1");
+            $this->api('POST', 'auth/login', ['identifier' => 'alvo@example.com', 'password' => 'errada123', 'device_name' => 'x'])->assertStatus(422);
+        }
+
+        $this->withHeader('X-Forwarded-For', '10.9.99.1');
+        $this->api('POST', 'auth/login', ['identifier' => 'alvo@example.com', 'password' => 'errada123', 'device_name' => 'x'])
+            ->assertStatus(429)->assertJsonPath('code', 'too_many_attempts');
+    }
+
+    public function test_x_forwarded_for_so_vale_vindo_de_proxy_confiavel(): void
+    {
+        config(['ecomap.trusted_proxies' => '127.0.0.1']);
+        User::factory()->create(['email' => 'alvo@example.com']);
+        // Atrás de um proxy confiável, cada cliente real tem o próprio limite.
+        for ($i = 0; $i < 7; $i++) {
+            $this->withHeader('X-Forwarded-For', "10.9.{$i}.1");
+            $this->api('POST', 'auth/login', ['identifier' => 'alvo@example.com', 'password' => 'errada123', 'device_name' => 'x'])->assertStatus(422);
+        }
+    }
+
+    public function test_resposta_nao_revela_a_versao_do_php(): void
+    {
+        $this->api('GET', 'waste-categories')->assertOk()->assertHeaderMissing('X-Powered-By');
+    }
+
     public function test_usuario_suspenso_nao_entra_e_recebe_403_com_token(): void
     {
         $user = User::factory()->create(['email' => 'susp@example.com']);
