@@ -16,6 +16,9 @@ import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/pill_field.dart';
 import '../../../core/widgets/states.dart';
 import '../../../core/widgets/category_circle.dart';
+import '../../admin/presentation/admin_common.dart';
+import '../../admin/presentation/contents_screen.dart';
+import '../../auth/presentation/session.dart';
 import '../../map/data/map_repository.dart';
 import '../data/content_repository.dart';
 
@@ -84,6 +87,17 @@ class _LearnScreenState extends ConsumerState<_LearnBody> {
     }
   }
 
+  /// Administrador com permissão de conteúdos: cria um conteúdo novo daqui
+  /// mesmo, no editor da área administrativa, e a lista recarrega na volta.
+  Future<void> _newContent() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const ContentEditorScreen()),
+    );
+    if (!mounted) return;
+    ref.invalidate(contentCategoriesProvider);
+    _load(reset: true);
+  }
+
   void _onSearch(String _) {
     _debounce?.cancel();
     _debounce = Timer(
@@ -98,6 +112,11 @@ class _LearnScreenState extends ConsumerState<_LearnBody> {
     final term = _search.text.trim();
     final p = context.eco;
     final wide = MediaQuery.sizeOf(context).width >= BShell.wideBreakpoint;
+    final canManage =
+        ref.watch(sessionProvider).user?.can('contents.manage') ?? false;
+    final newButton = canManage
+        ? NewButton(label: 'Novo conteúdo', onPressed: _newContent)
+        : null;
     void pick(String? slug) {
       setState(() => _category = slug);
       _load(reset: true);
@@ -164,6 +183,7 @@ class _LearnScreenState extends ConsumerState<_LearnBody> {
       return EcoPage(
         title: 'Aprenda',
         showBack: false,
+        trailing: newButton,
         maxWidth: 1200,
         children: [
           const _LearnBand(),
@@ -220,6 +240,7 @@ class _LearnScreenState extends ConsumerState<_LearnBody> {
     return EcoPage(
       title: 'Aprenda',
       showBack: false,
+      trailing: newButton,
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 16),

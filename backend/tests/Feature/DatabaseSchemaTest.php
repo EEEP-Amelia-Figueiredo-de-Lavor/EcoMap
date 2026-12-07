@@ -4,9 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\CollectionPoint;
 use App\Models\WasteCategory;
+use App\Services\GeoQuery;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class DatabaseSchemaTest extends TestCase
@@ -21,27 +22,26 @@ class DatabaseSchemaTest extends TestCase
         $this->assertSame([], $columns);
     }
 
-    public function test_coluna_espacial_gerada_e_indice_usado(): void
+    public function test_consulta_por_area_e_distancia(): void
     {
-        $point = CollectionPoint::factory()->at(-6.36, -39.30)->create();
-        $row = DB::selectOne('SELECT ST_Latitude(location) AS lat, ST_Longitude(location) AS lng, ST_SRID(location) AS srid FROM collection_points WHERE id = ?', [$point->id]);
+        $perto = CollectionPoint::factory()->at(-6.3598, -39.2986)->create();
+        CollectionPoint::factory()->at(-6.5000, -39.2986)->create();
 
-        $this->assertEqualsWithDelta(-6.36, $row->lat, 0.0000001);
-        $this->assertEqualsWithDelta(-39.30, $row->lng, 0.0000001);
-        $this->assertSame(4326, (int) $row->srid);
+        $query = CollectionPoint::query()->select('collection_points.*');
+        GeoQuery::withinRadius($query, -6.3698, -39.2986, 2000);
+        GeoQuery::selectDistance($query, -6.3698, -39.2986);
+        $found = $query->get();
 
-        // Com volume, a consulta por área usa o índice espacial.
-        $rows = [];
-        for ($i = 0; $i < 400; $i++) {
-            $rows[] = ['uuid' => (string) Str::uuid(), 'name' => "[EXEMPLO] {$i}", 'point_type' => 'other', 'status' => 'active',
-                'street' => 'Rua', 'city' => 'Cidade', 'state' => 'EX', 'latitude' => -30 + $i * 0.1, 'longitude' => -60 + $i * 0.05];
-        }
-        DB::table('collection_points')->insert($rows);
-        DB::statement('ANALYZE TABLE collection_points');
+        // 0,01 grau de latitude são cerca de 1.112 m.
+        $this->assertSame([$perto->id], $found->pluck('id')->all());
+        $this->assertEqualsWithDelta(1112, $found->first()->distance_m, 2);
+    }
 
-        $plan = DB::select("EXPLAIN SELECT id FROM collection_points WHERE MBRContains(ST_GeomFromText('POLYGON((-40 -7, -39 -7, -39 -6, -40 -6, -40 -7))', 4326, 'axis-order=long-lat'), location)");
-        $this->assertStringContainsString('collection_points_location_spatial', (string) $plan[0]->possible_keys);
-        $this->assertSame('collection_points_location_spatial', $plan[0]->key);
+    public function test_indice_de_latitude_e_longitude(): void
+    {
+        $columns = collect(Schema::getIndexes('collection_points'))->pluck('columns')->all();
+
+        $this->assertContains(['latitude', 'longitude'], $columns);
     }
 
     public function test_check_constraints(): void
