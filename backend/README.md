@@ -6,11 +6,11 @@ API REST em Laravel, com prefixo `/api/v1`, usada pelo aplicativo.
 
 - PHP 8.3 ou superior, com `pdo_mysql`, `mbstring`, `openssl`, `curl`, `gd`, `fileinfo`, `intl` e `zip`
 - Composer 2
-- **MySQL 8** (o projeto usa colunas e índices espaciais; não use SQLite)
+- **MariaDB 11+** (o mesmo da produção) ou **MySQL 8**; não use SQLite
 
 ## Rodar localmente
 
-Crie os bancos `ecomap` (desenvolvimento) e `ecomap_test` (testes) no MySQL. Depois:
+Crie os bancos `ecomap` (desenvolvimento) e `ecomap_test` (testes). Depois:
 
 ```bash
 cd backend
@@ -19,7 +19,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Edite o `.env`: dados do banco, `CPF_HASH_KEY` e `ECOMAP_SUPER_ADMIN_*` (as instruções estão no próprio arquivo).
+Edite o `.env`: dados do banco (`DB_CONNECTION=mariadb` ou `mysql`), `CPF_HASH_KEY` e `ECOMAP_SUPER_ADMIN_*` (as instruções estão no próprio arquivo).
 
 ```bash
 php artisan migrate --seed   # dados essenciais

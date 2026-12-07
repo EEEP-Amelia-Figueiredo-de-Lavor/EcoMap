@@ -22,7 +22,7 @@ O projeto começou pela preocupação com o **lixo eletrônico**: pilhas, bateri
 
 | Pasta | Componente | Tecnologia |
 |---|---|---|
-| `backend/` | API REST | PHP + Laravel, MySQL 8 |
+| `backend/` | API REST | PHP + Laravel, MariaDB ou MySQL 8 |
 | `mobile/` | Aplicativo (cidadãos e área administrativa), Android e Windows | Flutter + Dart, flutter_map + OpenStreetMap |
 | `docs/` | Documentação | — |
 
@@ -37,7 +37,7 @@ Como rodar: [backend](backend/README.md) e [app](mobile/README.md).
 
 ## Estado atual
 
-- **Servidor:** só a API (`backend/`) e o banco MySQL. O app não vai para o servidor; ele é distribuído como APK (Android) e exe (Windows).
+- **Servidor:** só a API (`backend/`) e o banco MariaDB. O app não vai para o servidor; ele é distribuído como APK (Android) e exe (Windows).
 - **Mapa:** OpenStreetMap via `flutter_map`, sem chave do Google. Os endereços são preenchidos pela API com o Nominatim/Photon (OpenStreetMap) quando não há chave do Google (`GEOCODING_PROVIDER=auto`).
 - **Rotas:** o app traça a rota até o ponto de coleta (a pé, de bicicleta ou de carro) pelo servidor público OSRM do FOSSGIS e também abre o app de mapas do aparelho.
 - **Visual:** "versão B". Barra de navegação inferior no celular e lateral no PC, fonte Barlow, tema claro e escuro e botão "Novo ponto" em destaque no início.
