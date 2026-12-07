@@ -7,7 +7,7 @@ Este documento diz **o que vai para o servidor**, como configurar na primeira ve
 | Vai para o servidor | Não vai para o servidor |
 |---|---|
 | `backend/` (API Laravel) | `mobile/` (o app é instalado no celular/PC: APK e exe) |
-| Banco **MySQL 8** (`ecomap`) | `docs/`, `.github/`, `scripts/` (ficam só no GitHub) |
+| Banco **MariaDB** ou MySQL 8 (`ecomap`) | `docs/`, `.github/`, `scripts/` (ficam só no GitHub) |
 | Worker da fila (`php artisan queue:work`) | Dados de exemplo (`DemoSeeder`) |
 | Agendador (`schedule:run` no cron) | O banco de testes `ecomap_test` |
 
@@ -16,7 +16,7 @@ O app só precisa saber o endereço da API (`API_BASE_URL`, informado no build d
 ## 2. Requisitos
 
 - PHP 8.3 com as extensões `pdo_mysql`, `mbstring`, `openssl`, `curl`, `gd`, `fileinfo`, `intl` e `zip`.
-- Composer 2 e MySQL 8.
+- Composer 2 e MariaDB 11+ (`DB_CONNECTION=mariadb`) ou MySQL 8 (`DB_CONNECTION=mysql`).
 - Um servidor web (Nginx ou Apache) apontando para `backend/public`, com **HTTPS** (certificado do Let's Encrypt, por exemplo). Libere só as portas 443 e 80 (a 80 apenas redireciona para a 443), além do SSH.
 - No `php.ini`, `expose_php = Off`, para não revelar a versão do PHP. A API também remove o cabeçalho `X-Powered-By`.
 - No Nginx, use `proxy_set_header X-Forwarded-For $remote_addr;` (substitui o valor do cliente) e `X-Forwarded-Proto $scheme`.
@@ -102,7 +102,7 @@ host=127.0.0.1
 chmod 600 ~/.ecomap-backup.cnf
 ```
 
-O usuário do MySQL precisa só de leitura: `GRANT SELECT, SHOW VIEW, TRIGGER, LOCK TABLES, EVENT ON ecomap.* TO 'ecomap_backup'@'localhost';`.
+O usuário do banco precisa só de leitura: `GRANT SELECT, SHOW VIEW, TRIGGER, LOCK TABLES, EVENT ON ecomap.* TO 'ecomap_backup'@'localhost';`.
 
 Os arquivos ficam em `~/ecomap-backups/` (`ecomap-<data>-<commit>.sql.gz`), e só os 10 mais recentes são mantidos. Variáveis opcionais: `ECOMAP_BACKUP_DIR`, `ECOMAP_BACKUP_CNF` e `ECOMAP_BACKUP_KEEP`. Esse backup **não substitui** o backup diário fora do servidor.
 

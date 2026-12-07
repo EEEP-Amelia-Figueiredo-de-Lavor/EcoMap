@@ -62,15 +62,13 @@ return new class extends Migration
             $table->index(['status', 'point_type']);
             $table->index(['status', 'created_at']);
             $table->index(['state', 'city']);
+            $table->index(['latitude', 'longitude']);
         });
 
-        // Coluna espacial gerada a partir das coordenadas. Validado no MySQL 8.4:
-        // a sintaxe exige "POINT AS (...) STORED SRID 4326". POINT é (longitude, latitude).
+        // Sem coluna espacial: a sintaxe com SRID do MySQL 8 não existe no MariaDB.
+        // A proximidade é calculada direto de latitude/longitude (ver GeoQuery).
         DB::statement(<<<'SQL'
             ALTER TABLE collection_points
-                ADD COLUMN location POINT AS (ST_SRID(POINT(longitude, latitude), 4326)) STORED SRID 4326 NOT NULL
-                    COMMENT 'Posição geográfica gerada de POINT(longitude, latitude), SRID 4326' AFTER longitude,
-                ADD SPATIAL INDEX collection_points_location_spatial (location),
                 ADD CONSTRAINT collection_points_latitude_check CHECK (latitude BETWEEN -90 AND 90),
                 ADD CONSTRAINT collection_points_longitude_check CHECK (longitude BETWEEN -180 AND 180)
         SQL);

@@ -103,7 +103,7 @@ Roda automaticamente a cada push no PR. Só executa o que foi alterado:
 
 | Job | Quando roda | O que faz |
 |---|---|---|
-| `backend` | Alterações em `backend/` | Instala dependências, `composer audit`, lint (Pint), testes em MySQL 8 |
+| `backend` | Alterações em `backend/` | Instala dependências, `composer audit`, lint (Pint), testes em MariaDB e em MySQL 8 |
 | `mobile` | Alterações em `mobile/` | Formatação (`dart format`), lint (`flutter analyze`), testes, build do APK |
 | `ci-ok` | Sempre | Consolida o resultado. É o check exigido para o merge. |
 | `pr-lint` | Sempre | Valida nome da branch, título do PR e vínculo com a tarefa |
@@ -205,7 +205,7 @@ Em **Settings → Secrets and variables → Actions**:
 No servidor:
 - O repositório deve estar clonado em `DEPLOY_PATH`, com acesso de leitura ao GitHub (deploy key somente leitura).
 - `backend/.env` de produção criado manualmente. **Nunca** vai para o repositório.
-- PHP 8.3, Composer e MySQL 8 instalados.
+- PHP 8.3, Composer e MariaDB (ou MySQL 8) instalados.
 
 Opcional: em **Settings → Environments → production**, adicione *Required reviewers* para exigir aprovação manual antes de cada deploy.
 

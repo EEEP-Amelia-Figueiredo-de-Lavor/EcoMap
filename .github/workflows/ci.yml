@@ -64,30 +64,41 @@ jobs:
           echo "mobile=$(check mobile)" >> "$GITHUB_OUTPUT"
 
   backend:
-    name: backend
+    name: backend (${{ matrix.db.connection }})
     needs: changes
     if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        db:
+          # Produção usa MariaDB; o MySQL 8 continua suportado no desenvolvimento.
+          - connection: mariadb
+            image: mariadb:12.3
+            health: healthcheck.sh --connect --innodb_initialized
+          - connection: mysql
+            image: mysql:8.0
+            health: mysqladmin ping -h 127.0.0.1 -proot
     defaults:
       run:
         working-directory: backend
     services:
-      # MySQL real (não SQLite): o EcoMap usa colunas e índices espaciais.
-      mysql:
-        image: mysql:8.0
+      # Banco real (não SQLite): o EcoMap usa funções ST_*.
+      database:
+        image: ${{ matrix.db.image }}
         env:
           MYSQL_DATABASE: ecomap_test
           MYSQL_ROOT_PASSWORD: root
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-cmd="${{ matrix.db.health }}"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
     env:
       APP_ENV: testing
-      DB_CONNECTION: mysql
+      DB_CONNECTION: ${{ matrix.db.connection }}
       DB_HOST: 127.0.0.1
       DB_PORT: 3306
       DB_DATABASE: ecomap_test
