@@ -545,7 +545,7 @@ A compostagem é o processo em que microrganismos transformam restos de alimento
 ## Passo a passo
 1. Faça uma camada de material seco no fundo.
 2. Coloque os restos de cozinha.
-3. Cubra com material seco, em quantidade maior que a dos restos.
+3. Cubra com material seco. A proporção recomendada é de duas partes de material seco para uma de restos, em volume.
 4. Repita as camadas.
 5. Revire de vez em quando.
 
