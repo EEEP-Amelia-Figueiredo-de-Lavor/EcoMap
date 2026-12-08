@@ -23,6 +23,7 @@ O projeto começou pela preocupação com o **lixo eletrônico**: pilhas, bateri
 | Pasta | Componente | Tecnologia |
 |---|---|---|
 | `backend/` | API REST | PHP + Laravel, MariaDB ou MySQL 8 |
+| `site/` | Página de divulgação | HTML, CSS e PHP simples |
 | `mobile/` | Aplicativo (cidadãos e área administrativa), Android e Windows | Flutter + Dart, flutter_map + OpenStreetMap |
 | `docs/` | Documentação | — |
 

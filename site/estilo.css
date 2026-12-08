@@ -1,0 +1,61 @@
+@font-face { font-family: "Lilita One"; src: url("fonts/LilitaOne-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "Roboto"; src: url("fonts/Roboto-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "Roboto"; font-weight: 700; src: url("fonts/Roboto-Bold.ttf"); font-display: swap; }
+
+:root { --fundo: #E1FFC9; --superficie: #F4FFEB; --principal: #005909; --link: #087a10; --texto: #191919; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--fundo); color: var(--texto); font: 1.0625rem/1.6 Roboto, system-ui, sans-serif; }
+a { color: var(--link); }
+a:focus-visible { outline: 3px solid var(--principal); outline-offset: 3px; }
+h1, h2, h3, .marca, .botao { font-family: "Lilita One", Roboto, sans-serif; font-weight: 400; line-height: 1.2; }
+h1 { font-size: clamp(2rem, 5vw, 3.25rem); color: var(--principal); }
+h2 { font-size: clamp(1.6rem, 3.5vw, 2.25rem); color: var(--principal); text-align: center; margin-bottom: 1.5rem; }
+h3 { font-size: 1.2rem; }
+
+.topo { display: flex; flex-wrap: wrap; gap: .75rem 2rem; align-items: center; justify-content: space-between; background: var(--superficie); padding: .75rem max(1rem, calc((100% - 68rem) / 2)); }
+.marca { display: flex; align-items: center; gap: .5rem; font-size: 1.5rem; color: var(--principal); text-decoration: none; }
+.topo nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.topo nav a { color: var(--principal); text-decoration: none; font-weight: 700; }
+
+section { max-width: 68rem; margin: 0 auto; padding: 3rem 1rem; }
+
+.capa { display: grid; grid-template-columns: 1.2fr .8fr; gap: 2rem; align-items: center; }
+.capa-texto { display: grid; gap: 1rem; justify-items: start; }
+.logo { width: 100%; max-width: 24rem; height: auto; justify-self: center; }
+.botao { background: var(--principal); color: var(--fundo); border-radius: 999px; padding: .8rem 1.75rem; font-size: 1.2rem; text-decoration: none; }
+.botao.desativado { opacity: .75; }
+.nota { font-size: .95rem; }
+
+.faixa { max-width: none; background: var(--principal); color: var(--fundo); text-align: center; }
+.faixa h2 { color: var(--fundo); margin-bottom: .75rem; }
+.faixa p { max-width: 46rem; margin: 0 auto; }
+
+.passos { list-style: none; counter-reset: passo; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.passos li { counter-increment: passo; background: #fff; border-radius: 1rem; padding: 1.25rem; }
+.passos li::before { content: counter(passo); display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #6CC823; font-family: "Lilita One", sans-serif; font-size: 1.25rem; margin-bottom: .75rem; }
+
+.residuos { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 1rem; }
+.residuos li { display: flex; gap: 1rem; align-items: center; background: var(--superficie); border-radius: 1rem; padding: 1rem; }
+.circulo { flex: none; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; }
+.circulo svg { width: 2rem; height: 2rem; fill: #fff; filter: drop-shadow(0 0 2px rgb(0 0 0 / .45)); }
+
+.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+.cartoes article { background: #fff; border-radius: 1rem; padding: 1.25rem; overflow-wrap: anywhere; }
+.centro { max-width: 46rem; margin: 0 auto .75rem; text-align: center; }
+
+footer { background: var(--superficie); text-align: center; padding: 2rem 1rem; font-size: .95rem; }
+
+.documento { max-width: 46rem; background: #fff; border-radius: 1rem; margin: 2rem auto; padding: 2rem 1.5rem; }
+.documento h1 { font-size: 2rem; margin-bottom: 1rem; }
+.documento h2 { font-size: 1.35rem; text-align: left; margin: 1.5rem 0 .5rem; }
+.documento p { margin-bottom: .75rem; }
+.documento ul, .documento ol { padding-left: 1.5rem; margin-bottom: .75rem; }
+.aviso { background: #fff4c2; border-radius: .5rem; padding: .75rem 1rem; }
+
+@media (max-width: 46rem) {
+  .capa { grid-template-columns: 1fr; text-align: center; padding-top: 2rem; }
+  .capa-texto { justify-items: center; }
+  .logo { grid-row: 1; max-width: 14rem; }
+}
