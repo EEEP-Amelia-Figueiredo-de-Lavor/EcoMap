@@ -71,6 +71,13 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by($byUserOrIp($request)),
             Limit::perDay(500)->by($byUserOrIp($request)),
         ]);
+        // Cada rota é uma chamada paga ao Google: além do limite por pessoa, há um
+        // teto diário do servidor inteiro para não passar da franquia gratuita.
+        RateLimiter::for('routes', fn (Request $request) => [
+            Limit::perMinute(15)->by('minuto:'.$byUserOrIp($request)),
+            Limit::perDay(100)->by('dia:'.$byUserOrIp($request)),
+            Limit::perDay((int) config('ecomap.google.routes_daily_limit'))->by('servidor'),
+        ]);
         RateLimiter::for('map', fn (Request $request) => Limit::perMinute(60)->by($byUserOrIp($request)));
     }
 }

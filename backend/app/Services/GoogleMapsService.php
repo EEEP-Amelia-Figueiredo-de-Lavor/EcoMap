@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Places API (autocomplete) e Geocoding API, chamadas só pelo backend com a
+ * Places API (New) e Geocoding API, chamadas só pelo backend com a
  * chave de servidor. O Google é apenas ferramenta: nenhum dado de ponto vem dele.
  *
  * Sem chave do Google (ou com GEOCODING_PROVIDER=osm), usa o OpenStreetMap
@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Log;
 class GoogleMapsService
 {
     private const BASE = 'https://maps.googleapis.com/maps/api';
+
+    private const PLACES = 'https://places.googleapis.com/v1/places';
 
     public function __construct(private readonly OsmGeocoder $osm) {}
 
@@ -59,22 +61,24 @@ class GoogleMapsService
             return $this->osm->autocomplete($input, $lat, $lng);
         }
 
-        $params = ['input' => $input, 'components' => 'country:br'];
+        $body = ['input' => $input, 'languageCode' => 'pt-BR', 'regionCode' => 'br', 'includedRegionCodes' => ['br']];
         if ($sessionToken) {
-            $params['sessiontoken'] = $sessionToken;
+            $body['sessionToken'] = $sessionToken;
         }
         if ($lat !== null && $lng !== null) {
-            $params['location'] = "{$lat},{$lng}";
-            $params['radius'] = 50000;
+            $body['locationBias'] = ['circle' => ['center' => ['latitude' => $lat, 'longitude' => $lng], 'radius' => 50000]];
         }
 
-        $result = $this->get('/place/autocomplete/json', $params);
+        $result = $this->call(
+            fn ($http) => $http->post(self::PLACES.':autocomplete', $body),
+            'suggestions.placePrediction.placeId,suggestions.placePrediction.text,suggestions.placePrediction.structuredFormat',
+        );
 
-        return collect($result['predictions'] ?? [])->map(fn ($p) => [
-            'place_id' => $p['place_id'],
-            'description' => $p['description'] ?? '',
-            'main_text' => $p['structured_formatting']['main_text'] ?? null,
-            'secondary_text' => $p['structured_formatting']['secondary_text'] ?? null,
+        return collect($result['suggestions'] ?? [])->pluck('placePrediction')->filter()->map(fn ($p) => [
+            'place_id' => $p['placeId'],
+            'description' => $p['text']['text'] ?? '',
+            'main_text' => $p['structuredFormat']['mainText']['text'] ?? null,
+            'secondary_text' => $p['structuredFormat']['secondaryText']['text'] ?? null,
         ])->take(8)->values()->all();
     }
 
@@ -86,21 +90,57 @@ class GoogleMapsService
             return $this->osm->placeDetails($placeId);
         }
 
-        $params = ['place_id' => $placeId, 'fields' => 'address_component,formatted_address,geometry,place_id'];
-        if ($sessionToken) {
-            $params['sessiontoken'] = $sessionToken;
-        }
-        $result = $this->get('/place/details/json', $params)['result'] ?? null;
+        $query = ['languageCode' => 'pt-BR', 'regionCode' => 'br'] + ($sessionToken ? ['sessionToken' => $sessionToken] : []);
+        $result = $this->call(
+            fn ($http) => $http->get(self::PLACES.'/'.rawurlencode($placeId), $query),
+            'id,formattedAddress,location,addressComponents',
+        );
 
-        if (! $result) {
+        if (! isset($result['id'])) {
             throw new BusinessRuleException('Endereço não encontrado.', 'place_not_found', 404);
         }
 
-        return array_merge($this->address($result), [
-            'place_id' => $result['place_id'] ?? $placeId,
-            'latitude' => $result['geometry']['location']['lat'] ?? null,
-            'longitude' => $result['geometry']['location']['lng'] ?? null,
+        $address = $this->address([
+            'formatted_address' => $result['formattedAddress'] ?? null,
+            'address_components' => array_map(fn ($c) => [
+                'long_name' => $c['longText'] ?? null,
+                'short_name' => $c['shortText'] ?? null,
+                'types' => $c['types'] ?? [],
+            ], $result['addressComponents'] ?? []),
         ]);
+
+        return array_merge($address, [
+            'place_id' => $result['id'],
+            'latitude' => $result['location']['latitude'] ?? null,
+            'longitude' => $result['location']['longitude'] ?? null,
+        ]);
+    }
+
+    /** Chamada às APIs novas do Google (Places API New): chave e campos no cabeçalho. */
+    private function call(\Closure $request, string $fields): array
+    {
+        $key = config('ecomap.google.server_key');
+        if (! $key) {
+            throw new BusinessRuleException('A busca de endereços ainda não está disponível. Ajuste a posição direto no mapa.', 'geocoding_unavailable', 503);
+        }
+
+        try {
+            $response = $request(Http::timeout(config('ecomap.google.timeout_seconds'))
+                ->withHeaders(['X-Goog-Api-Key' => $key, 'X-Goog-FieldMask' => $fields]));
+        } catch (\Throwable $e) {
+            Log::warning('Falha ao chamar o Google Maps.', ['error' => $e::class]);
+            throw new BusinessRuleException('Não foi possível buscar o endereço agora. Tente de novo em instantes.', 'geocoding_failed', 502);
+        }
+
+        if ($response->status() === 404) {
+            return [];
+        }
+        if (! $response->ok()) {
+            Log::warning('Resposta inesperada do Google Maps.', ['status' => $response->json('error.status'), 'http' => $response->status()]);
+            throw new BusinessRuleException('Não foi possível buscar o endereço agora. Tente de novo em instantes.', 'geocoding_failed', 502);
+        }
+
+        return $response->json() ?? [];
     }
 
     private function get(string $path, array $params): array

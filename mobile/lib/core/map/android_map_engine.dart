@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
@@ -23,7 +24,7 @@ class _AndroidMap extends StatefulWidget {
   State<_AndroidMap> createState() => _AndroidMapState();
 }
 
-class _AndroidMapState extends State<_AndroidMap> implements EcoMapDelegate {
+class _AndroidMapState extends State<_AndroidMap> implements EcoMapFitDelegate {
   // Oculta comércios do mapa base para destacar os pontos do EcoMap
   // (mesmo estilo da página do Windows).
   static const _style =
@@ -168,11 +169,40 @@ class _AndroidMapState extends State<_AndroidMap> implements EcoMapDelegate {
   }
 
   @override
+  Future<void> fitPoints(
+    List<GeoPoint> points, {
+    required EdgeInsets padding,
+  }) async {
+    final c = await _controller.future;
+    final lats = points.map((p) => p.lat);
+    final lngs = points.map((p) => p.lng);
+    // O SDK aceita só uma margem igual nos quatro lados.
+    await c.animateCamera(
+      gm.CameraUpdate.newLatLngBounds(
+        gm.LatLngBounds(
+          southwest: gm.LatLng(lats.reduce(min), lngs.reduce(min)),
+          northeast: gm.LatLng(lats.reduce(max), lngs.reduce(max)),
+        ),
+        padding.left,
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     return gm.GoogleMap(
       initialCameraPosition: _position,
       style: _style,
       markers: _markers(),
+      polylines: {
+        if (props.route.isNotEmpty)
+          gm.Polyline(
+            polylineId: const gm.PolylineId('__route'),
+            points: [for (final p in props.route) _latLng(p)],
+            color: props.routeColor ?? AppColors.primary,
+            width: 6,
+          ),
+      },
       myLocationButtonEnabled: false,
       mapToolbarEnabled: false,
       zoomControlsEnabled: true,

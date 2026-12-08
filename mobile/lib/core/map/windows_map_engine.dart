@@ -27,7 +27,7 @@ class _WindowsMap extends StatefulWidget {
   State<_WindowsMap> createState() => _WindowsMapState();
 }
 
-class _WindowsMapState extends State<_WindowsMap> implements EcoMapDelegate {
+class _WindowsMapState extends State<_WindowsMap> implements EcoMapFitDelegate {
   final _controller = WebviewController();
   final _subscriptions = <StreamSubscription<dynamic>>[];
   final Uri _embed = AppConfig.mapEmbedUri;
@@ -161,6 +161,18 @@ class _WindowsMapState extends State<_WindowsMap> implements EcoMapDelegate {
     _syncMarkers();
     _syncPin();
     _syncUser();
+    _syncRoute();
+  }
+
+  void _syncRoute() {
+    if (!_pageReady) return;
+    _post({
+      'type': 'setRoute',
+      'points': [
+        for (final p in props.route) {'lat': p.lat, 'lng': p.lng},
+      ],
+      'color': _hex(props.routeColor ?? AppColors.primary),
+    });
   }
 
   static String _hex(Color c) => AppColors.toHex(c);
@@ -220,6 +232,7 @@ class _WindowsMapState extends State<_WindowsMap> implements EcoMapDelegate {
       _syncPin();
     }
     if (old.userLocation != props.userLocation) _syncUser();
+    if (!listEquals(old.route, props.route)) _syncRoute();
   }
 
   @override
@@ -228,6 +241,23 @@ class _WindowsMapState extends State<_WindowsMap> implements EcoMapDelegate {
     'lat': target.lat,
     'lng': target.lng,
     'zoom': ?zoom,
+  });
+
+  @override
+  Future<void> fitPoints(
+    List<GeoPoint> points, {
+    required EdgeInsets padding,
+  }) => _post({
+    'type': 'fitPoints',
+    'points': [
+      for (final p in points) {'lat': p.lat, 'lng': p.lng},
+    ],
+    'padding': {
+      'top': padding.top,
+      'right': padding.right,
+      'bottom': padding.bottom,
+      'left': padding.left,
+    },
   });
 
   @override

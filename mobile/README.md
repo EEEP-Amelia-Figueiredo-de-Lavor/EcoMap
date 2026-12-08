@@ -24,6 +24,7 @@ No **emulador Android**, use `http://10.0.2.2:8000/api/v1`, que aponta para o se
 | `API_BASE_URL` | Endereço da API |
 | `MAP_TILE_URL` | Provedor das imagens do mapa (padrão: OpenStreetMap) |
 | `ROUTING_URL` | Serviço de cálculo de rotas (padrão: OSRM público) |
+| `GOOGLE_MAPS` | `true` usa o Google Maps no mapa e nas rotas (exige `MAPS_API_KEY` e as chaves no servidor) |
 
 Os servidores públicos do OpenStreetMap e do OSRM são próprios para **uso leve**. Se o app ganhar muitos usuários, escolha um provedor com plano próprio. Detalhes em `lib/core/config/app_config.dart`.
 
