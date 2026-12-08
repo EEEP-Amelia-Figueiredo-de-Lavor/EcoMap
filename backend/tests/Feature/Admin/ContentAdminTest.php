@@ -85,7 +85,7 @@ class ContentAdminTest extends TestCase
         ])->assertCreated()->assertJsonPath('data.slug', 'oleo-de-cozinha')->assertJsonPath('data.color_hex', '#AA7700')->json('data');
 
         $this->api('PATCH', "admin/waste-categories/{$created['uuid']}", ['is_active' => false])->assertOk();
-        $this->logoutClient()->api('GET', 'waste-categories')->assertJsonCount(7, 'data');
+        $this->logoutClient()->api('GET', 'waste-categories')->assertJsonCount(8, 'data');
 
         $this->loginAs($this->admin());
         $papel = WasteCategory::query()->where('slug', 'papel')->firstOrFail();
@@ -95,7 +95,7 @@ class ContentAdminTest extends TestCase
 
         $order = WasteCategory::query()->ordered()->pluck('uuid')->reverse()->values()->all();
         $this->api('PUT', 'admin/waste-categories/order', ['order' => $order])->assertOk();
-        $this->assertSame('madeira', WasteCategory::query()->ordered()->first()->slug);
+        $this->assertSame('medicamentos-vencidos', WasteCategory::query()->ordered()->first()->slug);
     }
 
     public function test_categorias_de_conteudo(): void
