@@ -17,13 +17,14 @@
 <script nonce="{{ $nonce }}">
 /*
  * Ponte entre o app (WebView2) e a Maps JavaScript API.
- * App -> página: init, setMarkers, moveCamera, setPin, clearPin, setUserLocation.
+ * App -> página: init, setMarkers, moveCamera, setPin, clearPin, setUserLocation,
+ * setRoute, fitPoints.
  * Página -> app: ready, cameraIdle, markerTap, mapTap, pinMoved, error.
  * A página não guarda nem envia dados para outro lugar além do app hospedeiro.
  */
 (function () {
   'use strict';
-  var map = null, markers = {}, pin = null, userDot = null, pending = [];
+  var map = null, markers = {}, pin = null, userDot = null, routeLine = null, pending = [];
   var host = window.chrome && window.chrome.webview;
 
   function send(msg) { if (host) host.postMessage(msg); }
@@ -57,6 +58,8 @@
       case 'setPin': setPin(msg); break;
       case 'clearPin': if (pin) { pin.setMap(null); pin = null; } break;
       case 'setUserLocation': setUserLocation(msg); break;
+      case 'setRoute': setRoute(msg); break;
+      case 'fitPoints': fitPoints(msg); break;
     }
   }
 
@@ -121,6 +124,29 @@
       userDot = new google.maps.Marker({ position: pos, map: map, zIndex: 900, clickable: false,
         icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: '#0596FF', fillOpacity: 1, strokeColor: '#FFFFFF', strokeWeight: 3 } });
     } else { userDot.setPosition(pos); }
+  }
+
+  function toPath(list) {
+    return (Array.isArray(list) ? list : [])
+      .map(function (p) { return { lat: num(p.lat), lng: num(p.lng) }; })
+      .filter(function (p) { return p.lat !== null && p.lng !== null; });
+  }
+
+  function setRoute(msg) {
+    if (routeLine) { routeLine.setMap(null); routeLine = null; }
+    var path = toPath(msg.points);
+    if (path.length) {
+      routeLine = new google.maps.Polyline({ path: path, map: map,
+        strokeColor: validColor(msg.color), strokeWeight: 6 });
+    }
+  }
+
+  function fitPoints(msg) {
+    var path = toPath(msg.points);
+    if (!path.length) return;
+    var bounds = new google.maps.LatLngBounds();
+    path.forEach(function (p) { bounds.extend(p); });
+    map.fitBounds(bounds, msg.padding || 48);
   }
 
   if (host) host.addEventListener('message', function (e) { handle(e.data); });

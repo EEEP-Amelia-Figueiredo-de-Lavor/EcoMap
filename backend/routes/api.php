@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\GeocodingController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MediaController;
+use App\Http\Controllers\Api\V1\RouteController;
 use App\Http\Controllers\Api\V1\SuggestionController;
 use App\Http\Controllers\Api\V1\TwoFactorController;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +36,7 @@ Route::middleware('throttle:api')->group(function () {
         Route::post('unlock', [AuthController::class, 'unlock'])->middleware('throttle:auth');
     });
 
+    Route::post('routes', [RouteController::class, 'store'])->middleware('throttle:routes');
     Route::get('waste-categories', [CatalogController::class, 'wasteCategories']);
     Route::get('waste-categories/{uuid}', [CatalogController::class, 'wasteCategory'])->whereUuid('uuid');
     Route::get('collection-points', [CollectionPointController::class, 'index'])->middleware('throttle:map');

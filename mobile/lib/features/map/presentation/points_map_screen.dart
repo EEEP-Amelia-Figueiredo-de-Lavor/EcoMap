@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/theme/eco_icons.dart';
 
 import '../../../app/routes.dart';
@@ -772,7 +773,12 @@ class _RouteCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'Caminho calculado com dados do OpenStreetMap. Confira a sinalização no trajeto.',
+            !AppConfig.useGoogleMaps
+                ? 'Caminho calculado com dados do OpenStreetMap. Confira a sinalização no trajeto.'
+                : mode == TravelMode.car
+                ? 'Caminho calculado pelo Google Maps. Confira a sinalização no trajeto.'
+                // Aviso exigido pelo Google para trajetos a pé e de bicicleta.
+                : 'Caminho calculado pelo Google Maps. Pode haver trechos sem calçada ou ciclovia: confira antes de seguir.',
             style: AppText.small.copyWith(color: p.muted, fontSize: 12),
           ),
         ],

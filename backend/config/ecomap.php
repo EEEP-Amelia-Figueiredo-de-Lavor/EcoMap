@@ -97,6 +97,7 @@ return [
         'server_key' => env('GOOGLE_MAPS_SERVER_KEY'),
         'js_key' => env('GOOGLE_MAPS_JS_KEY'),
         'timeout_seconds' => 8,
+        'routes_daily_limit' => (int) (env('GOOGLE_ROUTES_DAILY_LIMIT') ?: 300),
     ],
 
     // Endereços (preencher o endereço pelo mapa e "Buscar endereço").

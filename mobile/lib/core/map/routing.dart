@@ -3,6 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/app_config.dart';
+import '../network/api_client.dart';
+import '../network/api_exception.dart';
+import '../providers.dart';
 import '../theme/eco_icons.dart';
 import 'geo.dart';
 
@@ -116,8 +119,48 @@ class RoutingService {
   }
 }
 
-final routingServiceProvider = Provider<RoutingService>(
-  (ref) => RoutingService(
+/// Rotas do Google, calculadas pelo backend (a chave fica no servidor).
+class GoogleRoutingService extends RoutingService {
+  GoogleRoutingService(this._api) : super(Dio());
+
+  final ApiClient _api;
+
+  @override
+  Future<RouteResult> route(GeoPoint from, GeoPoint to, TravelMode mode) async {
+    try {
+      final body = await _api.post(
+        'routes',
+        data: {
+          'from': {'lat': from.lat, 'lng': from.lng},
+          'to': {'lat': to.lat, 'lng': to.lng},
+          'mode': mode.key,
+        },
+      );
+      final data = body['data'] as Map<String, dynamic>;
+      return RouteResult(
+        path: [
+          for (final p in data['path'] as List)
+            GeoPoint(
+              ((p as List)[0] as num).toDouble(),
+              (p[1] as num).toDouble(),
+            ),
+        ],
+        meters: (data['meters'] as num).toDouble(),
+        seconds: (data['seconds'] as num).toDouble(),
+      );
+    } on ApiException catch (e) {
+      throw RoutingException(e.userMessage);
+    } catch (_) {
+      throw const RoutingException('Não foi possível calcular a rota agora.');
+    }
+  }
+}
+
+final routingServiceProvider = Provider<RoutingService>((ref) {
+  if (AppConfig.useGoogleMaps) {
+    return GoogleRoutingService(ref.watch(apiClientProvider));
+  }
+  return RoutingService(
     Dio(
       BaseOptions(
         connectTimeout: const Duration(seconds: 10),
@@ -125,5 +168,5 @@ final routingServiceProvider = Provider<RoutingService>(
         headers: const {'User-Agent': 'EcoMap (br.com.ecomap.ecomap)'},
       ),
     ),
-  ),
-);
+  );
+});

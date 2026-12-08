@@ -85,7 +85,10 @@ jobs:
           ECOMAP_KEYSTORE_PASSWORD: ${{ secrets.ECOMAP_KEYSTORE_PASSWORD }}
           ECOMAP_KEY_ALIAS: ${{ secrets.ECOMAP_KEY_ALIAS }}
           ECOMAP_KEY_PASSWORD: ${{ secrets.ECOMAP_KEY_PASSWORD }}
-        run: flutter build apk "--$MODO" "--dart-define=API_BASE_URL=$API_BASE_URL"
+        run: |
+          # Com a chave do Google configurada, o app usa o Google Maps.
+          if [ -n "$MAPS_API_KEY" ]; then google=true; else google=false; fi
+          flutter build apk "--$MODO" "--dart-define=API_BASE_URL=$API_BASE_URL" "--dart-define=GOOGLE_MAPS=$google"
 
       - name: Publicar APK
         uses: actions/upload-artifact@v4

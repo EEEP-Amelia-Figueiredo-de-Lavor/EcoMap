@@ -40,6 +40,10 @@ class AppConfig {
     defaultValue: 'https://routing.openstreetmap.de/routed-{mode}/route/v1/driving/{coords}',
   );
 
+  /// Liga o Google Maps (mapa e rotas) no Android e no Windows. Exige as chaves
+  /// no build (`MAPS_API_KEY`) e no servidor; sem isso, usa o OpenStreetMap.
+  static const bool useGoogleMaps = bool.fromEnvironment('GOOGLE_MAPS');
+
   /// Nome amigável do aparelho, enviado no login (lista "Aparelhos conectados").
   static const String deviceLabelOverride = String.fromEnvironment(
     'DEVICE_NAME',

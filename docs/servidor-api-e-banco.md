@@ -62,7 +62,21 @@ O `.env` de produção é criado à mão no servidor e **nunca** vai para o repo
 | `ECOMAP_SUPER_ADMIN_*` | Primeiro administrador, criado pelo `EssentialSeeder`. Troque a senha no primeiro acesso |
 | `GEOCODING_PROVIDER` | `auto`: usa o Google se houver chave e o OpenStreetMap se não houver. Também aceita `osm`, `google` ou `off` |
 | `GEOCODING_USER_AGENT` | Identificação com contato, exigida pela política do Nominatim |
-| `GOOGLE_MAPS_SERVER_KEY` | Opcional. Sem a chave, o OpenStreetMap preenche os endereços |
+| `GOOGLE_MAPS_SERVER_KEY` | Opcional. Usada nos endereços e nas rotas. Sem a chave, o OpenStreetMap preenche os endereços |
+| `GOOGLE_MAPS_JS_KEY` | Opcional. Mapa do app Windows |
+| `GOOGLE_ROUTES_DAILY_LIMIT` | Teto de rotas por dia no servidor (padrão: 300) |
+
+### Google Maps
+
+O app usa o OpenStreetMap enquanto não houver chaves. Para usar o Google, crie no Google Cloud (projeto com faturamento ativo):
+
+| Chave | APIs permitidas | Restrição | Onde configurar |
+| --- | --- | --- | --- |
+| Android | Maps SDK for Android | pacote `br.com.ecomap.ecomap` + SHA-1 do certificado de assinatura | secret `MAPS_API_KEY` do ambiente `release` no GitHub |
+| Servidor | Places API (New), Geocoding API, Routes API | IP de saída do servidor | `GOOGLE_MAPS_SERVER_KEY` no `.env` |
+| Windows (opcional) | Maps JavaScript API | referenciador: o domínio da API | `GOOGLE_MAPS_JS_KEY` no `.env` |
+
+Defina também cotas diárias em cada API e um orçamento com alerta no Google Cloud. Configure as chaves de Android e de servidor juntas: os termos do Google não permitem mostrar os dados dele sobre outro mapa. Depois, gere um APK novo.
 
 ## 5. Processos que precisam ficar rodando
 
