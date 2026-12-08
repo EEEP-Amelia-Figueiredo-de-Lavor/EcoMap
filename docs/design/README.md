@@ -75,6 +75,7 @@ Seguem o padrão de cores da coleta seletiva da Resolução CONAMA nº 275/2001.
 | Eletrônicos e recarregáveis | `eletronicos-e-recarregaveis` | `#FF8A00` | `electronics` |
 | Matéria orgânica | `materia-organica` | `#5B2C00` | `organic` |
 | Madeira | `madeira` | `#000000` | `wood` |
+| Medicamentos vencidos e embalagens | `medicamentos-vencidos` | `#C2185B` | `medicine` |
 
 Ícones: traço branco dentro do círculo colorido. Só o ícone de Vidro foi exportado como imagem (`assets/icone-vidro.png`); os demais são vetores do Canva. Exporte-os em SVG do Canva ou use o ícone equivalente do Phosphor Icons (seção 6), mapeado pelo `icon_key`.
 
