@@ -6,7 +6,6 @@ use App\Models\AppSetting;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
-use App\Models\WasteCategory;
 use App\Services\SettingsService;
 use App\Support\PermissionCatalog;
 use Illuminate\Database\Seeder;
@@ -15,8 +14,8 @@ use RuntimeException;
 
 /**
  * Dados essenciais (todos os ambientes): permissões, perfil de super
- * administrador, primeiro super administrador (lido do .env), as 7 categorias
- * de resíduos do design e os textos legais iniciais, marcados como provisórios.
+ * administrador, primeiro super administrador (lido do .env), as categorias de
+ * resíduos e os textos legais iniciais, marcados como provisórios.
  */
 class EssentialSeeder extends Seeder
 {
@@ -25,7 +24,7 @@ class EssentialSeeder extends Seeder
     public function run(): void
     {
         $this->seedPermissionsAndRoles();
-        $this->seedWasteCategories();
+        (new EducationalTextsSeeder)->seedWasteCategories();
         $this->seedSettings();
         $this->seedSuperAdmin();
     }
@@ -41,52 +40,6 @@ class EssentialSeeder extends Seeder
         $super->is_system = true;
         $super->save();
         $super->permissions()->sync(Permission::query()->pluck('id'));
-    }
-
-    /** Nome, slug, cor e ícone exatamente como em docs/design/README.md (seção 2.2). */
-    private function seedWasteCategories(): void
-    {
-        $categories = [
-            ['Papel', 'papel', '#0596FF', 'paper', 'none',
-                'Descarte papéis limpos e secos, como folhas, jornais, revistas e caixas desmontadas. Papéis engordurados, molhados ou sujos de comida não são recicláveis.',
-                'O papel descartado no lixo comum ocupa espaço em aterros. Reciclar reduz o corte de árvores e o consumo de água e energia na produção.'],
-            ['Metal', 'metal', '#FFD600', 'metal', 'low',
-                'Descarte latas de alumínio e de aço vazias e limpas, tampas e pequenos objetos de metal. Amasse as latas para ocupar menos espaço.',
-                'Latas e objetos cortantes podem causar ferimentos. Recipientes abertos acumulam água e favorecem a proliferação de mosquitos.'],
-            ['Vidro', 'vidro', '#6CC823', 'glass', 'low',
-                'Descarte garrafas, potes e frascos de vidro vazios e limpos. Embale cacos em papel grosso ou caixa e identifique como vidro quebrado.',
-                'Cacos de vidro descartados de forma incorreta podem ferir as pessoas que fazem a coleta. O vidro é 100% reciclável.'],
-            ['Plástico e derivados', 'plastico-e-derivados', '#FF0000', 'plastic', 'low',
-                'Descarte embalagens plásticas vazias e limpas, como garrafas PET, potes e sacolas. Retire restos de alimento antes de descartar.',
-                'O plástico leva centenas de anos para se decompor e se fragmenta em microplásticos que contaminam a água, o solo e os alimentos.'],
-            ['Eletrônicos e recarregáveis', 'eletronicos-e-recarregaveis', '#FF8A00', 'electronics', 'high',
-                'Leve aparelhos eletrônicos, pilhas e baterias a pontos de coleta específicos. Não descarte no lixo comum nem desmonte baterias.',
-                'Pilhas, baterias e eletrônicos contêm metais pesados, como chumbo, cádmio e mercúrio, que contaminam o solo e a água e fazem mal à saúde.'],
-            ['Matéria orgânica', 'materia-organica', '#5B2C00', 'organic', 'low',
-                'Restos de frutas, verduras, cascas de ovo e borra de café podem ir para a compostagem. Separe-os dos recicláveis.',
-                'Restos orgânicos misturados ao lixo comum geram chorume e gases de efeito estufa nos aterros e atraem animais transmissores de doenças.'],
-            ['Madeira', 'madeira', '#000000', 'wood', 'low',
-                'Descarte madeira limpa, sem tinta, verniz ou pregos, em pontos que aceitem esse material. Móveis grandes podem ir para coleta de volumosos.',
-                'Madeira tratada com produtos químicos libera substâncias tóxicas quando queimada. Pregos e farpas podem causar ferimentos.'],
-        ];
-
-        foreach ($categories as $order => [$name, $slug, $color, $icon, $hazard, $guidance, $risks]) {
-            $category = WasteCategory::withTrashed()->firstOrNew(['slug' => $slug]);
-            if ($category->exists) {
-                continue;
-            }
-            $category->fill([
-                'name' => $name,
-                'slug' => $slug,
-                'color_hex' => $color,
-                'icon_key' => $icon,
-                'hazard_level' => $hazard,
-                'disposal_guidance' => self::PROVISIONAL.$guidance,
-                'health_risk_notes' => self::PROVISIONAL.$risks,
-                'is_active' => true,
-                'sort_order' => $order + 1,
-            ])->save();
-        }
     }
 
     private function seedSettings(): void
