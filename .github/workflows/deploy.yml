@@ -55,7 +55,7 @@ jobs:
           ref: ${{ env.TARGET_SHA }}
           fetch-depth: 2
 
-      - name: Verificar se o backend mudou
+      - name: Verificar se há o que publicar
         id: diff
         env:
           EVENT: ${{ github.event_name }}
@@ -65,10 +65,10 @@ jobs:
             echo "backend=false" >> "$GITHUB_OUTPUT"
           elif [ "$EVENT" = "workflow_dispatch" ]; then
             echo "backend=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only HEAD^ HEAD | grep -q '^backend/'; then
+          elif git diff --name-only HEAD^ HEAD | grep -qE '^(backend|site)/'; then
             echo "backend=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Commit não altera o backend; deploy ignorado."
+            echo "Commit não altera o backend nem o site; deploy ignorado."
             echo "backend=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -91,10 +91,11 @@ jobs:
           DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
           DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
           DEPLOY_PHP: ${{ vars.DEPLOY_PHP }}
+          DEPLOY_SITE_PATH: ${{ vars.DEPLOY_SITE_PATH }}
         run: |
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -p "$DEPLOY_PORT" \
             "$DEPLOY_USER@$DEPLOY_HOST" \
-            "ECOMAP_PHP='$DEPLOY_PHP' bash -s -- '$DEPLOY_PATH' '$TARGET_SHA'" < scripts/deploy-backend.sh
+            "ECOMAP_PHP='$DEPLOY_PHP' ECOMAP_SITE_DIR='$DEPLOY_SITE_PATH' bash -s -- '$DEPLOY_PATH' '$TARGET_SHA'" < scripts/deploy-backend.sh
 
       - name: Limpar chave
         if: always()

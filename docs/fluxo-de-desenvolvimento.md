@@ -183,7 +183,7 @@ Depois do merge, o CI roda na `main`. Se passar, o workflow **Deploy** publica o
 3. `composer install --no-dev`, backup do banco, `migrate --force`, caches, reinício das filas.
 4. Tira do modo de manutenção.
 
-Acompanhe em **Actions → Deploy**. Só um deploy roda por vez. Commits que não alteram `backend/` não disparam deploy.
+Acompanhe em **Actions → Deploy**. Só um deploy roda por vez. Commits que não alteram `backend/` nem `site/` não disparam deploy.
 
 **App mobile:** a publicação na Play Store/App Store **não** é automática por enquanto. O CI apenas garante que o app compila.
 
@@ -201,6 +201,7 @@ Em **Settings → Secrets and variables → Actions**:
 | Variable | `DEPLOY_PATH` | Diretório do clone do repositório no servidor |
 | Variable | `DEPLOY_PORT` | Porta SSH. Opcional; o padrão é `22`. |
 | Variable | `DEPLOY_PHP` | Caminho do PHP 8.3 no servidor, se o `php` do SSH for de outra versão. Opcional. |
+| Variable | `DEPLOY_SITE_PATH` | Pasta pública da página de divulgação (`site/`). Opcional. |
 | Secret | `DEPLOY_SSH_KEY` | Chave SSH privada exclusiva para deploy |
 | Secret | `DEPLOY_KNOWN_HOSTS` | Saída de `ssh-keyscan -p <porta> <servidor>`, conferida manualmente |
 

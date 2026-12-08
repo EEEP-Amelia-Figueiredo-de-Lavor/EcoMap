@@ -92,4 +92,11 @@ echo "==> Reiniciando filas"
 "$PHP" artisan queue:restart
 
 "$PHP" artisan up
+
+# Página de divulgação (opcional): copia site/ para a pasta pública indicada.
+if [ -n "${ECOMAP_SITE_DIR:-}" ]; then
+  echo "==> Página de divulgação"
+  cp -R ../site/. "$ECOMAP_SITE_DIR"/
+  rm -f "$ECOMAP_SITE_DIR/README.md"
+fi
 echo "==> Deploy de $SHA concluído"

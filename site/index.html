@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoMap — Saiba onde descartar seu lixo corretamente</title>
+  <meta name="description" content="Aplicativo que mostra pontos de coleta e ensina a descartar cada tipo de resíduo. Projeto social da EEEP Amélia Figueiredo de Lavor, em Iguatu, Ceará.">
+  <meta property="og:title" content="EcoMap">
+  <meta property="og:description" content="Saiba onde descartar seu lixo corretamente.">
+  <meta property="og:image" content="https://ecomap.educational-labs.com/img/icone.png">
+  <link rel="icon" href="img/icone.png">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="./"><img src="img/icone.png" alt="" width="40" height="40"> EcoMap</a>
+    <nav aria-label="Seções">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#residuos">Resíduos</a>
+      <a href="#participe">Participe</a>
+      <a href="#quem-faz">Quem faz</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="capa">
+      <div class="capa-texto">
+        <h1>Saiba onde descartar seu lixo corretamente</h1>
+        <p>O EcoMap mostra os pontos de coleta no mapa e explica o que fazer com cada tipo de resíduo.</p>
+        <p class="botao desativado">Aplicativo para Android em breve</p>
+        <p class="nota">O projeto está em fase de testes.</p>
+      </div>
+      <img class="logo" src="img/logo.webp" alt="Logo do EcoMap" width="480" height="480">
+    </section>
+
+    <section class="faixa">
+      <h2>Pilhas e baterias não vão no lixo comum</h2>
+      <p>Celulares, computadores, pilhas e baterias podem liberar substâncias que contaminam o solo e a água. Guarde em casa, em lugar seco, até levar a um ponto de coleta. Não desmonte baterias.</p>
+    </section>
+
+    <section id="como-funciona">
+      <h2>Como funciona</h2>
+      <ol class="passos">
+        <li><h3>Escolha o resíduo</h3><p>Papel, vidro, eletrônicos e outros.</p></li>
+        <li><h3>Veja no mapa</h3><p>Os pontos de coleta que aceitam o que você separou.</p></li>
+        <li><h3>Confira o local</h3><p>Endereço, horário, contato e o que é aceito.</p></li>
+        <li><h3>Leve até lá</h3><p>Trace a rota e faça o descarte.</p></li>
+      </ol>
+      <p class="centro">O EcoMap não faz coleta nem substitui a coleta pública: ele informa, educa e indica os locais.</p>
+    </section>
+
+    <section id="residuos">
+      <h2>O que separar</h2>
+      <ul class="residuos">
+        <li><span class="circulo" style="background:#0596FF"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path transform="translate(0 960) scale(1 -1)" d="M352 512Q352 525 361.5 534.5Q371 544 384 544H704Q717 544 726.5 534.5Q736 525 736 512Q736 499 726.5 489.5Q717 480 704 480H384Q371 480 361.5 489.5Q352 499 352 512ZM384 352H704Q717 352 726.5 361.5Q736 371 736 384Q736 397 726.5 406.5Q717 416 704 416H384Q371 416 361.5 406.5Q352 397 352 384Q352 371 361.5 361.5Q371 352 384 352ZM928 704V224Q928 184 900.0 156.0Q872 128 832 128H128Q128 128 128.0 128.0Q128 128 128 128Q88 128 60.0 156.0Q32 184 32 224V608Q32 621 41.5 630.5Q51 640 64 640Q77 640 86.5 630.5Q96 621 96 608V224Q96 211 105.5 201.5Q115 192 128 192Q141 192 150.5 201.5Q160 211 160 224V704Q160 731 178.5 749.5Q197 768 224 768H864Q891 768 909.5 749.5Q928 731 928 704ZM864 704H224V224Q224 224 224.0 224.0Q224 224 224 224Q224 215 222.5 207.0Q221 199 218 191L219 192H832Q845 192 854.5 201.5Q864 211 864 224Z"/></svg></span><div><h3>Papel</h3><p>Folhas, jornais, revistas e caixas, limpos e secos.</p></div></li>
+        <li><span class="circulo" style="background:#FFD600"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path transform="translate(0 960) scale(1 -1)" d="M512 896Q451 896 399 882Q346 869 307.5 845.0Q269 821 246 789Q224 757 224 720V176Q224 139 246 107Q269 75 307.5 51.0Q346 27 399 14Q451 0 512 0Q573 0 625 14Q678 27 716.5 51.0Q755 75 778 107Q800 139 800 176V720Q800 757 778 789Q755 821 716.5 845.0Q678 869 625 882Q573 896 512 896ZM512 832Q591 832 663.5 801.0Q736 770 736 720Q736 671 663.5 639.5Q591 608 512 608Q433 608 360.5 639.0Q288 670 288 720Q288 769 360.5 800.5Q433 832 512 832ZM512 64Q423 64 355.5 97.5Q288 131 288 176V608Q327 578 385.0 561.0Q443 544 512 544Q581 544 639.0 561.5Q697 579 736 608V176Q736 131 668.5 97.5Q601 64 512 64Z"/></svg></span><div><h3>Metal</h3><p>Latas de alumínio e de aço, vazias e limpas.</p></div></li>
+        <li><span class="circulo" style="background:#6CC823"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path transform="translate(0 960) scale(1 -1)" d="M821 545 734 841Q731 851 722.5 857.5Q714 864 704 864H320Q310 864 301.5 857.5Q293 851 290 841L203 545Q198 529 195.0 510.5Q192 492 192 472Q192 417 213.5 369.5Q235 322 272 287Q314 248 366.5 223.5Q419 199 479 194L480 193V32H352Q339 32 329.5 22.5Q320 13 320 0Q320 -13 329.5 -22.5Q339 -32 352 -32H672Q685 -32 694.5 -22.5Q704 -13 704 0Q704 13 694.5 22.5Q685 32 672 32H544V193Q605 199 658.0 223.5Q711 248 752 287Q789 321 810.5 369.0Q832 417 832 472Q832 492 829.0 510.5Q826 529 821 547V545ZM344 800H680L760 527Q760 526 760.5 525.5Q761 525 761 524Q697 501 631.5 519.0Q566 537 526 557Q451 595 391.0 603.5Q331 612 287 604ZM708 333Q670 297 619.5 276.5Q569 256 512 256Q455 256 404.5 276.5Q354 297 316 334V333Q288 359 272.0 395.0Q256 431 256 472Q256 487 258.0 501.0Q260 515 264 529V527L266 533Q302 545 359.5 542.5Q417 540 498 499Q531 482 582.0 465.0Q633 448 691 448Q692 448 692.0 448.0Q692 448 693 448Q713 448 732.0 451.0Q751 454 769 459L767 458Q765 421 749.0 389.0Q733 357 708 333Z"/></svg></span><div><h3>Vidro</h3><p>Garrafas e potes. Cacos, sempre bem embalados.</p></div></li>
+        <li><span class="circulo" style="background:#FF0000"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path transform="translate(0 960) scale(1 -1)" d="M864 704H704Q704 784 648.0 840.0Q592 896 512 896Q432 896 376.0 840.0Q320 784 320 704H160Q133 704 114.5 685.5Q96 667 96 640V160Q96 133 114.5 114.5Q133 96 160 96H864Q891 96 909.5 114.5Q928 133 928 160V640Q928 667 909.5 685.5Q891 704 864 704ZM512 832Q565 832 602.5 794.5Q640 757 640 704H384Q384 757 421.5 794.5Q459 832 512 832ZM864 160H160V640H320V576Q320 563 329.5 553.5Q339 544 352 544Q365 544 374.5 553.5Q384 563 384 576V640H640V576Q640 563 649.5 553.5Q659 544 672 544Q685 544 694.5 553.5Q704 563 704 576V640H864Z"/></svg></span><div><h3>Plástico e derivados</h3><p>Garrafas PET, potes e sacolas, sem restos de comida.</p></div></li>
+        <li><span class="circulo" style="background:#FF8A00"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path transform="translate(0 960) scale(1 -1)" d="M800 736H128Q88 736 60.0 708.0Q32 680 32 640V256Q32 216 60.0 188.0Q88 160 128 160H800Q840 160 868.0 188.0Q896 216 896 256V640Q896 680 868.0 708.0Q840 736 800 736ZM832 256Q832 243 822.5 233.5Q813 224 800 224H128Q115 224 105.5 233.5Q96 243 96 256V640Q96 653 105.5 662.5Q115 672 128 672H800Q813 672 822.5 662.5Q832 653 832 640ZM1024 576V320Q1024 307 1014.5 297.5Q1005 288 992 288Q979 288 969.5 297.5Q960 307 960 320V576Q960 589 969.5 598.5Q979 608 992 608Q1005 608 1014.5 598.5Q1024 589 1024 576ZM555 465Q557 461 558.5 457.0Q560 453 560 448Q560 444 559.0 440.5Q558 437 557 433V434L493 306Q489 298 481.0 293.0Q473 288 464 288Q451 288 441.5 297.5Q432 307 432 320Q432 324 433.0 327.5Q434 331 435 335V334L476 416H400Q400 416 400.0 416.0Q400 416 400 416Q387 416 377.5 425.5Q368 435 368 448Q368 452 369.0 455.5Q370 459 371 463V462L435 590Q439 598 447.0 603.0Q455 608 464 608Q477 608 486.5 598.5Q496 589 496 576Q496 572 495.0 568.5Q494 565 493 561V562L452 480H528Q528 480 528.0 480.0Q528 480 528 480Q537 480 544.0 476.0Q551 472 555 465Z"/></svg></span><div><h3>Eletrônicos e recarregáveis</h3><p>Aparelhos, pilhas e baterias, em pontos específicos.</p></div></li>
+        <li><span class="circulo" style="background:#5B2C00"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path transform="translate(0 960) scale(1 -1)" d="M992 640H32Q19 640 9.5 630.5Q0 621 0 608Q0 502 40 409Q80 315 149.5 245.5Q219 176 313 136Q406 96 512 96Q618 96 711 136Q805 176 874.5 245.5Q944 315 984 409Q1024 502 1024 608Q1024 621 1014.5 630.5Q1005 640 992 640ZM310 360 480 531V290Q431 295 387.5 313.5Q344 332 309 361ZM264 406Q236 440 217.5 483.5Q199 527 194 575V576H435ZM544 531 714 360Q680 332 636.5 313.5Q593 295 545 290H544ZM760 406 589 576H830Q825 527 806.5 483.5Q788 440 759 405ZM512 160Q423 160 345 192Q267 225 207.0 280.5Q147 336 109 412Q72 488 65 575V576H129Q136 502 168 438Q201 373 252.0 326.0Q303 279 370 251Q437 224 512 224Q587 224 654 251Q721 279 772.0 326.0Q823 373 856 437Q888 501 895 575V576H959Q952 489 915 413Q877 337 817.0 281.0Q757 225 679 192Q601 160 512 160Z"/></svg></span><div><h3>Matéria orgânica</h3><p>Restos de frutas e verduras, cascas de ovo e borra de café.</p></div></li>
+        <li><span class="circulo" style="background:#000000"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path transform="translate(0 960) scale(1 -1)" d="M848 416Q848 396 834.0 382.0Q820 368 800 368Q780 368 766.0 382.0Q752 396 752 416Q752 436 766.0 450.0Q780 464 800 464Q820 464 834.0 450.0Q848 436 848 416ZM992 416Q992 355 977 303Q962 250 936.0 211.5Q910 173 875 150Q840 128 800 128H224Q184 128 149 150Q114 173 88.0 211.5Q62 250 47 303Q32 355 32 416Q32 477 47 529Q62 582 88.0 620.5Q114 659 149 682Q184 704 224 704H371L521 855Q526 859 531.5 861.5Q537 864 544 864Q544 864 544.0 864.0Q544 864 544 864H672Q685 864 694.5 854.5Q704 845 704 832Q704 819 694.5 809.5Q685 800 672 800H557L461 704H800Q840 704 875 682Q910 659 936.0 620.5Q962 582 977 529Q992 477 992 416ZM224 192H678Q662 212 649.0 236.0Q636 260 628 286L627 288H320Q307 288 297.5 297.5Q288 307 288 320Q288 333 297.5 342.5Q307 352 320 352H613Q610 366 609.0 382.5Q608 399 608 416Q608 416 608.0 416.0Q608 416 608 416Q608 485 627.0 543.0Q646 601 678 640H224Q187 640 156.0 604.0Q125 568 109 512H416Q429 512 438.5 502.5Q448 493 448 480Q448 467 438.5 457.5Q429 448 416 448H97Q96 432 96 416Q96 325 134.0 258.5Q172 192 224 192ZM928 416Q928 507 890.0 573.5Q852 640 800 640Q748 640 710.0 573.5Q672 507 672 416Q672 325 710.0 258.5Q748 192 800 192Q852 192 890.0 258.5Q928 325 928 416Z"/></svg></span><div><h3>Madeira</h3><p>Madeira limpa, sem tinta, verniz ou pregos.</p></div></li>
+      </ul>
+    </section>
+
+    <section id="participe">
+      <h2>Participe</h2>
+      <div class="cartoes">
+        <article><h3>Moradores</h3><p>Conhece um lugar que recebe materiais? Pelo aplicativo, você sugere o ponto. Ele só aparece no mapa depois de conferido.</p></article>
+        <article><h3>Comércios e entidades</h3><p>Quer ser um ponto de coleta? Escreva para <a href="mailto:ecomap@educational-labs.com">ecomap@educational-labs.com</a>.</p></article>
+        <article><h3>Escolas</h3><p>Quer fazer uma ação sobre descarte correto na sua escola? Entre em contato pelo mesmo e-mail.</p></article>
+      </div>
+    </section>
+
+    <section id="quem-faz">
+      <h2>Quem faz</h2>
+      <p class="centro">O EcoMap é um projeto social do curso <strong>Técnico em Informática (turma 2026)</strong> da <strong>EEEP Amélia Figueiredo de Lavor</strong>, em Iguatu, Ceará.</p>
+      <p class="centro">O projeto começou pela preocupação com o lixo eletrônico e cresceu para ajudar a população a saber o que separar, por quê e onde entregar.</p>
+      <p class="centro"><a href="https://github.com/EEEP-Amelia-Figueiredo-de-Lavor/EcoMap">Código do projeto no GitHub</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="privacidade.php">Política de privacidade</a> · <a href="termos.php">Termos de uso</a> · <a href="mailto:ecomap@educational-labs.com">Contato</a></p>
+    <p>© Pensado, desenhado e desenvolvido por 3º informática 2026</p>
+  </footer>
+</body>
+</html>
