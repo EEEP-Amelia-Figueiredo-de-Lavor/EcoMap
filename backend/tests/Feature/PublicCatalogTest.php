@@ -19,11 +19,13 @@ class PublicCatalogTest extends TestCase
     public function test_categorias_do_design_na_ordem(): void
     {
         $this->api('GET', 'waste-categories')->assertOk()
-            ->assertJsonCount(8, 'data')
+            ->assertJsonCount(9, 'data')
             ->assertJsonPath('data.0.slug', 'papel')
             ->assertJsonPath('data.0.color_hex', '#0596FF')
             ->assertJsonPath('data.6.icon_key', 'wood')
             ->assertJsonPath('data.7.icon_key', 'medicine')
+            ->assertJsonPath('data.8.slug', 'oleo-de-cozinha')
+            ->assertJsonPath('data.8.icon_key', 'oil')
             ->assertJsonMissingPath('data.0.id');
     }
 

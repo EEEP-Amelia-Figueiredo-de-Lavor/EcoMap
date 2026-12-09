@@ -58,6 +58,6 @@ class DatabaseSchemaTest extends TestCase
 
         $this->assertTrue($point->fresh()->wasteCategories->first()->is($category));
         $this->assertCount(1, $point->fresh()->schedules);
-        $this->assertSame(8, WasteCategory::query()->count());
+        $this->assertSame(9, WasteCategory::query()->count());
     }
 }

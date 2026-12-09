@@ -80,12 +80,12 @@ class ContentAdminTest extends TestCase
     public function test_categorias_de_residuos_crud_e_protecao(): void
     {
         $created = $this->api('POST', 'admin/waste-categories', [
-            'name' => 'Óleo de cozinha', 'hazard_level' => 'medium', 'color_hex' => '#aa7700', 'icon_key' => 'oil',
-            'disposal_guidance' => 'Guarde em garrafa PET fechada.',
-        ])->assertCreated()->assertJsonPath('data.slug', 'oleo-de-cozinha')->assertJsonPath('data.color_hex', '#AA7700')->json('data');
+            'name' => 'Tecidos e roupas', 'hazard_level' => 'low', 'color_hex' => '#aa7700', 'icon_key' => 'textile',
+            'disposal_guidance' => 'Entregue limpos e secos.',
+        ])->assertCreated()->assertJsonPath('data.slug', 'tecidos-e-roupas')->assertJsonPath('data.color_hex', '#AA7700')->json('data');
 
         $this->api('PATCH', "admin/waste-categories/{$created['uuid']}", ['is_active' => false])->assertOk();
-        $this->logoutClient()->api('GET', 'waste-categories')->assertJsonCount(8, 'data');
+        $this->logoutClient()->api('GET', 'waste-categories')->assertJsonCount(9, 'data');
 
         $this->loginAs($this->admin());
         $papel = WasteCategory::query()->where('slug', 'papel')->firstOrFail();
@@ -95,7 +95,7 @@ class ContentAdminTest extends TestCase
 
         $order = WasteCategory::query()->ordered()->pluck('uuid')->reverse()->values()->all();
         $this->api('PUT', 'admin/waste-categories/order', ['order' => $order])->assertOk();
-        $this->assertSame('medicamentos-vencidos', WasteCategory::query()->ordered()->first()->slug);
+        $this->assertSame('oleo-de-cozinha', WasteCategory::query()->ordered()->first()->slug);
     }
 
     public function test_categorias_de_conteudo(): void
