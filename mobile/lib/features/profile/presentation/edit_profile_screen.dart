@@ -13,7 +13,7 @@ import '../../../core/widgets/pill_field.dart';
 import '../../auth/presentation/session.dart';
 import '../data/account_repository.dart';
 
-/// "Editar meus dados": nome, e-mail, telefone e CPF.
+/// "Editar meus dados": nome, e-mail e telefone.
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
 
@@ -26,14 +26,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   late final _name = TextEditingController(text: _user.name);
   late final _email = TextEditingController(text: _user.email);
   late final _phone = TextEditingController(text: _user.phone ?? '');
-  final _cpf = TextEditingController();
   final _password = TextEditingController();
   bool _loading = false;
   Map<String, String?> _errors = {};
 
   @override
   void dispose() {
-    for (final c in [_name, _email, _phone, _cpf, _password]) {
+    for (final c in [_name, _email, _phone, _password]) {
       c.dispose();
     }
     super.dispose();
@@ -66,13 +65,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     if (_phone.text.trim() != (_user.phone ?? '')) {
       data['phone'] = _phone.text.trim().isEmpty ? null : _phone.text.trim();
     }
-    if (_cpf.text.trim().isNotEmpty) {
-      if (!isValidCpf(_cpf.text)) {
-        setState(() => _errors = {'cpf': 'CPF inválido. Confira os números.'});
-        return;
-      }
-      data['cpf'] = _cpf.text.trim();
-    }
     if (data.isEmpty) {
       showMessage(context, 'Nada foi alterado.');
       return;
@@ -99,7 +91,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       if (!mounted) return;
       setState(() {
         _errors = {
-          for (final f in ['name', 'email', 'phone', 'cpf', 'current_password'])
+          for (final f in ['name', 'email', 'phone', 'current_password'])
             f: e.fieldError(f),
         };
       });
@@ -151,17 +143,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           keyboardType: TextInputType.phone,
           inputFormatters: [PhoneInputFormatter()],
           errorText: _errors['phone'],
-        ),
-        const SizedBox(height: 12),
-        PillField(
-          label: _user.cpfMasked == null
-              ? 'Seu CPF (opcional):'
-              : 'Trocar CPF (atual: ${_user.cpfMasked}):',
-          controller: _cpf,
-          hint: '000.000.000-00',
-          keyboardType: TextInputType.number,
-          inputFormatters: [CpfInputFormatter()],
-          errorText: _errors['cpf'],
         ),
         const SizedBox(height: 28),
         Center(

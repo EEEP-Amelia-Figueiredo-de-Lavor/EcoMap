@@ -16,7 +16,7 @@ class UnlockAccountRequest extends ApiRequest
 
     public function attributes(): array
     {
-        return ['identifier' => 'e-mail ou CPF', 'code' => 'código'];
+        return ['identifier' => 'e-mail', 'code' => 'código'];
     }
 
     public function messages(): array

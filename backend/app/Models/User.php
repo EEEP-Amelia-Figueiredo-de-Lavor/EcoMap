@@ -24,7 +24,7 @@ class User extends Authenticatable
     protected $fillable = ['name', 'email', 'phone', 'password'];
 
     protected $hidden = [
-        'id', 'role_id', 'password', 'cpf_encrypted', 'cpf_hash',
+        'id', 'role_id', 'password',
         'two_factor_secret', 'two_factor_recovery_codes',
     ];
 
@@ -37,7 +37,6 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'must_change_password' => 'boolean',
-            'cpf_encrypted' => 'encrypted',
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',

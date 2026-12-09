@@ -94,7 +94,7 @@ Future<(ProviderContainer, FakeHttpAdapter)> _boot(
 void main() {
   testWidgets('sem sessão, abre o login', (tester) async {
     await _boot(tester, handler: (_) => (200, {'data': []}));
-    expect(find.text('Digite seu E-mail ou CPF:'), findsOneWidget);
+    expect(find.text('Digite seu E-mail:'), findsOneWidget);
     expect(find.text('ENTRAR'), findsOneWidget);
   });
 

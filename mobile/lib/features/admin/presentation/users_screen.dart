@@ -327,7 +327,6 @@ class UserDetailScreen extends ConsumerWidget {
                 _Info('Situação', u.statusLabel),
                 _Info('Perfil', u.roleName ?? 'Cidadão'),
                 _Info('E-mail confirmado', u.emailVerified ? 'Sim' : 'Não'),
-                if (u.cpfMasked != null) _Info('CPF', u.cpfMasked!),
                 if ((u.phone ?? '').isNotEmpty) _Info('Telefone', u.phone!),
                 if (u.isAdmin)
                   _Info(

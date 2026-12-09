@@ -32,7 +32,7 @@ Login ──> Início ──[DESCARTAR AGORA]──> Escolha seu lixo ──[cat
 
 | Tela | Elementos | Comportamento |
 |---|---|---|
-| **Login** | Cabeçalho (logo + "EcoMap"), título "Faça seu login:", campo "Digite seu E-mail ou CPF:", campo de senha, "Esqueceu sua senha? Redefinir senha", botão ENTRAR, "Não possui uma conta?" + botão CRIE SUA CONTA, rodapé de créditos, fundo de folhas | Rodapé: "© Pensado, desenhado e desenvolvido por 3º informática 2026". Administradores entram pela mesma tela; o código do 2FA é pedido em seguida (seção 8.1). |
+| **Login** | Cabeçalho (logo + "EcoMap"), título "Faça seu login:", campo "Digite seu E-mail:", campo de senha, "Esqueceu sua senha? Redefinir senha", botão ENTRAR, "Não possui uma conta?" + botão CRIE SUA CONTA, rodapé de créditos, fundo de folhas | Rodapé: "© Pensado, desenhado e desenvolvido por 3º informática 2026". Administradores entram pela mesma tela; o código do 2FA é pedido em seguida (seção 8.1). |
 | **Início** | Logo + título "Você está aqui:", mapa em moldura arredondada centrado na localização do usuário, botão DESCARTAR AGORA sobre o mapa, avatar do perfil (canto inferior esquerdo), "Olá, {nome}!" e "Saiba onde descartar seu lixo corretamente!" | Avatar abre o Perfil |
 | **Escolha seu lixo** | Título "Escolha seu lixo", mapa esmaecido ao fundo, painel com a lista de categorias (círculo colorido com ícone + nome em caixa alta), botão DESCARTAR AGORA | Uma categoria por vez; ao tocar, abre Pontos de coleta filtrado |
 | **Pontos de coleta** | Título "PONTOS DE COLETA", botão fechar (X vermelho), mapa com marcadores na **cor da categoria escolhida**, indicador da categoria (círculo com cor e ícone, canto inferior esquerdo) | X volta para a escolha da categoria; marcadores carregam conforme a área visível do mapa |
@@ -132,7 +132,7 @@ Use os valores como referência e ajuste com bom senso para telas menores; títu
 |---|---|---|
 | Nome do app | **Definido: EcoMap.** O "NOME DO RPOJETO" do design é espaço reservado | Usar "EcoMap" no cabeçalho e em todo o app |
 | Logo | **Definida:** `assets/logo.png`, usada como está. As regras contra visual de IA (seção 6) valem para as telas, não para a logo. | Usar no cabeçalho das telas (no lugar do quadrado "LOGO") e como ícone do app, gerado com `flutter_launcher_icons` (fundo adaptativo do Android na cor creme da logo, `#FBF8EF`) |
-| Login por "E-mail ou CPF" | **Definido: mantido.** CPF opcional no cadastro, guardado criptografado | Um único campo aceita e-mail ou CPF; o app detecta pelo formato (11 dígitos = CPF, com ou sem máscara) |
+| Login por "E-mail ou CPF" | **Revisto: removido.** O app não pede CPF | Entrada somente por e-mail, para guardar o mínimo de dados pessoais |
 | Campo de busca em "Tipos aceitos" | **Definido:** filtra a lista do que aquele ponto aceita | Filtro local, sem chamada à API |
 | Telas sem design | Cadastro, verificação de e-mail, redefinir senha, perfil, segurança, privacidade, excluir conta, guia da categoria, conteúdos educativos, sugerir ponto, minhas sugestões e toda a área administrativa | Criadas pela equipe com o Claude, conforme as seções 6 a 8 |
 | Estados sem design | Carregando, vazio, erro de conexão, localização negada, ponto sem horário informado | Seção 7.13 |
@@ -185,7 +185,7 @@ Texto original: o design não tem barra de navegação inferior; o app é guiado
 ### 7.2 Cadastro ("Crie sua conta")
 
 - Mesma estrutura do login: cabeçalho, fundo de folhas, título "Crie sua conta:" em Lilita One.
-- Campos em pílula, com rótulo acima: "Seu nome:", "Seu e-mail:", "Seu CPF (opcional):" com máscara `000.000.000-00`, "Crie uma senha:", "Repita a senha:".
+- Campos em pílula, com rótulo acima: "Seu nome:", "Seu e-mail:", "Crie uma senha:", "Repita a senha:".
 - Abaixo da senha, os requisitos aparecem como lista que vai sendo marcada enquanto a pessoa digita ("8 caracteres ou mais", "letras e números"), em vez de um medidor colorido genérico.
 - Dois checkboxes obrigatórios, cada um com link que abre o texto no próprio app: "Li e aceito os Termos de uso" e "Li e aceito a Política de privacidade". Um terceiro, desmarcado por padrão: "Quero receber novidades do EcoMap".
 - Botão CRIAR CONTA; abaixo, "Já tem uma conta? Entrar".
@@ -203,7 +203,7 @@ Texto original: o design não tem barra de navegação inferior; o app é guiado
 
 Tudo no app, sem página web:
 
-1. "Redefinir senha": campo "Seu e-mail ou CPF:", botão ENVIAR CÓDIGO. Depois do envio, sempre a mesma mensagem: "Se existir uma conta com esses dados, enviamos um código para o e-mail cadastrado."
+1. "Redefinir senha": campo "Seu e-mail:", botão ENVIAR CÓDIGO. Depois do envio, sempre a mesma mensagem: "Se existir uma conta com esses dados, enviamos um código para o e-mail cadastrado."
 2. Campo do código de 6 dígitos (mesmo componente da verificação de e-mail).
 3. "Crie uma nova senha:" e "Repita a senha:", com os requisitos visíveis. Botão SALVAR SENHA.
 4. Volta ao login com "Senha alterada. Entre com a nova senha." Todos os aparelhos conectados são desconectados.
@@ -211,7 +211,7 @@ Tudo no app, sem página web:
 ### 7.5 Perfil
 
 - Cabeçalho com logo e título "Meu perfil".
-- Bloco do usuário: avatar grande com a inicial, nome em Lilita One, e-mail e CPF mascarado (`***.456.789-**`) em Roboto. Para administradores, abaixo do nome, o perfil em texto ("Moderador").
+- Bloco do usuário: avatar grande com a inicial, nome em Lilita One, e-mail em Roboto. Para administradores, abaixo do nome, o perfil em texto ("Moderador").
 - Lista de opções em linhas simples, cada uma com ícone de traço à esquerda e seta à direita:
   - "Editar meus dados"
   - "Segurança" (senha, aparelhos conectados e verificação em duas etapas)
@@ -233,7 +233,7 @@ Tudo no app, sem página web:
 
 ### 7.7 Privacidade e dados
 
-- "O que o EcoMap guarda sobre você": nome, e-mail, CPF (mascarado), telefone, data de cadastro, número de sugestões enviadas.
+- "O que o EcoMap guarda sobre você": nome, e-mail, telefone, data de cadastro, número de sugestões enviadas.
 - Consentimentos com interruptor: "Receber novidades por e-mail". Termos de uso e política de privacidade aparecem como aceitos, com data e versão, e links para lê-los no app.
 - Texto curto: "Sua localização é usada só para mostrar os pontos perto de você e não fica guardada."
 
@@ -325,7 +325,7 @@ Mesmo app, mesmo visual, adaptado a tarefas de gestão no celular. Só aparece p
 - **Topo — mapa** (metade da altura da tela, moldura arredondada): o ponto sugerido em destaque com pino arrastável, para corrigir a posição, e os pontos já cadastrados num raio de 200 m em cinza.
 - **"Pontos próximos"** logo abaixo do mapa: nome, distância ("a 35 m") e categorias de cada ponto existente, com o botão "É este".
 - **Dados da sugestão**, em seções recolhíveis e editáveis: Local (nome, tipo), Endereço, Categorias aceitas (círculos com seleção múltipla e condições), Horários (com turno duplo), Contato. Campo alterado pelo administrador ganha a etiqueta "Corrigido"; tocar na etiqueta mostra o valor original enviado.
-- **Quem sugeriu:** nome, e-mail mascarado (`fu***@gmail.com`), membro desde, e histórico ("12 sugestões: 10 aprovadas, 2 recusadas"). Sem CPF.
+- **Quem sugeriu:** nome, e-mail mascarado (`fu***@gmail.com`), membro desde, e histórico ("12 sugestões: 10 aprovadas, 2 recusadas").
 - **Histórico** da sugestão (criação e avaliações anteriores).
 - **Barra fixa no rodapé** com dois botões lado a lado:
   - **Recusar** (borda e texto `close`): abre um painel inferior com o motivo obrigatório ("Local duplicado", "Local não encontrado", "Não aceita os resíduos informados", "Informações insuficientes", "Outro") e o campo "Explicação para o cidadão" (obrigatório, pré-preenchido conforme o motivo e editável). O cidadão vê essa explicação em Minhas sugestões.
@@ -348,7 +348,7 @@ Todas seguem o mesmo padrão: lista em linhas com busca em pílula e filtro em p
 | Categorias de resíduos | Lista com a ordem de exibição (arrastar para reordenar); formulário com nome, cor (com prévia do círculo e do marcador), ícone, orientação de descarte e riscos à saúde. Categoria com pontos vinculados só pode ser desativada. |
 | Conteúdos | Lista com status (Rascunho, Publicado, Arquivado); editor de texto em Markdown com abas "Escrever" e "Visualizar"; campo de fonte obrigatório para publicar. |
 | Categorias de conteúdo | Lista simples com nome, ordem e ativo/inativo. |
-| Usuários | Lista com e-mail e CPF mascarados; detalhe com dados, consentimentos e sugestões; suspender/reativar com motivo (pede a senha do administrador). |
+| Usuários | Lista com e-mail mascarado; detalhe com dados, consentimentos e sugestões; suspender/reativar com motivo (pede a senha do administrador). |
 | Administradores e perfis | Administradores: lista; "Dar perfil a um usuário" (busca por e-mail de um usuário existente com e-mail verificado → escolha do perfil → confirmação com senha); remover perfil; desconectar todos os aparelhos de um administrador. Perfis: lista; permissões por grupo com interruptores; perfis do sistema protegidos. |
 | Histórico de atividades | Lista somente leitura com filtros por administrador, ação, entidade e período; detalhe mostra o antes e depois das alterações. |
 | Configurações | Grupos: limite diário de sugestões, raio padrão do mapa, prazos de retenção, textos legais (Termos de uso e Política de privacidade, com versão). Alterações pedem a senha e ficam no histórico. |

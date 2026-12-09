@@ -19,7 +19,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Edite o `.env`: dados do banco (`DB_CONNECTION=mariadb` ou `mysql`), `CPF_HASH_KEY` e `ECOMAP_SUPER_ADMIN_*` (as instruções estão no próprio arquivo).
+Edite o `.env`: dados do banco (`DB_CONNECTION=mariadb` ou `mysql`), `ECOMAP_SUPER_ADMIN_*` (as instruções estão no próprio arquivo).
 
 ```bash
 php artisan migrate --seed   # dados essenciais

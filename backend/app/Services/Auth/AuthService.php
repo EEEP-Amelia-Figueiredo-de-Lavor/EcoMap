@@ -12,7 +12,6 @@ use App\Models\User;
 use App\Services\AdminActivityLogger;
 use App\Services\SettingsService;
 use App\Services\VerificationCodeService;
-use App\Support\Cpf;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -21,7 +20,7 @@ use Illuminate\Support\Str;
 
 class AuthService
 {
-    public const INVALID_CREDENTIALS = 'E-mail/CPF ou senha incorretos.';
+    public const INVALID_CREDENTIALS = 'E-mail ou senha incorretos.';
 
     public function __construct(
         private readonly LoginThrottle $throttle,
@@ -36,7 +35,7 @@ class AuthService
      * Cadastro de cidadão com consentimentos (versões registradas) e envio do
      * código de verificação de e-mail.
      *
-     * @param  array{name: string, email: string, cpf?: ?string, phone?: ?string, password: string, communications?: bool, device_name: string}  $data
+     * @param  array{name: string, email: string, phone?: ?string, password: string, communications?: bool, device_name: string}  $data
      * @return array{user: User, token: string}
      */
     public function register(array $data, ?string $ip): array
@@ -48,12 +47,6 @@ class AuthService
                 'phone' => $data['phone'] ?? null,
                 'password' => $data['password'],
             ]);
-            if (! empty($data['cpf'])) {
-                $user->forceFill([
-                    'cpf_encrypted' => Cpf::normalize($data['cpf']),
-                    'cpf_hash' => Cpf::hash($data['cpf']),
-                ]);
-            }
             $user->save();
 
             foreach ([LegalDocument::TermsOfUse, LegalDocument::PrivacyPolicy] as $document) {
@@ -84,15 +77,7 @@ class AuthService
 
     public function findByIdentifier(string $identifier): ?User
     {
-        $identifier = trim($identifier);
-
-        if (Cpf::looksLikeCpf($identifier)) {
-            return Cpf::isValid($identifier)
-                ? User::query()->where('cpf_hash', Cpf::hash($identifier))->first()
-                : null;
-        }
-
-        return User::query()->where('email', mb_strtolower($identifier))->first();
+        return User::query()->where('email', mb_strtolower(trim($identifier)))->first();
     }
 
     /**

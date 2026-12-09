@@ -16,7 +16,6 @@ use App\Services\AccountService;
 use App\Services\AdminActivityLogger;
 use App\Services\RoleService;
 use App\Services\UserAdminService;
-use App\Support\Cpf;
 use App\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -55,9 +54,6 @@ class UserController extends Controller
             $query->where(function ($q) use ($term) {
                 $like = '%'.addcslashes($term, '%_\\').'%';
                 $q->where('name', 'like', $like)->orWhere('email', 'like', $like);
-                if (Cpf::isValid($term)) {
-                    $q->orWhere('cpf_hash', Cpf::hash($term));
-                }
             });
         }
 

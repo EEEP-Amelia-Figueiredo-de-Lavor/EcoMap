@@ -10,7 +10,7 @@ use App\Support\Mask;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** Ponto na área administrativa, com situação, autoria e histórico. Sem CPF. */
+/** Ponto na área administrativa, com situação, autoria e histórico. */
 class AdminPointResource extends JsonResource
 {
     public function toArray(Request $request): array

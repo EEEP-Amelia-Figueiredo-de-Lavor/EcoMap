@@ -2,7 +2,6 @@ import 'package:ecomap/app/router.dart';
 import 'package:ecomap/app/routes.dart';
 import 'package:ecomap/core/map/geo.dart';
 import 'package:ecomap/core/network/paginated.dart';
-import 'package:ecomap/core/utils/formatters.dart';
 import 'package:ecomap/core/widgets/password_requirements.dart';
 import 'package:ecomap/features/auth/domain/user.dart';
 import 'package:ecomap/features/auth/presentation/session.dart';
@@ -33,22 +32,6 @@ SessionState _signedIn(AppUser u, {bool justRegistered = false}) =>
     );
 
 void main() {
-  group('CPF', () {
-    test('valida dígitos verificadores', () {
-      expect(isValidCpf('529.982.247-25'), isTrue);
-      expect(isValidCpf('52998224725'), isTrue);
-      expect(isValidCpf('529.982.247-24'), isFalse);
-      expect(isValidCpf('111.111.111-11'), isFalse);
-      expect(isValidCpf('123'), isFalse);
-    });
-
-    test('formata e reconhece CPF', () {
-      expect(formatCpf('52998224725'), '529.982.247-25');
-      expect(looksLikeCpf('529.982.247-25'), isTrue);
-      expect(looksLikeCpf('pessoa@example.com'), isFalse);
-    });
-  });
-
   test('política de senha: tamanho mínimo, letras e números', () {
     expect(PasswordPolicy.valid('abc12345', 8), isTrue);
     expect(PasswordPolicy.valid('abcdefgh', 8), isFalse);

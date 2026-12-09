@@ -13,6 +13,6 @@ class ForgotPasswordRequest extends ApiRequest
 
     public function attributes(): array
     {
-        return ['identifier' => 'e-mail ou CPF'];
+        return ['identifier' => 'e-mail'];
     }
 }

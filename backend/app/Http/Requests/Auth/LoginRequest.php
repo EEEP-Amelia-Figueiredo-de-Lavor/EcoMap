@@ -17,6 +17,6 @@ class LoginRequest extends ApiRequest
 
     public function attributes(): array
     {
-        return ['identifier' => 'e-mail ou CPF', 'password' => 'senha', 'device_name' => 'nome do aparelho'];
+        return ['identifier' => 'e-mail', 'password' => 'senha', 'device_name' => 'nome do aparelho'];
     }
 }

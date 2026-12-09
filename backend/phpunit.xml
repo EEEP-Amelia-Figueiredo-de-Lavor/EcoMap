@@ -31,7 +31,6 @@
              No CI, a variável do workflow tem prioridade. -->
         <env name="DB_DATABASE" value="ecomap_test"/>
         <env name="APP_LOCALE" value="pt_BR"/>
-        <env name="CPF_HASH_KEY" value="chave-somente-para-testes-0123456789abcdef"/>
         <env name="GOOGLE_MAPS_SERVER_KEY" value=""/>
         <env name="ECOMAP_SUPER_ADMIN_EMAIL" value=""/>
         <env name="ECOMAP_SUPER_ADMIN_PASSWORD" value=""/>

@@ -18,7 +18,7 @@ class LogSemParametrosTest extends TestCase
         try {
             User::factory()->create(['email' => 'log@example.com']);
             $this->api('POST', 'auth/login', ['identifier' => 'log@example.com', 'password' => 'SenhaSecretaDigitada987', 'device_name' => 'x'])
-                ->assertStatus(422)->assertJsonPath('message', 'E-mail/CPF ou senha incorretos.');
+                ->assertStatus(422)->assertJsonPath('message', 'E-mail ou senha incorretos.');
 
             $this->assertFileExists($path, 'O erro de login deveria ser registrado.');
             $log = file_get_contents($path);

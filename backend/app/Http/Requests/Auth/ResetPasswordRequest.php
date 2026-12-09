@@ -21,7 +21,7 @@ class ResetPasswordRequest extends ApiRequest
 
     public function attributes(): array
     {
-        return ['identifier' => 'e-mail ou CPF', 'code' => 'código', 'password' => 'nova senha'];
+        return ['identifier' => 'e-mail', 'code' => 'código', 'password' => 'nova senha'];
     }
 
     public function messages(): array

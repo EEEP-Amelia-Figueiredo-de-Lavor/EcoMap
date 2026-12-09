@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\RateLimiter;
  * - 5 por minuto por identificador + IP, com bloqueio progressivo (1, 2, 4 … até 60 min);
  * - qualquer conta bloqueada por alguns minutos após 5 erros (senha ou código), seja qual
  *   for o IP. Identificadores sem conta também "travam", para a resposta não revelar
- *   quais e-mails/CPFs estão cadastrados. O dono pode desbloquear antes com um
+ *   quais e-mails estão cadastrados. O dono pode desbloquear antes com um
  *   código enviado ao e-mail, que mostra os aparelhos que erraram a senha.
  */
 class LoginThrottle

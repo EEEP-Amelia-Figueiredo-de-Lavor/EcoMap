@@ -6,7 +6,6 @@ use App\Mail\SecurityNoticeMail;
 use App\Models\AdminActivityLog;
 use App\Models\Role;
 use App\Models\User;
-use App\Support\Cpf;
 use App\Support\PermissionCatalog;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -22,18 +21,15 @@ class UsersAndRolesTest extends TestCase
         $this->loginAs($this->admin);
     }
 
-    public function test_lista_mascara_email_e_cpf_e_detalhe_registra_acesso(): void
+    public function test_lista_mascara_email_e_detalhe_registra_acesso(): void
     {
         $citizen = User::factory()->create(['name' => 'Aaa Cidadã', 'email' => 'fulana@gmail.com']);
-        $citizen->forceFill(['cpf_encrypted' => '52998224725', 'cpf_hash' => Cpf::hash('52998224725')])->save();
 
         $list = $this->api('GET', 'admin/users?search=fulana')->assertOk();
-        $list->assertJsonPath('data.0.email', 'fu***@gmail.com')->assertJsonPath('data.0.cpf_masked', '***.982.247-**');
-        $this->api('GET', 'admin/users?search=529.982.247-25')->assertOk()->assertJsonCount(1, 'data');
+        $list->assertJsonPath('data.0.email', 'fu***@gmail.com');
 
         $this->api('GET', "admin/users/{$citizen->uuid}")->assertOk()
-            ->assertJsonPath('data.email', 'fulana@gmail.com')
-            ->assertJsonPath('data.cpf_masked', '***.982.247-**');
+            ->assertJsonPath('data.email', 'fulana@gmail.com');
         $this->assertTrue(AdminActivityLog::query()->where('action', 'user.viewed')->exists());
     }
 

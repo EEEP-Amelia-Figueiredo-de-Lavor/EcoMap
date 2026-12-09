@@ -79,7 +79,6 @@ MD;
 
 ## O que guardamos
 - Nome, e-mail e senha (guardada só em forma criptografada), para criar e proteger sua conta.
-- CPF (opcional), guardado criptografado, usado só para identificar você e permitir o login por CPF.
 - Telefone (opcional).
 - Os pontos de coleta que você sugerir.
 - O registro dos termos que você aceitou, com data, versão e endereço IP.
