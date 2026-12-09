@@ -16,9 +16,6 @@ return [
     // Fuso horário de exibição. O banco e a aplicação trabalham em UTC.
     'display_timezone' => 'America/Sao_Paulo',
 
-    // Chave do HMAC-SHA256 do CPF (nunca reutilizar o APP_KEY).
-    'cpf_hash_key' => env('CPF_HASH_KEY'),
-
     'super_admin' => [
         'name' => env('ECOMAP_SUPER_ADMIN_NAME', 'Super administrador'),
         'email' => env('ECOMAP_SUPER_ADMIN_EMAIL'),

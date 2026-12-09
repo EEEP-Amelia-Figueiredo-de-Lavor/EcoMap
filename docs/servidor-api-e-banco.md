@@ -58,7 +58,6 @@ O `.env` de produção é criado à mão no servidor e **nunca** vai para o repo
 | `DB_*` | Banco `ecomap`, com o usuário da seção 3 |
 | `QUEUE_CONNECTION` | `database` (os e-mails saem pela fila) |
 | `MAIL_*` | SMTP. Com Gmail: `smtp.gmail.com`, porta `587`, uma **senha de app** e `MAIL_FROM_ADDRESS` igual ao usuário |
-| `CPF_HASH_KEY` | Valor longo e aleatório. **Não mude depois de criar contas**, senão os CPFs já salvos deixam de bater |
 | `ECOMAP_SUPER_ADMIN_*` | Primeiro administrador, criado pelo `EssentialSeeder`. Troque a senha no primeiro acesso |
 | `GEOCODING_PROVIDER` | `auto`: usa o Google se houver chave e o OpenStreetMap se não houver. Também aceita `osm`, `google` ou `off` |
 | `GEOCODING_USER_AGENT` | Identificação com contato, exigida pela política do Nominatim |

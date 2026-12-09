@@ -14,7 +14,6 @@ use App\Models\User;
 use App\Models\UserConsent;
 use App\Services\Auth\LoginThrottle;
 use App\Services\Auth\TokenService;
-use App\Support\Cpf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -37,7 +36,7 @@ class AccountService
      * Edição dos próprios dados. Trocar o e-mail exige a senha atual, avisa o
      * endereço antigo e pede nova verificação do novo.
      *
-     * @param  array{name?: string, email?: string, phone?: ?string, cpf?: ?string, current_password?: string}  $data
+     * @param  array{name?: string, email?: string, phone?: ?string, current_password?: string}  $data
      */
     public function updateProfile(User $user, array $data): User
     {
@@ -60,11 +59,6 @@ class AccountService
         if ($emailChanged) {
             $user->email = mb_strtolower(trim($data['email']));
             $user->email_verified_at = null;
-        }
-        if (array_key_exists('cpf', $data)) {
-            $user->forceFill($data['cpf']
-                ? ['cpf_encrypted' => Cpf::normalize($data['cpf']), 'cpf_hash' => Cpf::hash($data['cpf'])]
-                : ['cpf_encrypted' => null, 'cpf_hash' => null]);
         }
 
         $user->save();
@@ -226,7 +220,7 @@ class AccountService
     }
 
     /**
-     * Exclusão de conta (LGPD): anonimiza dados pessoais, apaga CPF e 2FA,
+     * Exclusão de conta (LGPD): anonimiza dados pessoais, apaga telefone e 2FA,
      * invalida a senha, remove o perfil, revoga tokens e recusa as sugestões
      * pendentes. Os consentimentos ficam como prova.
      */
@@ -270,8 +264,6 @@ class AccountService
                 'name' => 'Conta excluída',
                 'email' => substr($anonymous, 0, 60).'@anonimizado.invalid',
                 'phone' => null,
-                'cpf_encrypted' => null,
-                'cpf_hash' => null,
                 'two_factor_secret' => null,
                 'two_factor_recovery_codes' => null,
                 'two_factor_confirmed_at' => null,

@@ -18,7 +18,7 @@ import '../data/auth_repository.dart';
 class UnlockAccountScreen extends ConsumerStatefulWidget {
   const UnlockAccountScreen({super.key, this.identifier});
 
-  /// E-mail ou CPF digitado no login (opcional).
+  /// E-mail digitado no login (opcional).
   final String? identifier;
 
   @override
@@ -45,7 +45,7 @@ class _UnlockAccountScreenState extends ConsumerState<UnlockAccountScreen> {
 
   Future<void> _sendCode() async {
     if (_identifier.text.trim().isEmpty) {
-      setState(() => _errors = {'identifier': 'Digite seu e-mail ou CPF.'});
+      setState(() => _errors = {'identifier': 'Digite seu e-mail.'});
       return;
     }
     setState(() {
@@ -127,7 +127,7 @@ class _UnlockAccountScreenState extends ConsumerState<UnlockAccountScreen> {
             ),
             const SizedBox(height: 20),
             PillField(
-              label: 'Seu e-mail ou CPF:',
+              label: 'Seu e-mail:',
               controller: _identifier,
               keyboardType: TextInputType.emailAddress,
               autofocus: widget.identifier == null,

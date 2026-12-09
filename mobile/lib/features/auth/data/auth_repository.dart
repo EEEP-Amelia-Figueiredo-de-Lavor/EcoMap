@@ -92,7 +92,6 @@ class AuthRepository {
   Future<LoginResult> register({
     required String name,
     required String email,
-    String? cpf,
     required String password,
     required String passwordConfirmation,
     required bool acceptTerms,
@@ -104,7 +103,6 @@ class AuthRepository {
       data: {
         'name': name.trim(),
         'email': email.trim(),
-        if (cpf != null && cpf.trim().isNotEmpty) 'cpf': cpf.trim(),
         'password': password,
         'password_confirmation': passwordConfirmation,
         'accept_terms': acceptTerms,

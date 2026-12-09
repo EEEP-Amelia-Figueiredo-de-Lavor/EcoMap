@@ -46,7 +46,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   Future<void> _sendCode() async {
     if (_identifier.text.trim().isEmpty) {
-      setState(() => _errors = {'identifier': 'Digite seu e-mail ou CPF.'});
+      setState(() => _errors = {'identifier': 'Digite seu e-mail.'});
       return;
     }
     setState(() {
@@ -154,7 +154,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ...switch (_step) {
           1 => [
             PillField(
-              label: 'Seu e-mail ou CPF:',
+              label: 'Seu e-mail:',
               controller: _identifier,
               keyboardType: TextInputType.emailAddress,
               autofocus: true,

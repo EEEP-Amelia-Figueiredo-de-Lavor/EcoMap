@@ -2,11 +2,10 @@
 
 namespace App\Http\Resources;
 
-use App\Support\Cpf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** Dados do próprio usuário. O CPF só aparece mascarado. */
+/** Dados do próprio usuário. */
 class MeResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -17,7 +16,6 @@ class MeResource extends JsonResource
             'email' => $this->email,
             'email_verified' => $this->hasVerifiedEmail(),
             'phone' => $this->phone,
-            'cpf_masked' => Cpf::mask($this->cpf_encrypted),
             'is_admin' => $this->isAdmin(),
             'role' => $this->isAdmin() ? [
                 'name' => $this->role?->name,

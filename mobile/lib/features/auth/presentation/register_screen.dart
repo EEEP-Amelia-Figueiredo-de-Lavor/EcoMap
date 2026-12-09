@@ -6,7 +6,6 @@ import '../../../app/routes.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/palette.dart';
-import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/password_requirements.dart';
 import '../../../core/widgets/pill_button.dart';
@@ -25,7 +24,6 @@ class RegisterScreen extends ConsumerStatefulWidget {
 class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _name = TextEditingController();
   final _email = TextEditingController();
-  final _cpf = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _terms = false;
@@ -37,7 +35,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _email, _cpf, _password, _confirm]) {
+    for (final c in [_name, _email, _password, _confirm]) {
       c.dispose();
     }
     super.dispose();
@@ -48,9 +46,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (_name.text.trim().length < 2) errors['name'] = 'Digite seu nome.';
     if (!_email.text.contains('@')) {
       errors['email'] = 'Digite um e-mail válido.';
-    }
-    if (_cpf.text.isNotEmpty && !isValidCpf(_cpf.text)) {
-      errors['cpf'] = 'CPF inválido. Confira os números.';
     }
     if (!PasswordPolicy.valid(_password.text, 8)) {
       errors['password'] =
@@ -84,7 +79,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           .register(
             name: _name.text,
             email: _email.text,
-            cpf: _cpf.text,
             password: _password.text,
             passwordConfirmation: _confirm.text,
             acceptTerms: _terms,
@@ -102,7 +96,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           for (final f in [
             'name',
             'email',
-            'cpf',
             'password',
             'accept_terms',
             'accept_privacy',
@@ -191,16 +184,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               ),
               const SizedBox(height: 12),
               PillField(
-                label: 'Seu CPF (opcional):',
-                controller: _cpf,
-                hint: '000.000.000-00',
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.next,
-                inputFormatters: [CpfInputFormatter()],
-                errorText: _errors['cpf'],
-              ),
-              const SizedBox(height: 12),
-              PillField(
                 label: 'Crie uma senha:',
                 controller: _password,
                 password: true,
@@ -277,12 +260,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               child: const Text('Entrar'),
             ),
           ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Seu CPF fica guardado criptografado e só aparece mascarado.',
-          style: context.mutedText,
-          textAlign: TextAlign.center,
         ),
       ],
     );

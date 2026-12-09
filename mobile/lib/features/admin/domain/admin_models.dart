@@ -279,7 +279,6 @@ class AdminUser {
     required this.name,
     required this.email,
     required this.emailVerified,
-    this.cpfMasked,
     this.phone,
     required this.status,
     required this.statusLabel,
@@ -296,7 +295,6 @@ class AdminUser {
   final String name;
   final String email;
   final bool emailVerified;
-  final String? cpfMasked;
   final String? phone;
   final String status;
   final String statusLabel;
@@ -318,7 +316,6 @@ class AdminUser {
       name: json['name'] as String? ?? '',
       email: json['email'] as String? ?? '',
       emailVerified: json['email_verified'] == true,
-      cpfMasked: json['cpf_masked'] as String?,
       phone: json['phone'] as String?,
       status: _map(json['status'])['value'] as String? ?? 'active',
       statusLabel: _map(json['status'])['label'] as String? ?? '',

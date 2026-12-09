@@ -59,8 +59,6 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                     const SizedBox(height: 4),
                     Text(user.email, style: AppText.bodyText),
-                    if (user.cpfMasked != null)
-                      Text('CPF ${user.cpfMasked}', style: context.mutedText),
                   ],
                 ),
               ),

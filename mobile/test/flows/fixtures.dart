@@ -203,7 +203,6 @@ Map<String, dynamic> me({bool admin = false}) => {
   'email': admin ? 'admin@example.com' : 'maria@example.com',
   'email_verified': true,
   'phone': '(11) 90000-0000',
-  'cpf_masked': '***.456.789-**',
   'is_admin': admin,
   'role': admin
       ? {
@@ -334,7 +333,6 @@ Map<String, dynamic> adminUser(int i) => {
   ][i % 5],
   'email': 'pessoa$i@example.com',
   'email_verified': i != 2,
-  'cpf_masked': '***.${100 + i}.789-**',
   'phone': '(11) 9000$i-0000',
   'status': i == 3
       ? {'value': 'suspended', 'label': 'Suspenso'}

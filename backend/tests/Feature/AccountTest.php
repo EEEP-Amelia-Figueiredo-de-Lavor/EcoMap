@@ -8,7 +8,6 @@ use App\Models\CollectionPoint;
 use App\Models\User;
 use App\Models\WasteCategory;
 use App\Services\Auth\TwoFactorService;
-use App\Support\Cpf;
 use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\Mail;
 use PragmaRX\Google2FA\Google2FA;
@@ -16,15 +15,12 @@ use Tests\TestCase;
 
 class AccountTest extends TestCase
 {
-    public function test_perfil_mostra_cpf_mascarado_e_nunca_o_id(): void
+    public function test_perfil_nunca_mostra_id_nem_senha(): void
     {
         $user = User::factory()->create();
-        $user->forceFill(['cpf_encrypted' => '52998224725', 'cpf_hash' => Cpf::hash('52998224725')])->save();
 
         $this->loginAs($user)->api('GET', 'me')->assertOk()
-            ->assertJsonPath('data.cpf_masked', '***.982.247-**')
             ->assertJsonMissingPath('data.id')
-            ->assertJsonMissingPath('data.cpf_encrypted')
             ->assertJsonMissingPath('data.password');
     }
 
@@ -154,7 +150,6 @@ class AccountTest extends TestCase
     public function test_excluir_conta_anonimiza_e_recusa_pendentes(): void
     {
         $user = User::factory()->create(['email' => 'apagar@example.com', 'phone' => '88999990000']);
-        $user->forceFill(['cpf_encrypted' => '52998224725', 'cpf_hash' => Cpf::hash('52998224725')])->save();
         $user->consents()->create(['consent_type' => 'terms_of_use', 'document_version' => '0.1', 'granted_at' => now()]);
         app(TwoFactorService::class)->start($user);
 
@@ -171,8 +166,6 @@ class AccountTest extends TestCase
         $this->assertSame('Conta excluída', $fresh->name);
         $this->assertStringEndsWith('@anonimizado.invalid', $fresh->email);
         $this->assertNull($fresh->phone);
-        $this->assertNull($fresh->cpf_hash);
-        $this->assertNull($fresh->cpf_encrypted);
         $this->assertNull($fresh->two_factor_secret);
         $this->assertSame(0, $fresh->tokens()->count());
         $this->assertSame(1, $fresh->consents()->count(), 'Consentimentos são mantidos como prova.');

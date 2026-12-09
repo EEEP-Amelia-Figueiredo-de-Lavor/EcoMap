@@ -10,7 +10,6 @@ use App\Models\AdminActivityLog;
 use App\Models\User;
 use App\Models\VerificationCode;
 use App\Services\Auth\TwoFactorService;
-use App\Support\Cpf;
 use Database\Factories\UserFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -26,7 +25,6 @@ class AuthTest extends TestCase
         return array_merge([
             'name' => 'Cidadã de Exemplo',
             'email' => 'cidada@example.com',
-            'cpf' => '529.982.247-25',
             'password' => 'senhaBoa123',
             'password_confirmation' => 'senhaBoa123',
             'accept_terms' => true,
@@ -43,13 +41,10 @@ class AuthTest extends TestCase
         $response->assertCreated()
             ->assertJsonPath('user.email', 'cidada@example.com')
             ->assertJsonPath('user.email_verified', false)
-            ->assertJsonPath('user.cpf_masked', '***.982.247-**')
             ->assertJsonMissingPath('user.id');
         $this->assertNotEmpty($response->json('token'));
 
         $user = User::query()->where('email', 'cidada@example.com')->firstOrFail();
-        $this->assertSame(Cpf::hash('52998224725'), $user->cpf_hash);
-        $this->assertNotSame('52998224725', $user->getRawOriginal('cpf_encrypted'));
         $this->assertEqualsCanonicalizing(
             ['terms_of_use', 'privacy_policy', 'communications'],
             $user->consents->map(fn ($c) => $c->consent_type->value)->all(),
@@ -58,24 +53,21 @@ class AuthTest extends TestCase
         Mail::assertQueued(VerificationCodeMail::class);
     }
 
-    public function test_cadastro_valida_cpf_termos_senha_e_duplicidade(): void
+    public function test_cadastro_valida_termos_senha_e_duplicidade(): void
     {
         User::factory()->create(['email' => 'cidada@example.com']);
 
         $this->api('POST', 'auth/register', $this->registerPayload([
-            'cpf' => '111.111.111-11', 'accept_terms' => false, 'password' => 'curta', 'password_confirmation' => 'curta',
-        ]))->assertUnprocessable()->assertJsonValidationErrors(['cpf', 'accept_terms', 'password', 'email']);
+            'accept_terms' => false, 'password' => 'curta', 'password_confirmation' => 'curta',
+        ]))->assertUnprocessable()->assertJsonValidationErrors(['accept_terms', 'password', 'email']);
     }
 
-    public function test_login_por_email_e_por_cpf(): void
+    public function test_login_por_email_ignorando_maiusculas(): void
     {
         $this->api('POST', 'auth/register', $this->registerPayload())->assertCreated();
 
         $this->api('POST', 'auth/login', ['identifier' => 'CIDADA@example.com', 'password' => 'senhaBoa123', 'device_name' => 'PC'])
             ->assertOk()->assertJsonPath('two_factor_required', false)->assertJsonStructure(['token', 'user']);
-
-        $this->api('POST', 'auth/login', ['identifier' => '52998224725', 'password' => 'senhaBoa123', 'device_name' => 'PC'])
-            ->assertOk()->assertJsonStructure(['token']);
     }
 
     public function test_mesma_mensagem_para_usuario_inexistente_e_senha_errada(): void
@@ -85,8 +77,8 @@ class AuthTest extends TestCase
         $a = $this->api('POST', 'auth/login', ['identifier' => 'existe@example.com', 'password' => 'errada123', 'device_name' => 'x']);
         $b = $this->api('POST', 'auth/login', ['identifier' => 'naoexiste@example.com', 'password' => 'errada123', 'device_name' => 'x']);
 
-        $a->assertStatus(422)->assertJsonPath('message', 'E-mail/CPF ou senha incorretos.');
-        $b->assertStatus(422)->assertJsonPath('message', 'E-mail/CPF ou senha incorretos.');
+        $a->assertStatus(422)->assertJsonPath('message', 'E-mail ou senha incorretos.');
+        $b->assertStatus(422)->assertJsonPath('message', 'E-mail ou senha incorretos.');
     }
 
     /** Login a partir de um IP específico (para escapar do limite por identificador + IP). */

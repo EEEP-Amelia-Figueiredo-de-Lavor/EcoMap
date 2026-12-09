@@ -64,7 +64,6 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
         const SectionTitle('O que o EcoMap guarda sobre você', top: 4),
         _Data('Nome', user.name),
         _Data('E-mail', user.email),
-        _Data('CPF', user.cpfMasked ?? 'Não informado'),
         _Data('Telefone', user.phone ?? 'Não informado'),
         _Data('Data de cadastro', Dates.date(user.createdAt)),
         _Data('Sugestões enviadas', '${user.suggestionsCount}'),

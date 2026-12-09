@@ -42,7 +42,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       setState(
         () => _error = ApiException(
           statusCode: 422,
-          userMessage: 'Digite seu e-mail ou CPF e sua senha.',
+          userMessage: 'Digite seu e-mail e sua senha.',
         ),
       );
       return;
@@ -110,7 +110,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   const SizedBox(height: 16),
                                 ],
                                 PillField(
-                                  label: 'Digite seu E-mail ou CPF:',
+                                  label: 'Digite seu E-mail:',
                                   controller: _identifier,
                                   keyboardType: TextInputType.emailAddress,
                                   textInputAction: TextInputAction.next,

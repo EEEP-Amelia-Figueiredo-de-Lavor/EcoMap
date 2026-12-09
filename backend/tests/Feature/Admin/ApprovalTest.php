@@ -9,7 +9,6 @@ use App\Models\CollectionPointReview;
 use App\Models\User;
 use App\Models\WasteCategory;
 use App\Services\CollectionPointService;
-use App\Support\Cpf;
 use Tests\TestCase;
 
 class ApprovalTest extends TestCase
@@ -41,18 +40,16 @@ class ApprovalTest extends TestCase
         $this->api('GET', 'admin/collection-points?status=pending&possible_duplicate=1')->assertOk()->assertJsonCount(1, 'data');
     }
 
-    public function test_revisao_mostra_pontos_proximos_e_quem_sugeriu_sem_cpf(): void
+    public function test_revisao_mostra_pontos_proximos_e_quem_sugeriu(): void
     {
         $citizen = User::factory()->create(['email' => 'fulano@gmail.com']);
-        $citizen->forceFill(['cpf_encrypted' => '52998224725', 'cpf_hash' => Cpf::hash('52998224725')])->save();
         $suggestion = CollectionPoint::factory()->pending($citizen)->accepting($this->papel)->at(-6.3600, -39.3000)->create();
         $near = CollectionPoint::factory()->accepting($this->papel)->at(-6.3603, -39.3003)->create();
         CollectionPoint::factory()->accepting($this->papel)->at(-6.3700, -39.3100)->create();
 
         $this->api('GET', "admin/collection-points/{$suggestion->uuid}")->assertOk()
             ->assertJsonPath('data.submitted_by.email_masked', 'fu***@gmail.com')
-            ->assertJsonPath('data.submitted_by.suggestions.total', 1)
-            ->assertJsonMissingPath('data.submitted_by.cpf_masked');
+            ->assertJsonPath('data.submitted_by.suggestions.total', 1);
 
         $nearby = $this->api('GET', "admin/collection-points/{$suggestion->uuid}/nearby")->assertOk();
         $this->assertSame([$near->uuid], array_column($nearby->json('data'), 'uuid'));

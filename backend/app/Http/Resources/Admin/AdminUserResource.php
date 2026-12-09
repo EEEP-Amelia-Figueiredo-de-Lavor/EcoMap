@@ -3,12 +3,11 @@
 namespace App\Http\Resources\Admin;
 
 use App\Http\Resources\Dates;
-use App\Support\Cpf;
 use App\Support\Mask;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** Usuário na área administrativa: e-mail mascarado na lista, completo só no detalhe. CPF sempre mascarado. */
+/** Usuário na área administrativa: e-mail mascarado na lista, completo só no detalhe. */
 class AdminUserResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -20,7 +19,6 @@ class AdminUserResource extends JsonResource
             'name' => $this->name,
             'email' => $detailed ? $this->email : Mask::email($this->email),
             'email_verified' => $this->hasVerifiedEmail(),
-            'cpf_masked' => Cpf::mask($this->cpf_encrypted),
             'phone' => $this->when($detailed, $this->phone),
             'status' => ['value' => $this->status->value, 'label' => $this->status->label()],
             'role' => $this->role ? ['id' => $this->role->id, 'name' => $this->role->name, 'is_system' => $this->role->is_system] : null,
