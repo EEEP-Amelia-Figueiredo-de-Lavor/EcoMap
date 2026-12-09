@@ -474,7 +474,7 @@ Como o projeto ainda está em teste, serão criados dados de exemplo, **sempre i
 
 | Seeder | Conteúdo | Ambiente |
 |---|---|---|
-| `EssentialSeeder` | Perfis, permissões, o primeiro super administrador (e-mail e senha lidos do `.env`, nunca fixos no código; 2FA configurado no primeiro login), as 7 categorias de resíduos do design e os textos legais iniciais marcados como provisórios | Todos |
+| `EssentialSeeder` | Perfis, permissões, o primeiro super administrador (e-mail e senha lidos do `.env`, nunca fixos no código; 2FA configurado no primeiro login), as 7 categorias de resíduos do design e os termos de uso e a política de privacidade (versão 1.0, em `backend/database/legal`) | Todos |
 | `DemoSeeder` | Categorias de conteúdo, pontos de coleta (ativos e pendentes de avaliação), horários, usuários (cidadãos e um moderador) e conteúdos educativos de exemplo | **Bloqueado em produção** (o seeder aborta se `APP_ENV=production`) |
 
 Identificação dos dados fictícios:
