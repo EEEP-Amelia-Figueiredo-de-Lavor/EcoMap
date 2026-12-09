@@ -12,27 +12,14 @@
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <symbol id="mapa" viewBox="0 0 200 400" preserveAspectRatio="xMidYMid slice">
-      <rect width="200" height="400" fill="#eaf2df"/>
-      <rect x="-10" y="30" width="80" height="60" rx="8" fill="#cfe8b4"/>
-      <rect x="120" y="250" width="90" height="70" rx="8" fill="#cfe8b4"/>
-      <path d="M-10 330 C 60 300, 120 360, 210 320" stroke="#a9d3f0" stroke-width="22" fill="none"/>
-      <g stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round">
-        <path d="M-10 120 H210"/><path d="M-10 220 H210"/><path d="M60 -10 V410"/><path d="M150 -10 V410"/>
-        <path d="M-10 300 L210 180"/>
-      </g>
-      <g stroke="#f6f1d6" stroke-width="3" fill="none"><path d="M-10 170 H210"/><path d="M105 -10 V410"/></g>
-    </symbol>
-  </svg>
   <header class="topo">
     <a class="marca" href="./"><img src="img/icone.png" alt="" width="40" height="40"> EcoMap</a>
     <nav aria-label="Seções">
       <a href="#uso">Veja em uso</a>
-      <a href="#como-funciona">Como funciona</a>
       <a href="#residuos">Resíduos</a>
       <a href="#baixar">Baixar</a>
       <a href="#participe">Participe</a>
+      <a href="#duvidas">Dúvidas</a>
       <a href="#quem-faz">Quem faz</a>
     </nav>
   </header>
@@ -42,14 +29,17 @@
       <div class="capa-texto">
         <p class="selo">Projeto social · Iguatu, CE</p>
         <h1>Saiba onde descartar seu lixo corretamente</h1>
-        <p class="lead">O EcoMap mostra os pontos de coleta no mapa e explica o que fazer com cada tipo de resíduo. Gratuito e sem propaganda.</p>
+        <p class="lead">O EcoMap mostra os pontos de coleta no mapa, traça o caminho até eles e ensina o que fazer com cada tipo de resíduo. Gratuito e sem propaganda.</p>
         <div class="acoes">
           <a class="botao" href="baixar/ecomap.apk" download>Baixar para Android</a>
           <a class="botao-claro" href="#uso">Ver como funciona</a>
         </div>
         <p class="nota">Versão de testes. Instalação direta, fora da Play Store: veja o passo a passo <a href="#baixar">abaixo</a>.</p>
       </div>
-      <img class="logo" src="img/logo.webp" alt="Logo do EcoMap" width="480" height="480">
+      <div class="capa-fones" aria-hidden="true">
+        <div class="fone fone-fundo"><div class="fone-tela"><img src="img/app/04-detalhes.webp" alt="" width="540" height="1200" loading="eager"></div></div>
+        <div class="fone fone-frente"><div class="fone-tela"><img src="img/app/02-mapa.webp" alt="" width="540" height="1200" loading="eager"></div></div>
+      </div>
     </section>
 
     <section class="faixa">
@@ -60,64 +50,45 @@
     <section id="uso" class="uso">
       <h2>Veja o EcoMap em uso</h2>
       <div class="uso-grade">
-        <div class="fone" role="img" aria-label="Simulação do aplicativo: início, escolha do resíduo, pontos no mapa e detalhes do ponto">
+        <div class="fone" role="img" aria-label="Telas do aplicativo em sequência: mapa, escolha do resíduo, pontos de coleta, detalhes do ponto e rota">
           <div class="fone-tela">
-            <div class="tela t1">
-              <svg class="mapa" aria-hidden="true"><use href="#mapa"/></svg>
-              <span class="voce"></span>
-              <div class="barra-busca">Buscar endereço</div>
-              <div class="cta">DESCARTAR AGORA</div>
-            </div>
-            <div class="tela t2">
-              <div class="tela-titulo">Escolha seu lixo</div>
-              <div class="grade-cat">
-                <span><i style="background:#0596FF"></i>Papel</span>
-                <span><i style="background:#FFD600"></i>Metal</span>
-                <span><i style="background:#6CC823"></i>Vidro</span>
-                <span><i style="background:#FF0000"></i>Plástico</span>
-                <span class="sel"><i style="background:#FF8A00"></i>Eletrônicos</span>
-                <span><i style="background:#5B2C00"></i>Orgânico</span>
-                <span><i style="background:#000"></i>Madeira</span>
-                <span><i style="background:#C2185B"></i>Remédios</span>
-              </div>
-            </div>
-            <div class="tela t3">
-              <svg class="mapa" aria-hidden="true"><use href="#mapa"/></svg>
-              <span class="pino p1"></span><span class="pino p2"></span><span class="pino p3 grande"></span>
-              <div class="barra-busca">Eletrônicos e recarregáveis</div>
-            </div>
-            <div class="tela t4">
-              <svg class="mapa" aria-hidden="true"><use href="#mapa"/></svg>
-              <span class="pino p3 grande"></span>
-              <div class="painel">
-                <strong>Ponto de coleta (exemplo)</strong>
-                <small>Rua de exemplo, 100 · Centro</small>
-                <small>Seg a sex, 8h às 17h</small>
-                <div class="fichas"><b>Pilhas</b><b>Baterias</b><b>Celulares</b></div>
-                <div class="cta">TRAÇAR ROTA</div>
-              </div>
-            </div>
+            <img class="tela t1" src="img/app/02-mapa.webp" alt="" width="540" height="1200">
+            <img class="tela t2" src="img/app/10-categorias.webp" alt="" width="540" height="1200" loading="lazy">
+            <img class="tela t3" src="img/app/03-papel.webp" alt="" width="540" height="1200" loading="lazy">
+            <img class="tela t4" src="img/app/04-detalhes.webp" alt="" width="540" height="1200" loading="lazy">
+            <img class="tela t5" src="img/app/06-rota.webp" alt="" width="540" height="1200" loading="lazy">
           </div>
         </div>
         <ol class="legenda">
-          <li class="l1"><h3>Abra o mapa</h3><p>O app mostra onde você está.</p></li>
+          <li class="l1"><h3>Abra o mapa</h3><p>O app mostra onde você está e o que há por perto.</p></li>
           <li class="l2"><h3>Escolha o resíduo</h3><p>Papel, vidro, eletrônicos, remédios e mais.</p></li>
           <li class="l3"><h3>Veja os pontos</h3><p>Só aparecem os que aceitam o que você separou.</p></li>
-          <li class="l4"><h3>Confira e trace a rota</h3><p>Endereço, horário, o que é aceito e o caminho até lá.</p></li>
+          <li class="l4"><h3>Confira o local</h3><p>Endereço, horário e se está aberto agora.</p></li>
+          <li class="l5"><h3>Trace a rota</h3><p>A pé, de bicicleta ou de carro, com tempo e distância.</p></li>
         </ol>
       </div>
-      <p class="centro nota">Telas ilustrativas, com dados de exemplo. No aplicativo, os pontos são os cadastrados em Iguatu e região.</p>
+      <p class="centro nota">Telas reais do aplicativo, com pontos de exemplo.</p>
     </section>
 
-    <section id="como-funciona">
-      <h2>Como funciona</h2>
-      <ol class="passos">
-        <li><h3>Escolha o resíduo</h3><p>Papel, vidro, eletrônicos e outros.</p></li>
-        <li><h3>Veja no mapa</h3><p>Os pontos de coleta que aceitam o que você separou.</p></li>
-        <li><h3>Confira o local</h3><p>Endereço, horário, contato e o que é aceito.</p></li>
-        <li><h3>Leve até lá</h3><p>Trace a rota e faça o descarte.</p></li>
-      </ol>
+    <section id="destaques" class="destaques">
+      <h2>Feito para o dia a dia</h2>
+      <div class="cartoes quatro">
+        <article><h3>Pontos conferidos</h3><p>Sugestões de moradores só entram no mapa depois de avaliadas pela equipe.</p></article>
+        <article><h3>Aprenda a descartar</h3><p>Guias curtos sobre separação, lixo eletrônico, pilhas, remédios e compostagem.</p></article>
+        <article><h3>Rota até o ponto</h3><p>A pé, de bicicleta ou de carro, ou abra no seu aplicativo de mapas.</p></article>
+        <article><h3>Sua privacidade</h3><p>Sem propaganda e sem venda de dados. A localização só é usada se você permitir.</p></article>
+      </div>
       <p class="centro">O EcoMap não faz coleta nem substitui a coleta pública: ele informa, educa e indica os locais.</p>
+    </section>
+
+    <section id="galeria" class="galeria">
+      <h2>Mais telas do aplicativo</h2>
+      <ul class="galeria-lista">
+        <li><div class="fone pequeno"><div class="fone-tela"><img src="img/app/01-login.webp" alt="Tela de entrada do EcoMap, com e-mail e senha" width="540" height="1200" loading="lazy"></div></div><p>Entrada simples, só com e-mail e senha.</p></li>
+        <li><div class="fone pequeno"><div class="fone-tela"><img src="img/app/05-tipos.webp" alt="Lista do que o ponto de coleta aceita" width="540" height="1200" loading="lazy"></div></div><p>O que cada ponto aceita, com as condições.</p></li>
+        <li><div class="fone pequeno"><div class="fone-tela"><img src="img/app/07-aprenda.webp" alt="Área Aprenda, com guias sobre descarte" width="540" height="1200" loading="lazy"></div></div><p>Área Aprenda, com guias de leitura rápida.</p></li>
+        <li><div class="fone pequeno"><div class="fone-tela"><img src="img/app/08-artigo.webp" alt="Guia Como separar o lixo em casa" width="540" height="1200" loading="lazy"></div></div><p>Orientações claras, sem juridiquês.</p></li>
+      </ul>
     </section>
 
     <section id="residuos">
@@ -155,6 +126,16 @@
         <article><h3>Comércios e entidades</h3><p>Quer ser um ponto de coleta? Escreva para <a href="mailto:ecomap@educational-labs.com">ecomap@educational-labs.com</a>.</p></article>
         <article><h3>Escolas</h3><p>Quer fazer uma ação sobre descarte correto na sua escola? Entre em contato pelo mesmo e-mail.</p></article>
       </div>
+    </section>
+
+    <section id="duvidas" class="duvidas">
+      <h2>Dúvidas frequentes</h2>
+      <details><summary>O EcoMap é gratuito?</summary><p>Sim. Não tem anúncios nem cobrança.</p></details>
+      <details><summary>Preciso criar uma conta?</summary><p>Sim, com nome, e-mail e senha. Para criar a conta é preciso ter 12 anos ou mais, e menores de 18 anos devem usar com autorização dos responsáveis.</p></details>
+      <details><summary>O aplicativo usa minha localização?</summary><p>Só se você permitir, para mostrar sua posição e os pontos próximos. Ela não fica guardada no seu cadastro. Os detalhes estão na <a href="privacidade.php">política de privacidade</a>.</p></details>
+      <details><summary>Funciona no iPhone?</summary><p>Por enquanto, só no Android.</p></details>
+      <details><summary>Como sugiro um ponto de coleta?</summary><p>No mapa, toque em "Novo ponto" e preencha os dados. A equipe confere antes de publicar.</p></details>
+      <details><summary>Por que a instalação é fora da Play Store?</summary><p>O aplicativo está em fase de testes. Por isso o arquivo é baixado direto desta página, e o Android pede uma permissão na instalação.</p></details>
     </section>
 
     <section id="quem-faz">
