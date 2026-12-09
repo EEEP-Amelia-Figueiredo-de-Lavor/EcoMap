@@ -187,7 +187,7 @@ class AccountTest extends TestCase
 
     public function test_textos_legais_publicos(): void
     {
-        $this->api('GET', 'legal/terms-of-use')->assertOk()->assertJsonPath('data.version', '0.1');
+        $this->api('GET', 'legal/terms-of-use')->assertOk()->assertJsonPath('data.version', '1.0');
         $this->api('GET', 'legal/privacy-policy')->assertOk()->assertJsonPath('data.title', 'Política de privacidade');
         $this->api('GET', 'legal/outro')->assertNotFound();
     }

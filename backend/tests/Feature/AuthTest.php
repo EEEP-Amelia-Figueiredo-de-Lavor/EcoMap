@@ -49,7 +49,7 @@ class AuthTest extends TestCase
             ['terms_of_use', 'privacy_policy', 'communications'],
             $user->consents->map(fn ($c) => $c->consent_type->value)->all(),
         );
-        $this->assertSame('0.1', $user->consents->first()->document_version);
+        $this->assertSame('1.0', $user->consents->first()->document_version);
         Mail::assertQueued(VerificationCodeMail::class);
     }
 
