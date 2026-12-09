@@ -58,7 +58,7 @@ Toda alteração entra por Pull Request, com revisão e pipeline verde. Detalhes
 
 ## Equipe
 
-- Criação do projeto: [Vicente-crlt](https://github.com/Vicente-crlt)
+- Criação do projeto: turma de 2026 do 3º ano de Informática, com o time de desenvolvimento liderado por [Vicente-crlt](https://github.com/Vicente-crlt)
 - Professor orientador: [jhordanleandro](https://github.com/jhordanleandro)
 - Desenvolvimento: time **Técnico em Informática 2026**
 
