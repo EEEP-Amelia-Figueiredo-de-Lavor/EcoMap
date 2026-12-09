@@ -12,11 +12,26 @@
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="mapa" viewBox="0 0 200 400" preserveAspectRatio="xMidYMid slice">
+      <rect width="200" height="400" fill="#eaf2df"/>
+      <rect x="-10" y="30" width="80" height="60" rx="8" fill="#cfe8b4"/>
+      <rect x="120" y="250" width="90" height="70" rx="8" fill="#cfe8b4"/>
+      <path d="M-10 330 C 60 300, 120 360, 210 320" stroke="#a9d3f0" stroke-width="22" fill="none"/>
+      <g stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round">
+        <path d="M-10 120 H210"/><path d="M-10 220 H210"/><path d="M60 -10 V410"/><path d="M150 -10 V410"/>
+        <path d="M-10 300 L210 180"/>
+      </g>
+      <g stroke="#f6f1d6" stroke-width="3" fill="none"><path d="M-10 170 H210"/><path d="M105 -10 V410"/></g>
+    </symbol>
+  </svg>
   <header class="topo">
     <a class="marca" href="./"><img src="img/icone.png" alt="" width="40" height="40"> EcoMap</a>
     <nav aria-label="Seções">
+      <a href="#uso">Veja em uso</a>
       <a href="#como-funciona">Como funciona</a>
       <a href="#residuos">Resíduos</a>
+      <a href="#baixar">Baixar</a>
       <a href="#participe">Participe</a>
       <a href="#quem-faz">Quem faz</a>
     </nav>
@@ -25,10 +40,14 @@
   <main>
     <section class="capa">
       <div class="capa-texto">
+        <p class="selo">Projeto social · Iguatu, CE</p>
         <h1>Saiba onde descartar seu lixo corretamente</h1>
-        <p>O EcoMap mostra os pontos de coleta no mapa e explica o que fazer com cada tipo de resíduo.</p>
-        <p class="botao desativado">Aplicativo para Android em breve</p>
-        <p class="nota">O projeto está em fase de testes.</p>
+        <p class="lead">O EcoMap mostra os pontos de coleta no mapa e explica o que fazer com cada tipo de resíduo. Gratuito e sem propaganda.</p>
+        <div class="acoes">
+          <a class="botao" href="baixar/ecomap.apk" download>Baixar para Android</a>
+          <a class="botao-claro" href="#uso">Ver como funciona</a>
+        </div>
+        <p class="nota">Versão de testes. Instalação direta, fora da Play Store: veja o passo a passo <a href="#baixar">abaixo</a>.</p>
       </div>
       <img class="logo" src="img/logo.webp" alt="Logo do EcoMap" width="480" height="480">
     </section>
@@ -36,6 +55,58 @@
     <section class="faixa">
       <h2>Pilhas e baterias não vão no lixo comum</h2>
       <p>Celulares, computadores, pilhas e baterias podem liberar substâncias que contaminam o solo e a água. Guarde em casa, em lugar seco, até levar a um ponto de coleta. Não desmonte baterias.</p>
+    </section>
+
+    <section id="uso" class="uso">
+      <h2>Veja o EcoMap em uso</h2>
+      <div class="uso-grade">
+        <div class="fone" role="img" aria-label="Simulação do aplicativo: início, escolha do resíduo, pontos no mapa e detalhes do ponto">
+          <div class="fone-tela">
+            <div class="tela t1">
+              <svg class="mapa" aria-hidden="true"><use href="#mapa"/></svg>
+              <span class="voce"></span>
+              <div class="barra-busca">Buscar endereço</div>
+              <div class="cta">DESCARTAR AGORA</div>
+            </div>
+            <div class="tela t2">
+              <div class="tela-titulo">Escolha seu lixo</div>
+              <div class="grade-cat">
+                <span><i style="background:#0596FF"></i>Papel</span>
+                <span><i style="background:#FFD600"></i>Metal</span>
+                <span><i style="background:#6CC823"></i>Vidro</span>
+                <span><i style="background:#FF0000"></i>Plástico</span>
+                <span class="sel"><i style="background:#FF8A00"></i>Eletrônicos</span>
+                <span><i style="background:#5B2C00"></i>Orgânico</span>
+                <span><i style="background:#000"></i>Madeira</span>
+                <span><i style="background:#C2185B"></i>Remédios</span>
+              </div>
+            </div>
+            <div class="tela t3">
+              <svg class="mapa" aria-hidden="true"><use href="#mapa"/></svg>
+              <span class="pino p1"></span><span class="pino p2"></span><span class="pino p3 grande"></span>
+              <div class="barra-busca">Eletrônicos e recarregáveis</div>
+            </div>
+            <div class="tela t4">
+              <svg class="mapa" aria-hidden="true"><use href="#mapa"/></svg>
+              <span class="pino p3 grande"></span>
+              <div class="painel">
+                <strong>Ponto de coleta (exemplo)</strong>
+                <small>Rua de exemplo, 100 · Centro</small>
+                <small>Seg a sex, 8h às 17h</small>
+                <div class="fichas"><b>Pilhas</b><b>Baterias</b><b>Celulares</b></div>
+                <div class="cta">TRAÇAR ROTA</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ol class="legenda">
+          <li class="l1"><h3>Abra o mapa</h3><p>O app mostra onde você está.</p></li>
+          <li class="l2"><h3>Escolha o resíduo</h3><p>Papel, vidro, eletrônicos, remédios e mais.</p></li>
+          <li class="l3"><h3>Veja os pontos</h3><p>Só aparecem os que aceitam o que você separou.</p></li>
+          <li class="l4"><h3>Confira e trace a rota</h3><p>Endereço, horário, o que é aceito e o caminho até lá.</p></li>
+        </ol>
+      </div>
+      <p class="centro nota">Telas ilustrativas, com dados de exemplo. No aplicativo, os pontos são os cadastrados em Iguatu e região.</p>
     </section>
 
     <section id="como-funciona">
@@ -61,6 +132,20 @@
         <li><span class="circulo" style="background:#000000"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path transform="translate(0 960) scale(1 -1)" d="M848 416Q848 396 834.0 382.0Q820 368 800 368Q780 368 766.0 382.0Q752 396 752 416Q752 436 766.0 450.0Q780 464 800 464Q820 464 834.0 450.0Q848 436 848 416ZM992 416Q992 355 977 303Q962 250 936.0 211.5Q910 173 875 150Q840 128 800 128H224Q184 128 149 150Q114 173 88.0 211.5Q62 250 47 303Q32 355 32 416Q32 477 47 529Q62 582 88.0 620.5Q114 659 149 682Q184 704 224 704H371L521 855Q526 859 531.5 861.5Q537 864 544 864Q544 864 544.0 864.0Q544 864 544 864H672Q685 864 694.5 854.5Q704 845 704 832Q704 819 694.5 809.5Q685 800 672 800H557L461 704H800Q840 704 875 682Q910 659 936.0 620.5Q962 582 977 529Q992 477 992 416ZM224 192H678Q662 212 649.0 236.0Q636 260 628 286L627 288H320Q307 288 297.5 297.5Q288 307 288 320Q288 333 297.5 342.5Q307 352 320 352H613Q610 366 609.0 382.5Q608 399 608 416Q608 416 608.0 416.0Q608 416 608 416Q608 485 627.0 543.0Q646 601 678 640H224Q187 640 156.0 604.0Q125 568 109 512H416Q429 512 438.5 502.5Q448 493 448 480Q448 467 438.5 457.5Q429 448 416 448H97Q96 432 96 416Q96 325 134.0 258.5Q172 192 224 192ZM928 416Q928 507 890.0 573.5Q852 640 800 640Q748 640 710.0 573.5Q672 507 672 416Q672 325 710.0 258.5Q748 192 800 192Q852 192 890.0 258.5Q928 325 928 416Z"/></svg></span><div><h3>Madeira</h3><p>Madeira limpa, sem tinta, verniz ou pregos.</p></div></li>
         <li><span class="circulo" style="background:#C2185B"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M184.57,128l27.71-27.72a40,40,0,1,0-56.56-56.56L128,71.43,100.28,43.72a40,40,0,1,0-56.56,56.56L71.43,128,43.72,155.72a40,40,0,1,0,56.56,56.56L128,184.57l27.72,27.71a40,40,0,1,0,56.56-56.56ZM167,55A24,24,0,1,1,201,89l-27.72,27.72L139.31,82.75Zm-5.09,73L128,161.94,94.06,128,128,94.06ZM55,89h0A24,24,0,1,1,89,55l27.72,27.72L82.75,116.69ZM89,201A24,24,0,1,1,55,167l27.72-27.72,33.94,33.94Zm112,0A24,24,0,0,1,167,201l-27.72-27.72,33.94-33.94L201,167A24,24,0,0,1,201,201Zm-85-73a12,12,0,1,1,12,12A12,12,0,0,1,116,128Z"/></svg></span><div><h3>Medicamentos vencidos</h3><p>Remédios e suas embalagens. Nunca no lixo, na pia ou no vaso.</p></div></li>
       </ul>
+    </section>
+
+    <section id="baixar" class="baixar">
+      <h2>Baixe o aplicativo</h2>
+      <div class="baixar-caixa">
+        <a class="botao" href="baixar/ecomap.apk" download>Baixar o EcoMap (Android)</a>
+        <p class="nota">Arquivo APK, cerca de 63 MB. O aplicativo ainda não está na Play Store.</p>
+        <ol>
+          <li>Baixe o arquivo <strong>ecomap.apk</strong> no seu celular.</li>
+          <li>Abra o arquivo. Se o Android pedir, permita a instalação por este navegador ou gerenciador de arquivos.</li>
+          <li>Toque em <strong>Instalar</strong> e abra o EcoMap.</li>
+        </ol>
+        <p class="nota">Baixe somente por esta página. Para outras plataformas, fale com a gente pelo e-mail de contato.</p>
+      </div>
     </section>
 
     <section id="participe">
