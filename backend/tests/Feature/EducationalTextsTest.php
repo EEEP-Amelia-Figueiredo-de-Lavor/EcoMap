@@ -39,7 +39,7 @@ class EducationalTextsTest extends TestCase
 
         $this->assertStringContainsString('O que entra', WasteCategory::query()->where('slug', 'papel')->value('disposal_guidance'));
         $this->assertSame('Texto do administrador', WasteCategory::query()->where('slug', 'metal')->value('disposal_guidance'));
-        $this->assertSame(8, WasteCategory::query()->count());
+        $this->assertSame(9, WasteCategory::query()->count());
         $this->assertSame(6, EducationalContent::query()->count());
     }
 }

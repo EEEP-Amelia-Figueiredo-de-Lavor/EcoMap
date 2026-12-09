@@ -401,6 +401,49 @@ Em caso de ingestão acidental:
 • Ligue para o SAMU (192) ou para o Disque-Intoxicação (0800 722 6001) e leve a embalagem ao serviço de saúde.
 TXT,
             ],
+            [
+                'name' => 'Óleo de cozinha usado', 'slug' => 'oleo-de-cozinha', 'color' => '#00897B', 'icon' => 'oil', 'hazard' => 'medium',
+                'description' => 'Óleo e gordura de fritura que sobram na cozinha. Não vão na pia, no ralo, no vaso sanitário nem no solo.',
+                'guidance' => <<<'TXT'
+O que entra:
+• Óleo de fritura usado (soja, girassol, milho, canola e outros).
+• A gordura que sobra de frituras, já fria.
+
+Como preparar:
+• Espere o óleo esfriar por completo antes de manusear.
+• Coe para tirar os restos de comida.
+• Guarde em uma garrafa plástica (PET) limpa e seca, bem fechada. Não use vidro.
+• Não misture com água, detergente, álcool ou outros líquidos.
+
+Onde entregar:
+• Em pontos de coleta de óleo de cozinha, como supermercados, associações de moradores, cooperativas e ecopontos, quando o ponto aceitar.
+• Pergunte antes se o local recebe e em que dias.
+
+Não fazem parte desta categoria:
+• Óleo de motor e óleo lubrificante: levar a postos e oficinas que recebam, pois têm regras próprias.
+• Óleos de cosméticos e de uso medicinal.
+
+Para sobrar menos:
+• Prefira assar, grelhar ou usar fritadeira elétrica.
+• Reaproveite o óleo poucas vezes e só quando estiver limpo e sem cheiro forte.
+• Em pequena quantidade, uma sobra pode ser absorvida com papel toalha e descartada no lixo comum.
+
+Para que serve depois:
+• O óleo coletado pode virar sabão e biodiesel.
+TXT,
+                'risks' => <<<'TXT'
+Na saúde:
+• Óleo quente causa queimaduras graves. Nunca o guarde nem o transporte quente.
+• Óleo derramado no chão deixa o piso escorregadio e causa quedas.
+• Óleo no ralo entope as tubulações, causa mau cheiro e atrai baratas e ratos.
+
+No meio ambiente:
+• Uma pequena quantidade de óleo pode poluir muita água.
+• Em rios e açudes, forma uma camada na superfície que reduz o oxigênio e prejudica peixes e outros seres vivos.
+• Nas tubulações de esgoto, aumenta o entupimento e encarece o tratamento.
+• No solo, dificulta a absorção de água e pode contaminar o terreno.
+TXT,
+            ],
         ];
     }
 
