@@ -128,3 +128,4 @@ body { background: linear-gradient(180deg, #F4FFEB 0, var(--fundo) 38rem); }
 }
 .uso .nota { margin-top: 2rem; }
 .capa { overflow-x: clip; }
+.destaques .centro { margin-top: 1.5rem; }

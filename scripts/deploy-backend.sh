@@ -97,6 +97,8 @@ echo "==> Reiniciando filas"
 if [ -n "${ECOMAP_SITE_DIR:-}" ]; then
   echo "==> Página de divulgação"
   cp -R ../site/. "$ECOMAP_SITE_DIR"/
+  # O servidor pode criar arquivos novos só com acesso do dono; o site precisa ser legível.
+  chmod -R u=rwX,go=rX "$ECOMAP_SITE_DIR"
   rm -f "$ECOMAP_SITE_DIR/README.md"
 fi
 echo "==> Deploy de $SHA concluído"
