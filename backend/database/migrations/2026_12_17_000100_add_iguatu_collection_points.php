@@ -10,13 +10,17 @@ return new class extends Migration
     /** Centro de Iguatu (CE), usado para orientar a busca do Google. */
     private const CENTER = [-6.3625, -39.2980];
 
+    /** Distância máxima (m) entre o resultado do Google e a posição esperada. */
+    private const MAX_DISTANCE_M = 400;
+
     /**
      * Pontos de coleta de Iguatu (CE) levantados pela equipe.
      *
-     * A posição vem da busca do Google do servidor. Quando o Google acha o
-     * local em Iguatu, o ponto entra ativo. Se não achar (ou o servidor não
-     * tiver a chave), entra pendente com uma posição aproximada da rua, para
-     * um administrador ajustar o pino no app e aprovar.
+     * A posição vem da busca do Google do servidor, mas só é aceita se cair a
+     * até 400 m da posição esperada (approx). Aí o ponto entra ativo. Em
+     * qualquer outro caso (Google não acha, acha longe, falha ou o servidor
+     * não tem a chave), entra pendente na posição aproximada, para um
+     * administrador ajustar o pino no app e aprovar.
      */
     public function up(): void
     {
@@ -36,7 +40,7 @@ return new class extends Migration
                 continue;
             }
 
-            $found = $this->locate($point['search']);
+            $found = $this->locate($point['search'], $point['approx']);
             $now = now();
 
             $id = DB::table('collection_points')->insertGetId([
@@ -78,12 +82,14 @@ return new class extends Migration
     public function down(): void {}
 
     /**
-     * Procura o endereço no Google. Só aceita resultado dentro de Iguatu e
-     * com place_id ainda não usado. Qualquer falha devolve null (pino aproximado).
+     * Procura o endereço no Google. Só aceita resultado perto da posição
+     * esperada e com place_id ainda não usado. Qualquer falha devolve null
+     * (pino aproximado, ponto pendente).
      *
+     * @param  array{0: float, 1: float}  $approx
      * @return array{latitude: float, longitude: float, place_id: string}|null
      */
-    private function locate(string $search): ?array
+    private function locate(string $search, array $approx): ?array
     {
         if (! config('ecomap.google.server_key')) {
             return null;
@@ -106,8 +112,9 @@ return new class extends Migration
         if (! is_numeric($lat) || ! is_numeric($lng) || ! $placeId) {
             return null;
         }
-        // Caixa folgada em volta de Iguatu: descarta resultado de outra cidade.
-        if ($lat < -6.60 || $lat > -6.15 || $lng < -39.55 || $lng > -39.05) {
+        // O primeiro resultado pode ser só a rua ou outro lugar parecido:
+        // longe do esperado, o administrador confere antes de publicar.
+        if ($this->distanceM((float) $lat, (float) $lng, $approx[0], $approx[1]) > self::MAX_DISTANCE_M) {
             return null;
         }
         if (DB::table('collection_points')->where('google_place_id', $placeId)->exists()) {
@@ -115,6 +122,16 @@ return new class extends Migration
         }
 
         return ['latitude' => (float) $lat, 'longitude' => (float) $lng, 'place_id' => $placeId];
+    }
+
+    /** Distância em metros entre dois pontos (haversine). */
+    private function distanceM(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+        $a = sin($dLat / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+
+        return 6371000 * 2 * atan2(sqrt($a), sqrt(1 - $a));
     }
 
     /** @return list<array<string, mixed>> */
@@ -174,7 +191,7 @@ return new class extends Migration
                 'name' => 'Saco Plast (Athos)',
                 'type' => 'company',
                 'description' => 'Recebe plásticos e lixo eletrônico. Não recebe madeira, copos descartáveis nem embalagens de bolo.',
-                'street' => 'Avenida Doutor José Holanda Montenegro', 'number' => '2379', 'complement' => 'Em frente ao SB', 'neighborhood' => 'Bastiana',
+                'street' => 'Avenida Doutor José Holanda Montenegro', 'number' => '2379', 'complement' => 'Em frente ao SB', 'neighborhood' => null,
                 'search' => 'Avenida Doutor José Holanda Montenegro, 2379, Iguatu - CE',
                 'approx' => [-6.3640580, -39.2977320],
                 'categories' => [
