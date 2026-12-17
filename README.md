@@ -24,13 +24,14 @@ O projeto começou pela preocupação com o **lixo eletrônico**: pilhas, bateri
 |---|---|---|
 | `backend/` | API REST | PHP + Laravel, MariaDB ou MySQL 8 |
 | `site/` | Página de divulgação | HTML, CSS e PHP simples |
-| `mobile/` | Aplicativo (cidadãos e área administrativa), Android e Windows | Flutter + Dart, flutter_map + OpenStreetMap |
+| `mobile/` | Aplicativo (cidadãos e área administrativa), Android e Windows | Flutter + Dart, Google Maps (OpenStreetMap sem chave) |
 | `docs/` | Documentação | — |
 
 Como rodar: [backend](backend/README.md) e [app](mobile/README.md).
 
 ## Documentação
 
+- **[Documentação completa: projeto social, guia de uso e código](docs/documentacao/README.md)**
 - [Fluxo de desenvolvimento (branches, PRs, revisão, CI/CD)](docs/fluxo-de-desenvolvimento.md) — **leitura obrigatória antes de contribuir**
 - [Modelagem do banco de dados](docs/etapa-1-modelagem-banco.md)
 - [Servidor: API e banco de dados (o que sobe e como)](docs/servidor-api-e-banco.md)
@@ -39,8 +40,8 @@ Como rodar: [backend](backend/README.md) e [app](mobile/README.md).
 ## Estado atual
 
 - **Servidor:** só a API (`backend/`) e o banco MariaDB. O app não vai para o servidor; ele é distribuído como APK (Android) e exe (Windows).
-- **Mapa:** OpenStreetMap via `flutter_map`, sem chave do Google. Os endereços são preenchidos pela API com o Nominatim/Photon (OpenStreetMap) quando não há chave do Google (`GEOCODING_PROVIDER=auto`).
-- **Rotas:** o app traça a rota até o ponto de coleta (a pé, de bicicleta ou de carro) pelo servidor público OSRM do FOSSGIS e também abre o app de mapas do aparelho.
+- **Mapa:** Google Maps no Android (SDK nativo) e no Windows (página `/map-embed` do servidor), ligado no build com `--dart-define=GOOGLE_MAPS=true`. Sem isso, o app usa o OpenStreetMap via `flutter_map`. A busca de endereços passa pela API: Google quando o servidor tem a chave; senão, OpenStreetMap (`GEOCODING_PROVIDER=auto`).
+- **Rotas:** o app traça a rota até o ponto de coleta (a pé, de bicicleta ou de carro) pelo Google Routes, via API e com limite diário; sem Google, pelo servidor público OSRM do FOSSGIS. Também abre a rota no Google Maps.
 - **Visual:** "versão B". Barra de navegação inferior no celular e lateral no PC, fonte Barlow, tema claro e escuro e botão "Novo ponto" em destaque no início.
 - **E-mail:** os códigos de verificação saem pela fila. Rode `php artisan queue:work` junto com a API.
 - **Testes do backend:** usam o banco separado `ecomap_test`.
