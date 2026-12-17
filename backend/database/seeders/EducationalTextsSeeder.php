@@ -52,7 +52,7 @@ class EducationalTextsSeeder extends Seeder
     private function seedContents(): void
     {
         $categories = [];
-        $names = ['descarte-correto' => 'Descarte correto', 'saude-e-meio-ambiente' => 'Saúde e meio ambiente', 'reciclagem' => 'Reciclagem'];
+        $names = ['descarte-correto' => 'Descarte correto', 'saude-e-meio-ambiente' => 'Saúde e meio ambiente', 'reciclagem' => 'Reciclagem', 'mitos-e-verdades' => 'Mitos e verdades'];
         foreach (array_keys($names) as $i => $slug) {
             $categories[$slug] = ContentCategory::query()->firstOrCreate(['slug' => $slug], ['name' => $names[$slug], 'sort_order' => $i + 1, 'is_active' => true]);
         }
@@ -628,6 +628,477 @@ Segundo o Jornal A Praça, em 2026 o projeto **Escola Sustentável**, com sete e
 - Separe os recicláveis.
 - Não queime lixo.
 - Compartilhe o que aprendeu.
+MD,
+            ],
+            [
+                'category' => 'mitos-e-verdades', 'slug' => 'mitos-e-verdades-da-reciclagem',
+                'title' => 'Mitos e verdades da reciclagem',
+                'summary' => 'Precisa lavar com sabão? Todo papel recicla? Separar adianta? Veja o que é mito e o que é verdade.',
+                'source' => 'Prefeitura de São Paulo e USP (guias de coleta seletiva); Instituto Nacional de Tecnologia (lista de materiais não recicláveis); DECO PROteste; Lei nº 12.305/2010; Recicla Latas, Abal e Abralatas (índice de 2024).',
+                'body' => <<<'MD'
+Muita gente deixa de separar o lixo por causa de informações erradas. Confira.
+
+## ❌ Mito: "Precisa lavar as embalagens com água e sabão"
+**✅ Verdade:** basta **esvaziar** e tirar os restos de comida. Um enxágue rápido, de preferência com a água que sobrou da louça, já resolve. As recicladoras têm lavagem própria. O que atrapalha é comida e gordura grudadas, porque contaminam o material e atraem insetos.
+
+## ❌ Mito: "Todo papel é reciclável"
+**✅ Verdade:** papel **engordurado ou sujo** (como caixa de pizza com gordura e guardanapo usado), **papel higiênico** e **papel térmico** (comprovantes de cartão e de banco) não são reciclados. Vão para o lixo comum.
+
+## ❌ Mito: "Todo vidro vai junto na reciclagem"
+**✅ Verdade:** garrafas e potes sim. Mas **espelho**, **vidro temperado** (travessas de forno), **cerâmica**, **porcelana** e **lâmpadas** têm composição diferente e não entram junto com o vidro comum.
+
+## ❌ Mito: "Isopor não é reciclável"
+**✅ Verdade:** o isopor (EPS) **é reciclável**. O problema é que ele é feito de cerca de **98% de ar**: ocupa muito espaço e pesa pouco, então poucos lugares compram. Antes de levar, confira se o ponto de coleta aceita.
+
+## ❌ Mito: "Jogar óleo na pia com água quente não faz mal"
+**✅ Verdade:** o óleo **não se mistura com a água**. Ele esfria, gruda nos canos, causa entupimentos e, quando chega aos rios, prejudica peixes e plantas. Guarde o óleo frio numa garrafa PET fechada e leve a um ponto de coleta.
+
+## ❌ Mito: "Pilha e celular velho podem ir no lixo comum"
+**✅ Verdade:** pilhas, baterias e eletrônicos têm metais pesados. Pela **Política Nacional de Resíduos Sólidos** (Lei nº 12.305/2010), eles têm **logística reversa obrigatória**: quem fabrica e quem vende precisa recebê-los de volta.
+
+## ❌ Mito: "Não adianta separar, o caminhão mistura tudo"
+**✅ Verdade:** mesmo onde não há coleta seletiva, o material separado pode ir a um **ponto de coleta**, a um **catador** ou a uma **associação de reciclagem**. Separado e limpo, ele vale mais e chega de verdade à reciclagem. No EcoMap você encontra os locais.
+
+## ❌ Mito: "O Brasil não recicla nada"
+**✅ Verdade:** o Brasil é referência mundial em **latas de alumínio**: em 2024, **97,3%** das latinhas de bebida foram recicladas. O desafio está em outros materiais, e é aí que a separação em casa faz diferença.
+
+## ❌ Mito: "Remédio vencido pode ir no vaso sanitário"
+**✅ Verdade:** remédios contaminam a água e o tratamento de esgoto não consegue retirá-los. Leve-os, na embalagem, a farmácias com coletor.
+MD,
+            ],
+            [
+                'category' => 'descarte-correto', 'slug' => 'oleo-de-cozinha-como-descartar',
+                'title' => 'Óleo de cozinha usado: da panela ao ponto de coleta',
+                'summary' => 'Nunca na pia nem no ralo. Guarde frio numa garrafa PET e entregue num ponto de coleta: ele vira sabão e biodiesel.',
+                'source' => 'Sabesp (estimativa de 25 mil litros de água por litro de óleo, citada em trabalhos acadêmicos e reportagens); National Geographic Brasil (2024).',
+                'body' => <<<'MD'
+O óleo que sobra da fritura é um dos resíduos que mais poluem quando vai para o lugar errado.
+
+## Por que não jogar na pia
+- O óleo **não se dissolve na água**. Ao esfriar, ele **gruda nas paredes dos canos** e junta outras sujeiras, formando entupimentos.
+- Na rede de esgoto e nos rios, forma uma camada que **dificulta a passagem de oxigênio** e prejudica peixes e plantas.
+- A Sabesp estima que **1 litro de óleo pode contaminar cerca de 25 mil litros de água**. O número exato varia conforme o estudo, mas todos concordam que o estrago é grande.
+
+Jogar no **lixo comum** ou **na terra** também não é indicado: ele vaza e contamina o solo.
+
+## Como descartar, passo a passo
+1. **Espere o óleo esfriar** completamente.
+2. Com um funil, **despeje numa garrafa PET** limpa e seca.
+3. **Feche bem** a tampa. Pode ir juntando até encher.
+4. **Leve a um ponto de coleta de óleo.** No EcoMap, filtre por "Óleo de cozinha usado".
+
+Não misture o óleo com água, restos de comida ou outros produtos.
+
+## No que ele se transforma
+O óleo recolhido é reaproveitado para fazer **sabão** e **biodiesel**.
+
+## Dica para gastar menos óleo
+Prefira assar, cozinhar no vapor ou usar a airfryer. Menos fritura é menos óleo para descartar.
+MD,
+            ],
+            [
+                'category' => 'reciclagem', 'slug' => 'plastico-o-numero-no-triangulo',
+                'title' => 'Plástico: o que significa o número no triângulo',
+                'summary' => 'Os números de 1 a 7 dizem de qual plástico a embalagem é feita. Aprenda a ler e a separar.',
+                'source' => 'ABNT NBR 13230 (símbolos de identificação de plásticos recicláveis); Abiplast (cartilha de reciclabilidade).',
+                'body' => <<<'MD'
+Muitas embalagens de plástico têm um **triângulo de setas com um número dentro**. Ele segue a norma brasileira **ABNT NBR 13230** e indica **o tipo de plástico**. O número **não garante** que a embalagem será reciclada na sua cidade; ele ajuda a separar.
+
+| Número | Sigla | Onde aparece |
+|---|---|---|
+| **1** | PET | Garrafas de refrigerante, de água e de óleo |
+| **2** | PEAD | Frascos de xampu e de produtos de limpeza, bombonas |
+| **3** | PVC | Canos de água e toalhas de mesa plásticas |
+| **4** | PEBD | Sacos, sacolas e filmes plásticos |
+| **5** | PP | Potes de margarina e de iogurte, tampas de garrafa |
+| **6** | PS | Copos descartáveis, bandejas e isopor |
+| **7** | Outros | Misturas e outros plásticos, como policarbonato e acrílico |
+
+## O que isso muda na prática
+- **1, 2, 4 e 5** são os mais aceitos por recicladores e catadores.
+- **6 (PS)**, como **copos descartáveis** e isopor, nem sempre é aceito, porque vale pouco. Antes de levar, confira no EcoMap as **condições** do ponto.
+- **7** é o mais difícil de reciclar, porque mistura materiais.
+
+## Antes de entregar
+- Esvazie e tire os restos de comida.
+- **Amasse** as garrafas para ocupar menos espaço.
+- Tampas podem ir junto, separadas da garrafa.
+- Sacolas plásticas limpas também são recicláveis: junte várias dentro de uma só.
+MD,
+            ],
+            [
+                'category' => 'descarte-correto', 'slug' => 'vidro-e-papel-o-que-vai-e-o-que-nao-vai',
+                'title' => 'Vidro e papel: o que vai e o que não vai para a reciclagem',
+                'summary' => 'Garrafa sim, espelho não. Caderno sim, guardanapo usado não. Um guia rápido.',
+                'source' => 'Instituto Nacional de Tecnologia (listas de materiais recicláveis e não recicláveis); USP (guia de descarte de recicláveis); Secretaria de Meio Ambiente de São Paulo (coleta seletiva).',
+                'body' => <<<'MD'
+## Vidro
+
+**✅ Vai para a reciclagem:**
+- Garrafas de bebidas, sucos e molhos
+- Potes de conserva, de geleia e de alimentos
+- Frascos de perfume e de remédio (vazios)
+
+**❌ Não vai (é outro tipo de vidro ou de material):**
+- Espelhos e vidros de janela
+- Vidro temperado, como travessas de forno
+- Cerâmica, porcelana, pratos e xícaras
+- Lâmpadas (veja o guia de lâmpadas)
+
+**Como entregar com segurança:** tire as tampas e os restos. Se quebrar, **embrulhe os cacos** em jornal ou coloque numa caixa ou garrafa e escreva "vidro quebrado". Isso protege quem coleta.
+
+## Papel
+
+**✅ Vai para a reciclagem:**
+- Jornais, revistas, folhas de caderno e de impressão
+- Caixas de papelão (desmontadas)
+- Envelopes, folhetos e embalagens de papel limpas
+
+**❌ Não vai:**
+- Papel **engordurado** ou sujo de comida, como a parte de baixo da caixa de pizza
+- Guardanapo e papel-toalha usados
+- Papel higiênico e lenço de papel
+- **Papel térmico:** comprovantes de cartão, de banco e alguns cupons
+- Papel plastificado, adesivos e fotografias
+
+**Como entregar:** seco, limpo e sem dobrar demais. Papel molhado perde a fibra e vale menos. Desmonte as caixas para ocupar menos espaço.
+MD,
+            ],
+            [
+                'category' => 'saude-e-meio-ambiente', 'slug' => 'lampadas-fluorescentes-mercurio',
+                'title' => 'Lâmpadas fluorescentes: cuidado com o mercúrio',
+                'summary' => 'Lâmpada fluorescente tem mercúrio e não vai no lixo comum nem na coleta seletiva. Entregue inteira num ponto de coleta.',
+                'source' => 'Lei nº 12.305/2010, art. 33 (logística reversa de lâmpadas fluorescentes, de vapor de sódio e mercúrio e de luz mista); Reciclus (entidade gestora da logística reversa de lâmpadas); USP (guia de descarte).',
+                'body' => <<<'MD'
+As lâmpadas **fluorescentes** (tubulares e compactas, as "econômicas" antigas) têm **mercúrio**, um metal tóxico. Quando a lâmpada quebra, o mercúrio é liberado no ar como vapor, e ele faz mal ao sistema nervoso.
+
+## O que diz a lei
+A **Política Nacional de Resíduos Sólidos** (Lei nº 12.305/2010) obriga fabricantes, importadores e lojas a **receber de volta** as lâmpadas fluorescentes. No Brasil, quem organiza essa coleta é a **Reciclus**, que mantém pontos de entrega em lojas e prefeituras. Para achar o mais próximo, use o site da Reciclus e busque pelo CEP.
+
+## Como descartar
+1. **Não quebre** a lâmpada.
+2. Guarde-a **inteira**, de preferência na caixa em que veio ou embrulhada em jornal.
+3. **Não coloque** no lixo comum nem na coleta seletiva de vidro.
+4. Leve a um **ponto de coleta de lâmpadas** ou a uma loja que venda lâmpadas e tenha coletor.
+
+## E se quebrar?
+- Afaste crianças e animais e **abra as janelas** por alguns minutos.
+- **Não use aspirador de pó**, que espalha o pó.
+- Recolha os cacos com papelão e luvas, coloque num pote fechado e leve ao ponto de coleta.
+
+## E as outras lâmpadas?
+- **Incandescentes** não têm mercúrio e podem ir no lixo comum, bem embrulhadas.
+- **LED** tem componentes eletrônicos: prefira entregá-la num ponto de lixo eletrônico.
+
+**Dica:** ao trocar, prefira lâmpadas de LED. Elas gastam menos energia e não têm mercúrio.
+MD,
+            ],
+            [
+                'category' => 'reciclagem', 'slug' => 'caixinha-longa-vida-e-latinhas',
+                'title' => 'Caixinha de leite e latinha: as duas são recicláveis',
+                'summary' => 'A caixinha longa vida tem papel, plástico e alumínio e é reciclada. A latinha é campeã: o Brasil reciclou 97,3% em 2024.',
+                'source' => 'Tetra Pak (reciclagem no Brasil); FAPESP (separação de alumínio e plástico das embalagens longa vida); Recicla Latas, Abal e Abralatas (índice de reciclagem de latas de 2024).',
+                'body' => <<<'MD'
+## Caixinha longa vida (leite, suco, creme de leite)
+Ela parece difícil de reciclar porque junta **três materiais**: **papel** (a maior parte), **plástico** e uma camada fina de **alumínio**. Mas existe tecnologia para separar tudo:
+
+1. Na fábrica de papel, as caixinhas são batidas com água e as **fibras de papel** se soltam.
+2. O que sobra, **plástico e alumínio**, segue para outras recicladoras e vira telhas, placas e peças.
+
+**Como separar em casa:**
+- Esvazie e dê um **enxágue rápido**, para não azedar.
+- **Abra as abas e amasse** a caixinha.
+- Junte com os outros recicláveis secos. Nem todo reciclador aceita; confira no ponto de coleta.
+
+## Latinha de alumínio
+A latinha é a **campeã da reciclagem no Brasil**:
+- Em **2024**, o país reciclou **97,3%** das latas de alumínio para bebidas, segundo o balanço da Recicla Latas, da Abal e da Abralatas. É o 16º ano seguido acima de 96%.
+- Reciclar alumínio gasta **muito menos energia** do que produzir alumínio novo.
+- O alumínio pode ser **reciclado muitas vezes** e voltar como lata nova.
+
+**Como separar:** esvazie e **amasse**. Ferros-velhos e catadores costumam comprar latinhas, então elas ajudam a gerar renda.
+MD,
+            ],
+            [
+                'category' => 'saude-e-meio-ambiente', 'slug' => 'quem-e-responsavel-pelo-lixo',
+                'title' => 'Quem é responsável pelo lixo? A lei explica',
+                'summary' => 'A Política Nacional de Resíduos Sólidos divide a responsabilidade entre você, as empresas e o poder público. E os catadores são peça-chave.',
+                'source' => 'Lei nº 12.305/2010 (Política Nacional de Resíduos Sólidos); Decreto nº 10.240/2020; Ipea, citado pela Agência Gov (2024).',
+                'body' => <<<'MD'
+Em 2010, o Brasil criou a **Política Nacional de Resíduos Sólidos** (Lei nº 12.305/2010). Ela organiza o que cada um precisa fazer com o lixo.
+
+## Responsabilidade compartilhada
+O cuidado com um produto **não termina na compra**. Cada um tem sua parte:
+- **Você:** separar o lixo e entregar cada material no lugar certo.
+- **Fabricantes, importadores e lojas:** receber de volta certos produtos e dar o destino correto.
+- **Prefeitura:** organizar a coleta e a limpeza urbana.
+
+## A ordem de prioridade
+A lei define uma ordem para lidar com os resíduos:
+1. **Não gerar**
+2. **Reduzir**
+3. **Reutilizar**
+4. **Reciclar**
+5. **Tratar**
+6. Só no fim, levar o que sobrou (os rejeitos) a um **aterro sanitário**
+
+Ou seja: reciclar é ótimo, mas **evitar o lixo** vem antes.
+
+## Logística reversa: o produto volta para quem fez
+Para alguns produtos, a volta ao fabricante é **obrigatória**:
+- Pilhas e baterias
+- Pneus
+- Óleos lubrificantes e suas embalagens
+- Lâmpadas fluorescentes, de vapor de sódio e mercúrio e de luz mista
+- Eletroeletrônicos e seus componentes (regras detalhadas no Decreto nº 10.240/2020)
+- Agrotóxicos e suas embalagens
+
+Por isso, lojas que vendem esses produtos costumam ter **coletores**.
+
+## Os catadores
+Os catadores de materiais recicláveis são peça-chave. Segundo o **Ipea**, eles respondem por cerca de **90% de tudo o que é reciclado no Brasil**. A lei incentiva a contratação de cooperativas e associações de catadores. Separar o lixo limpo e seco **facilita o trabalho deles e aumenta a renda** de quem vive da reciclagem.
+MD,
+            ],
+            [
+                'category' => 'mitos-e-verdades', 'slug' => 'queimar-lixo-nao-resolve',
+                'title' => 'Queimar lixo no quintal resolve? Não, e é proibido',
+                'summary' => 'Queimar lixo, folhas ou galhos parece prático, mas solta fumaça tóxica, faz mal aos pulmões e é proibido pela lei. Veja o que fazer no lugar.',
+                'source' => 'Lei nº 12.305/2010, art. 47, III (proíbe a queima de resíduos a céu aberto); Decreto nº 6.514/2008, art. 62, XI (infração ambiental); Organização Mundial da Saúde (ficha sobre dioxinas e a queima descontrolada de resíduos).',
+                'body' => <<<'MD'
+Em muitas cidades do interior ainda é comum juntar o lixo ou as folhas do quintal e tocar fogo. Parece que o problema some, mas ele só muda de lugar: vai para o ar que a gente respira.
+
+## ❌ Mito: "Queimando, o lixo desaparece"
+**✅ Verdade:** o fogo transforma o lixo em **fumaça, fuligem e cinzas**. A fumaça leva partículas finas que entram fundo nos pulmões, e as cinzas ficam no solo.
+
+## ❌ Mito: "Fumaça de lixo é igual fumaça de lenha"
+**✅ Verdade:** o lixo de casa tem **plástico, borracha, tinta e embalagens**. Queimados em fogo baixo, sem controle, eles liberam substâncias tóxicas, como as **dioxinas**. A Organização Mundial da Saúde aponta a queima descontrolada de resíduos como uma das principais fontes dessas substâncias, que se acumulam no corpo e na cadeia alimentar.
+
+## ❌ Mito: "No meu terreno eu posso queimar"
+**✅ Verdade:** a **Política Nacional de Resíduos Sólidos** (Lei nº 12.305/2010, art. 47) **proíbe a queima de resíduos a céu aberto**, inclusive em quintal e terreno particular. O Decreto nº 6.514/2008 trata isso como **infração ambiental, sujeita a multa**. A única exceção é em emergência sanitária decretada, com autorização dos órgãos de saúde e de meio ambiente.
+
+## ❌ Mito: "Folha seca e galho podem queimar, são naturais"
+**✅ Verdade:** a fumaça de folhas também irrita olhos e pulmões, piora asma e bronquite e, no período seco, pode virar **incêndio**. Folhas e galhos finos são ótimos para a **compostagem** ou podem ficar no chão como cobertura do solo.
+
+## Quem sofre mais com a fumaça
+- **Crianças**, porque respiram mais rápido e seus pulmões ainda estão se formando.
+- **Idosos e gestantes**.
+- Pessoas com **asma, bronquite** ou problemas no coração.
+
+## O que fazer no lugar
+1. **Separe** o reciclável (plástico, papel, metal, vidro) e leve a um ponto de coleta ou entregue a um catador. No EcoMap você encontra os locais.
+2. **Restos de comida, folhas e galhos finos:** compostagem.
+3. **O resto (rejeito):** coloque para a coleta da prefeitura, bem fechado, no dia certo.
+4. **Galhos grossos e entulho:** procure o serviço da prefeitura para esse tipo de resíduo.
+
+Se o vizinho queima lixo com frequência, converse com ele. Se não resolver, a denúncia pode ser feita à prefeitura ou ao órgão ambiental.
+MD,
+            ],
+            [
+                'category' => 'saude-e-meio-ambiente', 'slug' => 'pneu-velho-e-dengue',
+                'title' => 'Pneu velho: criadouro de dengue e lixo com destino certo',
+                'summary' => 'Pneu largado no quintal junta água e vira berçário do mosquito da dengue. Os fabricantes são obrigados a recolher e dar destino aos pneus velhos.',
+                'source' => 'Resolução CONAMA nº 416/2009 (destinação de pneus inservíveis); Lei nº 12.305/2010, art. 33 (logística reversa de pneus); Ibama (relatórios anuais de pneumáticos); Reciclanip (entidade dos fabricantes de pneus).',
+                'body' => <<<'MD'
+Pneu parece um lixo "inofensivo": não apodrece, não cheira e fica ali no canto do quintal. Esse é justamente o problema.
+
+## Por que o pneu é perigoso
+- **Junta água da chuva** e não seca fácil, porque o formato curvo protege a água do sol.
+- Essa água parada é o lugar preferido do mosquito **Aedes aegypti**, que transmite **dengue, zika e chikungunya**. Um único pneu pode virar um criadouro.
+- Pneus **não apodrecem**: duram muitos anos no ambiente.
+- Se pegar fogo, a borracha queima por muito tempo e solta uma **fumaça preta e tóxica**, difícil de apagar.
+
+## ❌ Mito: "Pneu velho pode ir no lixo comum"
+**✅ Verdade:** pneu tem **logística reversa obrigatória** (Lei nº 12.305/2010, art. 33). Pela **Resolução CONAMA nº 416/2009**, fabricantes e importadores são responsáveis por recolher e dar destino adequado aos pneus que não servem mais. A lei também obriga a ter **pontos de coleta** nos municípios com mais de 100 mil habitantes.
+
+## ❌ Mito: "Furar o pneu ou virar de lado resolve a dengue"
+**✅ Verdade:** ajuda pouco. O certo é **entregar o pneu**. Enquanto ele precisar ficar em casa, guarde **em local coberto e seco**, sem acumular água.
+
+## Para onde levar
+1. **Na loja ou borracharia**, quando trocar os pneus: deixe os velhos lá. Elas costumam encaminhá-los aos pontos de coleta.
+2. **Pontos de coleta de pneus** da prefeitura ou da **Reciclanip** (entidade dos fabricantes).
+3. Pergunte na prefeitura ou na vigilância em saúde: em muitas cidades, a coleta de pneus faz parte do combate à dengue.
+
+## Em que o pneu se transforma
+Pneus recolhidos viram **combustível para fornos de cimento**, **borracha moída** para pisos de quadras e parquinhos, tapetes, solados e até **asfalto-borracha**.
+
+**Dica:** reaproveitar pneu como vaso ou balanço é uma boa ideia só se ele ficar **sem acumular água** (com furos embaixo ou cheio de terra).
+MD,
+            ],
+            [
+                'category' => 'saude-e-meio-ambiente', 'slug' => 'seringas-e-agulhas-em-casa',
+                'title' => 'Seringas, agulhas e canetas de insulina: como descartar em casa',
+                'summary' => 'Agulha no lixo comum fere quem recolhe o lixo. Guarde num recipiente rígido e fechado e leve ao posto de saúde.',
+                'source' => 'Secretaria de Meio Ambiente, Infraestrutura e Logística de São Paulo (orientação de descarte de perfurocortantes); Prefeitura de Belo Horizonte, SLU (campanha Proteja os garis); orientações de farmácias e da Anvisa para canetas injetáveis.',
+                'body' => <<<'MD'
+Quem usa **insulina**, **canetas injetáveis** ou faz algum tratamento em casa acaba juntando agulhas, seringas e lancetas. Esse material é chamado de **perfurocortante**, porque fura e corta.
+
+## Por que não pode ir no lixo comum
+O saco de lixo não protege contra agulhas. **Garis, catadores** e quem trabalha na triagem se machucam com elas e correm o risco de pegar doenças transmitidas pelo sangue. O lixo reciclável também **não** é lugar de agulha.
+
+## Passo a passo
+1. **Não tire a agulha da seringa** e **não coloque a tampinha de volta** (reencapar é quando mais acontecem os furos nos dedos).
+2. Coloque tudo num **recipiente rígido, com tampa**: o coletor próprio (caixa amarela), se você tiver, ou uma **garrafa PET grossa** ou pote plástico duro.
+3. Encha só até cerca de **dois terços**. Depois, **feche bem** e passe fita na tampa.
+4. Escreva no recipiente: **"Cuidado: material perfurocortante"**.
+5. **Leve ao posto de saúde (UBS)** ou à farmácia que recebe esse material. Pergunte na sua UBS como ela faz o recebimento.
+
+## ❌ Mito: "Se eu dobrar a agulha, posso jogar no lixo"
+**✅ Verdade:** dobrar ou quebrar a agulha **aumenta** o risco de se furar e não torna o descarte seguro. A agulha deve ir inteira, dentro do recipiente rígido.
+
+## ❌ Mito: "Vaso sanitário resolve"
+**✅ Verdade:** agulhas e lancetas no vaso entopem o encanamento e chegam às estações de tratamento, onde ferem trabalhadores.
+
+## E as canetas injetáveis?
+Canetas de insulina e de outros remédios também têm **agulha e restos de medicamento**. Descarte a agulha como mostrado acima e leve a caneta à **farmácia ou unidade de saúde** que receba, sem jogar no lixo comum.
+
+**Remédios vencidos** seguem outro caminho: farmácias com coletor de medicamentos. Veja o conteúdo sobre medicamentos aqui no Aprenda.
+MD,
+            ],
+            [
+                'category' => 'descarte-correto', 'slug' => 'embalagens-de-agrotoxicos',
+                'title' => 'Embalagens de agrotóxico: lavar três vezes e devolver',
+                'summary' => 'No campo, embalagem de veneno nunca deve ser queimada, enterrada ou reaproveitada. Faça a tríplice lavagem e devolva onde comprou.',
+                'source' => 'Lei nº 14.785/2023, art. 41 (devolução das embalagens vazias pelo usuário e responsabilidade das empresas); Sistema Campo Limpo, inpEV (orientações de tríplice lavagem e prazos de devolução); Lei nº 12.305/2010, art. 33.',
+                'body' => <<<'MD'
+Em regiões agrícolas como o Centro-Sul do Ceará, o uso de agrotóxicos na roça é comum. A embalagem vazia ainda guarda restos do produto e é um **resíduo perigoso**.
+
+## O que NUNCA fazer
+- **Queimar** (solta fumaça tóxica).
+- **Enterrar** ou largar no mato (contamina solo, poço e açude).
+- **Reaproveitar** para guardar água, comida, ração ou outro produto. Mesmo lavada, a embalagem não fica segura para isso.
+- Jogar no **lixo comum** ou no reciclável da cidade.
+
+## Tríplice lavagem: o que é
+Vale para embalagens **rígidas** (plástico ou metal) de produtos que são **misturados com água**. Deve ser feita **na hora de preparar a calda**, para a água de lavagem ir junto para o pulverizador:
+1. Esvazie bem a embalagem dentro do tanque do pulverizador.
+2. Coloque **água limpa** até cerca de **um quarto** da embalagem.
+3. Tampe e **agite por uns 30 segundos**.
+4. Despeje essa água **no tanque do pulverizador**.
+5. Repita **mais duas vezes** (por isso "tríplice").
+6. **Fure o fundo** da embalagem para ninguém reaproveitar.
+
+Use luvas e o equipamento de proteção indicado no rótulo.
+
+## Devolver: a lei obriga
+Pela **Lei nº 14.785/2023**, quem usa agrotóxico deve **devolver as embalagens vazias e as tampas** no estabelecimento onde comprou (ou no posto indicado na nota fiscal). As empresas que fabricam e vendem são responsáveis pelo destino final.
+
+O **Sistema Campo Limpo**, do inpEV, orienta devolver as embalagens **em até um ano depois da compra**. **Guarde o comprovante** de devolução.
+
+Até a devolução, guarde as embalagens **tampadas, em local coberto**, longe de casa, de crianças, de animais e de fontes de água.
+
+## Por que vale a pena
+Embalagens lavadas corretamente são **recicladas** em produtos industriais (como conduítes e novas embalagens para o próprio setor). As que não foram lavadas vão para incineração em local licenciado.
+MD,
+            ],
+            [
+                'category' => 'descarte-correto', 'slug' => 'entulho-e-restos-de-obra',
+                'title' => 'Entulho e restos de obra: não é lixo de calçada',
+                'summary' => 'Tijolo, telha, cimento e restos de reforma não vão para o lixo comum nem para terreno baldio. Entenda as classes de entulho e o destino certo.',
+                'source' => 'Resolução CONAMA nº 307/2002, com alterações das Resoluções nº 348/2004, 431/2011 e 448/2012 (gestão dos resíduos da construção civil); CETESB (orientações sobre reutilização e reciclagem de resíduos da construção).',
+                'body' => <<<'MD'
+Uma pequena reforma já gera muitos sacos de entulho. Largado em terreno baldio ou na beira da estrada, ele **junta água e mosquitos**, abriga **escorpiões e ratos** e entope bueiros e canais.
+
+## As classes do entulho
+A **Resolução CONAMA nº 307/2002** divide os resíduos de obra em quatro classes:
+
+- **Classe A:** tijolo, bloco, telha, concreto, argamassa, reboco e pedaços de piso. **Podem virar agregado reciclado**, usado em base de calçadas, estradas e novos blocos.
+- **Classe B:** plástico, papel e papelão, metal, vidro, madeira e **gesso**. São **recicláveis** em outras cadeias.
+- **Classe C:** materiais que ainda **não têm** reciclagem viável.
+- **Classe D:** **perigosos**, como restos de tinta, solventes, óleos e telhas com amianto. Precisam de destino especial.
+
+## ❌ Mito: "Entulho pode ir junto com o lixo de casa"
+**✅ Verdade:** a resolução **proíbe** colocar resíduos de obra em aterros de lixo comum, **terrenos baldios**, encostas, rios e áreas protegidas. O caminhão de lixo da prefeitura normalmente não leva entulho.
+
+## ❌ Mito: "Entulho é só pedra, não faz mal"
+**✅ Verdade:** misturado, o entulho tem gesso, tinta, madeira com prego e plástico. O gesso, por exemplo, em contato com umidade e matéria orgânica pode formar gás com cheiro de ovo podre e contaminar o solo.
+
+## Como fazer certo
+1. **Separe na obra:** classe A num lado, madeira, metal e plástico em outro, tintas e solventes à parte.
+2. **Reaproveite:** sobras de tijolo e telha servem para outra obra; restos de cerâmica viram base de canteiro.
+3. **Pequenos volumes:** procure o **ecoponto** ou o serviço de recolhimento da prefeitura.
+4. **Grandes volumes:** contrate **caçamba de empresa licenciada**, que leva o material a uma área de triagem ou usina de reciclagem.
+
+Telhas e caixas d'água **de amianto** exigem cuidado: não quebre nem lixe, porque a poeira faz mal aos pulmões. Pergunte à prefeitura o destino correto.
+MD,
+            ],
+            [
+                'category' => 'descarte-correto', 'slug' => 'tintas-e-latas-de-tinta',
+                'title' => 'Sobras de tinta e latas: o jeito certo de descartar',
+                'summary' => 'Tinta não vai no ralo nem no bueiro. A lata vazia, com a tinta seca, é reciclável como metal ou plástico.',
+                'source' => 'Abrafati (Cartilha de Logística Reversa de embalagens de tintas e programa RetornaTinta); Resolução CONAMA nº 307/2002 (restos de tinta da construção civil como resíduo perigoso).',
+                'body' => <<<'MD'
+Depois de pintar a casa sempre sobra alguma coisa: tinta no fundo da lata, pincel sujo, rolo, aguarrás. Cada um tem um caminho certo.
+
+## ❌ Mito: "Posso lavar o pincel e jogar a sobra de tinta na pia"
+**✅ Verdade:** tinta e solventes **contaminam a água** e prejudicam o tratamento de esgoto. Nunca jogue tinta líquida em **pia, ralo, vaso, bueiro ou no chão**.
+
+## ❌ Mito: "Lata de tinta não é reciclável"
+**✅ Verdade:** a lata **vazia**, mesmo com um pouco de **tinta seca** grudada, **é reciclável**. Latas de aço e baldes plásticos podem ir para a **coleta seletiva**, ponto de entrega, cooperativa de catadores ou sucateiro legalizado, segundo a Abrafati.
+
+## Passo a passo
+1. **Sobrou tinta boa?** Feche bem a lata e guarde para retoques, ou **doe** para uma escola, igreja ou vizinho.
+2. **Sobrou pouco?** Deixe a lata **aberta em local ventilado**, longe de crianças e animais, até a tinta **secar por completo**.
+3. **Lata vazia e seca:** leve para a **reciclagem** (metal ou plástico).
+4. **Tinta que não dá mais para usar:** procure uma loja participante do programa **RetornaTinta**, da Abrafati, ou pergunte à prefeitura.
+5. **Pincel e rolo:** com tinta à base de água, tire o excesso no papel e lave num balde, não direto na pia. Deixe a água descansar: a tinta assenta no fundo, seca e vai para o lixo comum.
+
+## Solventes (aguarrás, thinner)
+São **inflamáveis e tóxicos**. Reaproveite: depois de limpar o pincel, deixe o solvente descansar num pote fechado; a sujeira assenta e a parte de cima pode ser usada de novo. O que não servir mais precisa de **destino especial**: pergunte na loja ou na prefeitura.
+MD,
+            ],
+            [
+                'category' => 'reciclagem', 'slug' => 'roupas-e-tecidos',
+                'title' => 'Roupas velhas e tecidos: doar, reaproveitar ou reciclar',
+                'summary' => 'Tecido não vai na coleta seletiva comum. Roupa boa se doa; a rasgada pode virar pano, enchimento ou ir para pontos de reciclagem têxtil.',
+                'source' => 'Instituto de Defesa de Consumidores (Idec), reaproveitamento e reciclagem de roupas; Portal da Indústria (CNI), descarte de roupas que não podem ser doadas; Câmara Municipal de São Paulo (ecoponto de tecidos).',
+                'body' => <<<'MD'
+O Brasil descarta **milhões de toneladas** de tecidos por ano, e a maior parte vai para lixões e aterros. Mas roupa tem muitos caminhos antes do lixo.
+
+## ❌ Mito: "Roupa velha vai no saco de reciclável"
+**✅ Verdade:** tecido **não** é reciclado junto com papel, plástico, metal e vidro. Na triagem, ele vira rejeito ou atrapalha as máquinas. Ele tem uma **cadeia própria** de reciclagem.
+
+## O caminho certo, em ordem
+1. **Conserte:** botão, bainha e costura simples prolongam muito a vida da roupa.
+2. **Doe:** peças **limpas e em bom estado** vão para instituições, igrejas, campanhas do agasalho ou para quem precisa. Lave e seque antes, para não mofar.
+3. **Troque ou venda:** bazares e brechós dão nova vida às peças.
+4. **Reaproveite em casa:** camiseta velha vira **pano de chão e de limpeza**, sacola, enchimento de almofada ou retalho para artesanato.
+5. **Recicle:** peças rasgadas, manchadas ou muito gastas podem ir para **pontos de coleta de tecidos**. Algumas lojas de roupas e grandes redes de varejo têm caixas de coleta. Lá, o tecido é desfiado e vira fio, estopa, manta ou enchimento.
+
+## ❌ Mito: "Doar roupa rasgada ajuda do mesmo jeito"
+**✅ Verdade:** roupa rasgada ou suja **dá trabalho** a quem recebe e acaba no lixo. Doe só o que você mesmo usaria. O resto vai para o reaproveitamento ou a reciclagem têxtil.
+
+## Sapatos, bolsas e cintos
+Em bom estado: **doação** ou conserto no sapateiro. Estragados: misturam borracha, couro, cola e metal e dificilmente são reciclados; vão para o lixo comum, a não ser que você encontre um ponto de coleta específico.
+
+**Dica para a escola:** um bazar de trocas de roupas é uma ótima atividade de educação ambiental.
+MD,
+            ],
+            [
+                'category' => 'mitos-e-verdades', 'slug' => 'bituca-de-cigarro',
+                'title' => 'Bituca de cigarro: pequena, mas um dos lixos mais comuns do planeta',
+                'summary' => 'O filtro do cigarro é de plástico, não some na natureza e solta substâncias tóxicas na água e no solo. Bituca vai no lixo comum, nunca no chão.',
+                'source' => 'Agência FAPESP (bitucas são o lixo mais comum do planeta, com 4,5 trilhões de unidades descartadas por ano); estudo de dez anos sobre degradação de filtros publicado na Environmental Pollution, divulgado pelo Olhar Digital (2026); National Geographic Brasil (2023).',
+                'body' => <<<'MD'
+Estima-se que **4,5 trilhões** de bitucas sejam jogadas fora por ano no mundo. Elas são o lixo **mais encontrado** em praias, calçadas e bueiros.
+
+## ❌ Mito: "O filtro é de algodão, ele se desfaz"
+**✅ Verdade:** o filtro é feito de **acetato de celulose**, um tipo de **plástico**. Ele se quebra em pedacinhos cada vez menores, os **microplásticos**, mas não some. Um estudo de dez anos mostrou que, mesmo em boas condições, quase nada do filtro desaparece de verdade.
+
+## ❌ Mito: "É só uma bituquinha, não faz diferença"
+**✅ Verdade:** o filtro existe justamente para **segurar substâncias do cigarro**: nicotina, metais e outros compostos tóxicos. Na chuva, isso escorre para a **água e o solo** e prejudica peixes e outros animais. Bitucas no chão também vão para os **bueiros**, ajudando a entupi-los.
+
+## ❌ Mito: "Bituca é reciclável"
+**✅ Verdade:** na coleta seletiva, **não**. Existem pesquisas e programas específicos, mas no dia a dia a bituca é **rejeito**: vai no **lixo comum**.
+
+## ❌ Mito: "Jogar no mato é seguro"
+**✅ Verdade:** bituca acesa no mato seco pode causar **incêndio**, principalmente no período sem chuva.
+
+## Como fazer certo
+1. **Apague bem** a bituca.
+2. Jogue no **lixo comum** ou numa **bituqueira** (cinzeiro de rua).
+3. Sem lixeira por perto? Guarde a bituca apagada no próprio maço até achar uma.
+
+O melhor para a saúde e para o ambiente, claro, é **não fumar**. O SUS oferece tratamento gratuito para quem quer parar: procure a unidade de saúde mais próxima.
 MD,
             ],
         ];

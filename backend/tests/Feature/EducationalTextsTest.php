@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\ContentStatus;
 use App\Models\EducationalContent;
 use App\Models\WasteCategory;
 use App\Services\EducationalContentService;
@@ -22,7 +23,7 @@ class EducationalTextsTest extends TestCase
         }
 
         $contents = EducationalContent::query()->get();
-        $this->assertCount(6, $contents);
+        $this->assertCount(21, $contents);
         foreach ($contents as $content) {
             EducationalContentService::validateMarkdown($content->body);
             $this->assertLessThanOrEqual(500, mb_strlen((string) $content->summary));
@@ -40,6 +41,23 @@ class EducationalTextsTest extends TestCase
         $this->assertStringContainsString('O que entra', WasteCategory::query()->where('slug', 'papel')->value('disposal_guidance'));
         $this->assertSame('Texto do administrador', WasteCategory::query()->where('slug', 'metal')->value('disposal_guidance'));
         $this->assertSame(9, WasteCategory::query()->count());
-        $this->assertSame(6, EducationalContent::query()->count());
+        $this->assertSame(21, EducationalContent::query()->count());
+    }
+
+    public function test_migration_leva_os_novos_conteudos_sem_mexer_nos_editados(): void
+    {
+        (new EducationalTextsSeeder)->run();
+        EducationalContent::query()->where('slug', 'mitos-e-verdades-da-reciclagem')->forceDelete();
+        EducationalContent::query()->where('slug', 'como-separar-o-lixo-em-casa')->update(['title' => 'Título do administrador']);
+
+        $migration = require database_path('migrations/2026_12_17_000200_add_more_educational_contents.php');
+        $migration->up();
+        $migration->up();
+
+        $novo = EducationalContent::query()->where('slug', 'mitos-e-verdades-da-reciclagem')->firstOrFail();
+        $this->assertSame(ContentStatus::Published, $novo->status);
+        $this->assertSame('mitos-e-verdades', $novo->category->slug);
+        $this->assertSame('Título do administrador', EducationalContent::query()->where('slug', 'como-separar-o-lixo-em-casa')->value('title'));
+        $this->assertSame(21, EducationalContent::query()->count());
     }
 }
